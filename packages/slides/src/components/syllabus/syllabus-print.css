@@ -1,0 +1,106 @@
+/*
+ * Styles for the syllabus reading layout and print pipeline.
+ *
+ * The slide-primitive CSS reset that previously lived here is no longer needed.
+ * Markdown inside <Syllabus> now renders with native HTML elements styled by
+ * mdxStyles tokens via SyllabusContentContext — no !important overrides required.
+ *
+ * Only the meta block (definition-list layout) and print pipeline remain.
+ */
+
+/* ──────── Link interactivity ──────── */
+
+/* Hover color is driven by JS (onClonedAnchorEnter/Leave in syllabus-view.tsx)
+ * because CSS :hover is suppressed on DOM-cloned nodes inside the presentation view. */
+.syllabus-prose a {
+  cursor: pointer;
+}
+
+/* ──────── Meta block: definition-list style ──────── */
+
+.syllabus-prose [data-syllabus-block="meta"] {
+  padding: 0;
+  border: 0;
+}
+.syllabus-prose [data-syllabus-block="meta"] > div {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid hsl(var(--color-border, 0 0% 90%) / 0.4);
+}
+.syllabus-prose [data-syllabus-block="meta"] > div:last-child {
+  border-bottom: 0;
+}
+.syllabus-prose [data-syllabus-block="meta"] [data-syllabus-meta-label] {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.6875rem;
+  color: var(--color-muted-foreground, #71717a);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.syllabus-prose [data-syllabus-block="meta"] [data-syllabus-meta-value] {
+  font-family: var(--font-serif, ui-serif, Georgia, serif);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-foreground, currentcolor);
+}
+
+/* ──────── Print styles ──────── */
+
+/* Print pipeline (see syllabus-view.tsx):
+ *
+ *   On `beforeprint` we clone the article into <body id="syllabus-print-clone">
+ *   and hide every other body child with `display:none !important`. That
+ *   bypasses the presentation overlay's transform / position-absolute stack which
+ *   otherwise breaks paginated layout. */
+
+@media print {
+  html,
+  body,
+  #root {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  #syllabus-print-clone {
+    box-sizing: border-box !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0.6in 0.7in !important;
+    margin: 0 !important;
+    color: black !important;
+    background: white !important;
+    -webkit-box-decoration-break: clone !important;
+    box-decoration-break: clone !important;
+  }
+
+  #syllabus-print-clone .syllabus-prose h1,
+  #syllabus-print-clone .syllabus-prose h2,
+  #syllabus-print-clone .syllabus-prose h3,
+  #syllabus-print-clone .syllabus-prose h4,
+  #syllabus-print-clone .syllabus-prose h5,
+  #syllabus-print-clone .syllabus-prose h6 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  #syllabus-print-clone a {
+    color: black !important;
+    text-decoration-color: #999 !important;
+  }
+
+  #syllabus-print-clone > header {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border-top-color: black !important;
+  }
+
+  @page {
+    size: letter;
+    margin: 0;
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "name": "@atom63/slides",
+  "version": "0.1.0",
+  "repository": "https://github.com/ATOM63/atom63-vite",
+  "type": "module",
+  "description": "Host-agnostic MDX slide presentation engine for ATOM63",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "typescript": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles": {
+      "types": "./src/styles/styles.d.ts",
+      "default": "./src/styles/slides.css"
+    }
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist",
+    "src/styles/slides.css"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check ."
+  },
+  "dependencies": {
+    "@atom63/mdx": "workspace:*",
+    "@atom63/ui": "workspace:*",
+    "@iconify/react": "^6.0.2",
+    "@mdx-js/react": "^3.1.1",
+    "@tanstack/react-virtual": "^3.14.2",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.18.0",
+    "motion": "^12.40.0",
+    "shiki": "^3.23.0",
+    "tailwind-merge": "^3.6.0",
+    "zustand": "^5.0.0"
+  },
+  "peerDependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "sonner": "^2.0.7"
+  },
+  "devDependencies": {
+    "@atom63/biome-config": "workspace:*",
+    "@atom63/tsconfig": "workspace:*",
+    "@biomejs/biome": "2.4.6",
+    "@types/react": "^19.1.13",
+    "@types/react-dom": "^19.1.9",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "tsup": "^8.3.5",
+    "typescript": "~5.8.3"
+  }
+}

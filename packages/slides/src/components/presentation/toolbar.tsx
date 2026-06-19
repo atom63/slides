@@ -1,0 +1,263 @@
+import {
+  Button,
+  ButtonGroup,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@atom63/ui'
+import { Icons } from '@atom63/ui/icons'
+import type { Ref } from 'react'
+import { memo } from 'react'
+import { PresentationSidebarToggle, PresentationToolbar } from './chrome'
+
+interface PresentationToolbarProps {
+  configButtonRef?: Ref<HTMLButtonElement>
+  hasSyllabus?: boolean
+  isConfigOpen?: boolean
+  isPresenterMode: boolean
+  isPresenterSupported?: boolean
+  isSyllabusActive?: boolean
+  onRefreshDeck?: () => void
+  onToggleConfig?: () => void
+  onToggleFullscreen?: () => void
+  onToggleGrid?: () => void
+  onToggleOverview?: () => void
+  onTogglePresenter?: () => void
+  onToggleSyllabus?: () => void
+  showGrid: boolean
+  showOverview: boolean
+}
+
+const ToolbarButton = memo(
+  ({
+    label,
+    children,
+    onClick,
+    variant = 'ghost',
+    disabled,
+    buttonRef,
+  }: {
+    label: string
+    children: React.ReactNode
+    onClick?: () => void
+    variant?: 'ghost' | 'secondary'
+    disabled?: boolean
+    buttonRef?: Ref<HTMLButtonElement>
+  }) => (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            disabled={disabled}
+            onClick={onClick}
+            ref={buttonRef}
+            size="icon-sm"
+            type="button"
+            variant={variant}
+          >
+            {children}
+          </Button>
+        }
+      />
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  )
+)
+ToolbarButton.displayName = 'ToolbarButton'
+
+const PresentationToolbarButtons = memo(
+  ({
+    configButtonRef,
+    hasSyllabus = false,
+    isConfigOpen = false,
+    isPresenterMode,
+    isPresenterSupported = true,
+    isSyllabusActive = false,
+    onRefreshDeck,
+    onToggleConfig,
+    onToggleSyllabus,
+    showGrid,
+    showOverview,
+    onTogglePresenter,
+    onToggleFullscreen,
+    onToggleGrid,
+    onToggleOverview,
+  }: PresentationToolbarProps) => {
+    const presenterLabel = !isPresenterSupported
+      ? 'Presenter window requires Chrome 116+'
+      : isPresenterMode
+        ? 'Exit presenter window'
+        : 'Open presenter window'
+
+    return (
+      <div className="flex items-center gap-1.5">
+        {onRefreshDeck && (
+          <ButtonGroup size="icon-sm">
+            <ToolbarButton label="Reload deck" onClick={onRefreshDeck}>
+              <Icons.refreshOutline aria-hidden />
+            </ToolbarButton>
+          </ButtonGroup>
+        )}
+        {hasSyllabus && onToggleSyllabus && (
+          <ButtonGroup size="icon-sm">
+            <ToolbarButton
+              label={isSyllabusActive ? 'Back to slides' : 'View syllabus'}
+              onClick={onToggleSyllabus}
+              variant={isSyllabusActive ? 'secondary' : 'ghost'}
+            >
+              <Icons.bookOpenOutline aria-hidden />
+            </ToolbarButton>
+          </ButtonGroup>
+        )}
+        <ButtonGroup size="icon-sm">
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  onClick={onToggleOverview}
+                  size="icon-sm"
+                  type="button"
+                  variant={showOverview ? 'secondary' : 'ghost'}
+                >
+                  <Icons.layoutGridOutline aria-hidden />
+                </Button>
+              }
+            />
+            <TooltipContent side="bottom">
+              {showOverview ? 'Hide overview' : 'Slide overview'}
+            </TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  onClick={onToggleGrid}
+                  size="icon-sm"
+                  type="button"
+                  variant={showGrid ? 'secondary' : 'ghost'}
+                >
+                  <Icons.gridOutline aria-hidden />
+                </Button>
+              }
+            />
+            <TooltipContent side="bottom">
+              {showGrid ? 'Hide layout grid' : 'Layout grid'}
+            </TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  ref={configButtonRef}
+                  onClick={onToggleConfig}
+                  size="icon-sm"
+                  type="button"
+                  variant={isConfigOpen ? 'secondary' : 'ghost'}
+                >
+                  <Icons.slidersHorizontalOutline aria-hidden />
+                </Button>
+              }
+            />
+            <TooltipContent side="bottom">
+              {isConfigOpen ? 'Close settings' : 'Slide settings'}
+            </TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  disabled={!isPresenterSupported}
+                  onClick={onTogglePresenter}
+                  size="icon-sm"
+                  type="button"
+                  variant={isPresenterMode ? 'secondary' : 'ghost'}
+                >
+                  <Icons.coPresentOutline aria-hidden />
+                </Button>
+              }
+            />
+            <TooltipContent side="bottom">{presenterLabel}</TooltipContent>
+          </Tooltip>
+        </ButtonGroup>
+        <ButtonGroup size="icon-sm">
+          <ToolbarButton label="Fullscreen" onClick={onToggleFullscreen}>
+            <Icons.fullscreenSquareOutline aria-hidden />
+          </ToolbarButton>
+        </ButtonGroup>
+      </div>
+    )
+  }
+)
+PresentationToolbarButtons.displayName = 'PresentationToolbarButtons'
+
+interface SlideToolbarProps extends Partial<PresentationToolbarProps> {
+  isSidebarVisible?: boolean
+  onBack: () => void
+  onToggleSidebar?: () => void
+  view: 'picker' | 'presentation'
+}
+
+export function SlideToolbar({
+  view,
+  onBack,
+  configButtonRef,
+  hasSyllabus = false,
+  isConfigOpen = false,
+  isSidebarVisible = false,
+  isSyllabusActive = false,
+  onToggleSidebar,
+  isPresenterMode = false,
+  isPresenterSupported = true,
+  showGrid = false,
+  showOverview = false,
+  ...toggleProps
+}: SlideToolbarProps) {
+  const isPresentationView = view === 'presentation'
+
+  const breadcrumb = !isPresentationView ? (
+    <span className="font-medium text-foreground text-xs">Slides</span>
+  ) : undefined
+
+  const left = isPresentationView ? (
+    <div className="flex items-center gap-1.5">
+      <ButtonGroup size="icon-sm">
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button onClick={onBack} size="icon-sm" type="button" variant="ghost">
+                <Icons.arrowLeftOutline aria-hidden />
+              </Button>
+            }
+          />
+          <TooltipContent side="bottom">Back to decks</TooltipContent>
+        </Tooltip>
+      </ButtonGroup>
+      {onToggleSidebar && (
+        <ButtonGroup size="icon-sm">
+          <PresentationSidebarToggle isVisible={isSidebarVisible} onToggle={onToggleSidebar} />
+        </ButtonGroup>
+      )}
+    </div>
+  ) : undefined
+
+  const right = isPresentationView ? (
+    <PresentationToolbarButtons
+      configButtonRef={configButtonRef}
+      hasSyllabus={hasSyllabus}
+      isConfigOpen={isConfigOpen}
+      isPresenterMode={isPresenterMode}
+      isPresenterSupported={isPresenterSupported}
+      isSyllabusActive={isSyllabusActive}
+      showGrid={showGrid}
+      showOverview={showOverview}
+      {...toggleProps}
+    />
+  ) : undefined
+
+  return (
+    <TooltipProvider>
+      <PresentationToolbar left={left} middle={breadcrumb} right={right} />
+    </TooltipProvider>
+  )
+}
