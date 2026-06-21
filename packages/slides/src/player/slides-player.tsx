@@ -163,11 +163,15 @@ function SlidesPlayerMounted({
   const goFirstRef = useRef(goFirst)
   const goLastRef = useRef(goLast)
   const showOverviewRef = useRef(showOverview)
+  const toggleFullscreenRef = useRef(toggleFullscreen)
+  const togglePresenterRef = useRef(presenterPip.toggle)
   goNextRef.current = goNext
   goPrevRef.current = goPrev
   goFirstRef.current = goFirst
   goLastRef.current = goLast
   showOverviewRef.current = showOverview
+  toggleFullscreenRef.current = toggleFullscreen
+  togglePresenterRef.current = presenterPip.toggle
 
   const playerRef = useRef<HTMLDivElement>(null)
 
@@ -184,18 +188,31 @@ function SlidesPlayerMounted({
         setShowOverview(false)
         return
       }
+
+      let handled = true
       if (PAGE_NAV_NEXT_KEYS.includes(key)) {
-        e.preventDefault()
         goNextRef.current()
       } else if (PAGE_NAV_PREV_KEYS.includes(key)) {
-        e.preventDefault()
         goPrevRef.current()
       } else if (key === 'Home') {
-        e.preventDefault()
         goFirstRef.current()
       } else if (key === 'End') {
-        e.preventDefault()
         goLastRef.current()
+      } else if (key === 'f' || key === 'F') {
+        toggleFullscreenRef.current()
+      } else if (key === 'p' || key === 'P') {
+        togglePresenterRef.current()
+      } else {
+        handled = false
+      }
+
+      if (handled) {
+        e.preventDefault()
+        // Keep focus on the stable player root. The sidebar thumbnail list is
+        // virtualized, so the focused thumbnail unmounts as the list scrolls;
+        // without this, focus falls to <body> after ~one viewport of nav and
+        // arrow keys stop reaching this handler (they revert to page scroll).
+        playerRef.current?.focus()
       }
     }
     const el = playerRef.current
@@ -217,7 +234,7 @@ function SlidesPlayerMounted({
   if (isMobile) {
     return (
       <div
-        className="flex h-full flex-col bg-background outline-none"
+        className="flex h-full flex-col bg-[var(--theme-slide-chrome-bg,var(--background))] outline-none"
         ref={playerRef}
         tabIndex={-1}
       >
@@ -253,7 +270,11 @@ function SlidesPlayerMounted({
   }
 
   return (
-    <div className="flex h-full flex-col bg-background outline-none" ref={playerRef} tabIndex={-1}>
+    <div
+      className="flex h-full flex-col bg-[var(--theme-slide-chrome-bg,var(--background))] outline-none"
+      ref={playerRef}
+      tabIndex={-1}
+    >
       <div className="min-h-0 flex-1">
         <DesktopPresentationLayout
           configButtonRef={configButtonRef}

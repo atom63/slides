@@ -36,10 +36,17 @@ function getHighlighter(): Promise<Highlighter> {
         import('shiki/langs/mdx.mjs'),
       ],
       engine: createOnigurumaEngine(import('shiki/wasm')),
-    }).then(h => {
-      instance = h
-      return h
     })
+      .then(h => {
+        instance = h
+        return h
+      })
+      .catch(error => {
+        // Reset so a later call (e.g. remount) can retry instead of reusing a
+        // permanently-rejected promise; re-throw so the caller's catch fires.
+        pending = null
+        throw error
+      })
   }
   return pending
 }
@@ -59,35 +66,43 @@ export function useShikiHighlight(code: string, lang: string): string | null {
     }
 
     let active = true
-    getHighlighter().then(h => {
-      if (!active) return
-      // Dual themes so data-theme contains a space — this matches the
-      // pre[data-theme*=" "] rules in code-highlighting.css which consume
-      // --shiki-light and --shiki-dark custom properties per token.
-      const result = h.codeToHtml(trimmed, {
-        lang,
-        themes: { dark: 'github-dark-dimmed', light: 'github-light' },
-        defaultColor: false,
-        // Add data-theme so the existing pre[data-theme*=" "] span CSS rule
-        // in code-highlighting.css applies --shiki-light/dark colors.
-        transformers: [
-          {
-            pre(node) {
-              node.properties['data-theme'] = 'dark light'
+    getHighlighter()
+      .then(h => {
+        if (!active) return
+        // Dual themes so data-theme contains a space — this matches the
+        // pre[data-theme*=" "] rules in code-highlighting.css which consume
+        // --shiki-light and --shiki-dark custom properties per token.
+        const result = h.codeToHtml(trimmed, {
+          lang,
+          themes: { dark: 'github-dark-dimmed', light: 'github-light' },
+          defaultColor: false,
+          // Add data-theme so the existing pre[data-theme*=" "] span CSS rule
+          // in code-highlighting.css applies --shiki-light/dark colors.
+          transformers: [
+            {
+              pre(node) {
+                node.properties['data-theme'] = 'dark light'
+              },
             },
-          },
-        ],
-      })
-      htmlCache.set(cacheKey, result)
-      // Evict the oldest entry when over the cap (Map preserves insertion order)
-      if (htmlCache.size > MAX_CACHE_ENTRIES) {
-        const firstKey = htmlCache.keys().next().value
-        if (firstKey !== undefined) {
-          htmlCache.delete(firstKey)
+          ],
+        })
+        htmlCache.set(cacheKey, result)
+        // Evict the oldest entry when over the cap (Map preserves insertion order)
+        if (htmlCache.size > MAX_CACHE_ENTRIES) {
+          const firstKey = htmlCache.keys().next().value
+          if (firstKey !== undefined) {
+            htmlCache.delete(firstKey)
+          }
         }
-      }
-      setHtml(result)
-    })
+        setHtml(result)
+      })
+      .catch(error => {
+        if (!active) return
+        // Highlighter failed to load — fall back to plain code (null) instead of
+        // hanging unhighlighted, and keep the rejection from going unhandled.
+        console.error('Shiki highlight failed; falling back to plain code:', error)
+        setHtml(null)
+      })
     return () => {
       active = false
     }

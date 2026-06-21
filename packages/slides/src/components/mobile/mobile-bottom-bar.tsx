@@ -107,7 +107,13 @@ export function MobileBottomBar({
       {/* Row 2 — navigation */}
       <div className="flex items-center px-3 pt-1 pb-3">
         <ButtonGroup size="icon-sm">
-          <Button onClick={onPrev} size="icon-sm" type="button" variant="ghost">
+          <Button
+            aria-label="Previous slide"
+            onClick={onPrev}
+            size="icon-sm"
+            type="button"
+            variant="ghost"
+          >
             <Icons.chevronLeftOutline aria-hidden />
           </Button>
         </ButtonGroup>
@@ -115,7 +121,13 @@ export function MobileBottomBar({
           {currentSlide + 1} / {slideCount}
         </span>
         <ButtonGroup size="icon-sm">
-          <Button onClick={onNext} size="icon-sm" type="button" variant="ghost">
+          <Button
+            aria-label="Next slide"
+            onClick={onNext}
+            size="icon-sm"
+            type="button"
+            variant="ghost"
+          >
             <Icons.chevronRightOutline aria-hidden />
           </Button>
         </ButtonGroup>

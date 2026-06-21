@@ -19,9 +19,17 @@ export function useFullscreen() {
     }
 
     if (document.fullscreenElement) {
-      document.exitFullscreen()
+      // Can reject if exiting is blocked; the fullscreenchange listener keeps
+      // isFullscreen authoritative either way.
+      document.exitFullscreen().catch(error => {
+        console.error('Failed to exit fullscreen:', error)
+      })
     } else {
-      containerRef.current.requestFullscreen()
+      // Rejects on user denial / locked fullscreen — swallow so it doesn't
+      // surface as an unhandled rejection.
+      containerRef.current.requestFullscreen().catch(error => {
+        console.error('Failed to enter fullscreen:', error)
+      })
     }
   }, [])
 

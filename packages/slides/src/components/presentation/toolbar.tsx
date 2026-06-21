@@ -49,6 +49,7 @@ const ToolbarButton = memo(
       <TooltipTrigger
         render={
           <Button
+            aria-label={label}
             disabled={disabled}
             onClick={onClick}
             ref={buttonRef}
@@ -60,7 +61,7 @@ const ToolbarButton = memo(
           </Button>
         }
       />
-      <TooltipContent>{label}</TooltipContent>
+      <TooltipContent side="bottom">{label}</TooltipContent>
     </Tooltip>
   )
 )
@@ -87,8 +88,8 @@ const PresentationToolbarButtons = memo(
     const presenterLabel = !isPresenterSupported
       ? 'Presenter window requires Chrome 116+'
       : isPresenterMode
-        ? 'Exit presenter window'
-        : 'Open presenter window'
+        ? 'Exit presenter window (P)'
+        : 'Open presenter window (P)'
 
     return (
       <div className="flex items-center gap-1.5">
@@ -115,6 +116,7 @@ const PresentationToolbarButtons = memo(
             <TooltipTrigger
               render={
                 <Button
+                  aria-label={showOverview ? 'Hide overview' : 'Slide overview'}
                   onClick={onToggleOverview}
                   size="icon-sm"
                   type="button"
@@ -132,6 +134,7 @@ const PresentationToolbarButtons = memo(
             <TooltipTrigger
               render={
                 <Button
+                  aria-label={showGrid ? 'Hide layout grid' : 'Layout grid'}
                   onClick={onToggleGrid}
                   size="icon-sm"
                   type="button"
@@ -149,6 +152,7 @@ const PresentationToolbarButtons = memo(
             <TooltipTrigger
               render={
                 <Button
+                  aria-label={isConfigOpen ? 'Close settings' : 'Slide settings'}
                   ref={configButtonRef}
                   onClick={onToggleConfig}
                   size="icon-sm"
@@ -167,6 +171,7 @@ const PresentationToolbarButtons = memo(
             <TooltipTrigger
               render={
                 <Button
+                  aria-label={presenterLabel}
                   disabled={!isPresenterSupported}
                   onClick={onTogglePresenter}
                   size="icon-sm"
@@ -181,7 +186,7 @@ const PresentationToolbarButtons = memo(
           </Tooltip>
         </ButtonGroup>
         <ButtonGroup size="icon-sm">
-          <ToolbarButton label="Fullscreen" onClick={onToggleFullscreen}>
+          <ToolbarButton label="Fullscreen (F)" onClick={onToggleFullscreen}>
             <Icons.fullscreenSquareOutline aria-hidden />
           </ToolbarButton>
         </ButtonGroup>
@@ -225,7 +230,13 @@ export function SlideToolbar({
         <Tooltip>
           <TooltipTrigger
             render={
-              <Button onClick={onBack} size="icon-sm" type="button" variant="ghost">
+              <Button
+                aria-label="Back to decks"
+                onClick={onBack}
+                size="icon-sm"
+                type="button"
+                variant="ghost"
+              >
                 <Icons.arrowLeftOutline aria-hidden />
               </Button>
             }

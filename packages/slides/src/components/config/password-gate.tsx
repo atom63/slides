@@ -69,7 +69,7 @@ export function SlidePasswordGate({
   if (!configured) {
     return (
       <div className="flex size-full flex-col items-center justify-center gap-6 px-8">
-        <div className="flex size-16 items-center justify-center rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400">
+        <div className="flex size-16 items-center justify-center rounded-full bg-warning/15 text-warning">
           <Icons.lockOutline aria-hidden className="size-8" />
         </div>
         <div className="max-w-sm text-center">
@@ -104,7 +104,7 @@ export function SlidePasswordGate({
   // Fallback: simple locked message (no CodeGate dependency)
   return (
     <div className="flex size-full flex-col items-center justify-center gap-6 px-8">
-      <div className="flex size-16 items-center justify-center rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400">
+      <div className="flex size-16 items-center justify-center rounded-full bg-warning/15 text-warning">
         <Icons.lockOutline aria-hidden className="size-8" />
       </div>
       <div className="text-center">

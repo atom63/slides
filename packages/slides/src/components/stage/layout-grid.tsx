@@ -15,7 +15,7 @@ const ROWS = 8
 // every render. Parent re-renders (slide navigation) would otherwise allocate
 // 96 React elements per frame while the grid overlay is open.
 const GRID_CELLS = Array.from({ length: COLUMNS * ROWS }, (_, i) => (
-  <div className="bg-blue-500/[0.04]" key={`cell-${String(i)}`} />
+  <div className="bg-info/[0.04]" key={`cell-${String(i)}`} />
 ))
 
 export function SlideLayoutGrid() {
@@ -27,7 +27,7 @@ export function SlideLayoutGrid() {
     <div className="pointer-events-none absolute inset-0 z-20">
       {/* Margin boundary */}
       <div
-        className="absolute border border-blue-500/15 border-dashed"
+        className="absolute border border-info/15 border-dashed"
         style={{
           top: marginY,
           left: marginX,
@@ -54,18 +54,24 @@ export function SlideLayoutGrid() {
       </div>
 
       {/* Horizontal center line */}
-      <div className="absolute top-1/2 left-0 h-px w-full bg-rose-500/15" />
+      <div className="absolute top-1/2 left-0 h-px w-full bg-destructive/15" />
 
       {/* Vertical center line */}
-      <div className="absolute top-0 left-1/2 h-full w-px bg-rose-500/15" />
+      <div className="absolute top-0 left-1/2 h-full w-px bg-destructive/15" />
 
       {/* Horizontal thirds */}
-      <div className="absolute left-0 h-px w-full bg-rose-500/[0.07]" style={{ top: '33.333%' }} />
-      <div className="absolute left-0 h-px w-full bg-rose-500/[0.07]" style={{ top: '66.666%' }} />
+      <div
+        className="absolute left-0 h-px w-full bg-destructive/[0.07]"
+        style={{ top: '33.333%' }}
+      />
+      <div
+        className="absolute left-0 h-px w-full bg-destructive/[0.07]"
+        style={{ top: '66.666%' }}
+      />
 
       {/* Grid label — reflects current config */}
       <div className="absolute top-2 left-3">
-        <span className="font-mono text-blue-400/30 text-sm uppercase tracking-widest">
+        <span className="font-mono text-info/30 text-sm uppercase tracking-widest">
           {`${String(COLUMNS)}×${String(ROWS)} · ${String(gutter)}px gutter · ${String(marginX)}/${String(marginY)}px frame`}
         </span>
       </div>

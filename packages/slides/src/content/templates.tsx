@@ -178,7 +178,7 @@ export function CoverSlide({
   if (mode === 'web-syllabus') return null
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
-      <div className="flex items-baseline justify-between gap-8 border-foreground/25 border-t pt-6">
+      <div className="flex items-baseline justify-between gap-8 border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-6">
         <Label>▲ Cover</Label>
         {eyebrow && <Label>{eyebrow}</Label>}
       </div>
@@ -208,7 +208,7 @@ export function CoverSlide({
       {credit && (
         <>
           <Spacer size="lg" />
-          <div className="border-foreground/25 border-t pt-4">
+          <div className="border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-4">
             <Label color="muted">{credit}</Label>
           </div>
         </>
@@ -389,14 +389,14 @@ export function QuoteSlide({ quote, attribution }: { quote: string; attribution?
     <div className="flex h-full min-h-0 flex-1 items-center">
       <div className="w-full max-w-[1700px]">
         <Stack gap="xl">
-          <div className="border-foreground/25 border-t pt-6">
+          <div className="border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-6">
             <Label font="mono">◆ Quote</Label>
           </div>
-          <p className="max-w-[1600px] text-balance break-words font-instrument-serif text-[calc(96px*var(--slide-type-scale,1))] text-foreground/90 italic leading-[1.1] tracking-[-0.015em]">
+          <p className="max-w-[1600px] text-balance break-words font-instrument-serif text-[calc(96px*var(--slide-type-scale,1))] text-[var(--theme-slide-quote-color,color-mix(in_oklch,var(--foreground)_90%,transparent))] italic leading-[1.1] tracking-[-0.015em]">
             {quote}
           </p>
           {attribution && (
-            <div className="flex items-baseline gap-6 border-foreground/25 border-t pt-4">
+            <div className="flex items-baseline gap-6 border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-4">
               <span className="font-medium font-mono text-[calc(18px*var(--slide-type-scale,1))] text-foreground/40 uppercase tracking-[0.18em]">
                 —
               </span>
@@ -489,7 +489,7 @@ export function SectionSlide({
         </Cell>
         <Cell colSpan={8} colStart={5} padding="none" rowSpan={1} rowStart={1}>
           <div className="flex h-full flex-col justify-end">
-            <div className="border-foreground/25 border-t pt-6">
+            <div className="border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-6">
               <Stack gap="md">
                 <Label font="mono">{`Chapter · ${number}`}</Label>
                 <Headline>{title}</Headline>
@@ -534,7 +534,7 @@ export function SectionSlide({
 
   return (
     <div className="flex h-full flex-col justify-end">
-      <div className="border-foreground/25 border-t pt-6">
+      <div className="border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-6">
         <Stack gap="md">
           {number && <Label font="mono">■ {number}</Label>}
           <Headline>{title}</Headline>
@@ -597,7 +597,7 @@ export function StatementSlide({
 
   return (
     <div className="flex h-full min-h-0 flex-1 items-center">
-      <div className="w-full max-w-[1600px] border-foreground/25 border-t pt-8">
+      <div className="w-full max-w-[1600px] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-8">
         <Stack gap="xl">
           {kicker && <Label font="mono">{kicker}</Label>}
           <Headline>{title}</Headline>
@@ -662,7 +662,7 @@ export function SplitHalf({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-10">
       {(label ?? title) && (
-        <div className="shrink-0 border-foreground/25 border-t pt-4">
+        <div className="shrink-0 border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-4">
           <Stack gap="xs">
             {label && <Label>{label}</Label>}
             {title && <Title>{title}</Title>}
@@ -715,7 +715,7 @@ function ColophonItem({ label, value, href }: { label: string; value: string; hr
       </Label>
       {href ? (
         <a
-          className={`${valueClasses} self-start text-foreground decoration-1 underline-offset-[6px] outline-none transition-colors hover:text-primary hover:underline focus-visible:text-primary focus-visible:underline`}
+          className={`${valueClasses} self-start text-foreground decoration-1 underline-offset-[6px] outline-none transition-colors hover:text-[var(--theme-slide-accent,var(--primary))] hover:underline focus-visible:text-[var(--theme-slide-accent,var(--primary))] focus-visible:underline`}
           href={href}
           rel={isExternalHref(href) ? 'noopener' : undefined}
           target={isExternalHref(href) ? '_blank' : undefined}
@@ -765,7 +765,7 @@ export function ClosingSlide({
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
       {/* Masthead band */}
-      <div className="flex items-baseline justify-between gap-8 border-foreground/25 border-t pt-6">
+      <div className="flex items-baseline justify-between gap-8 border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-6">
         <Label>▼</Label>
         {eyebrow && <Label>{eyebrow}</Label>}
       </div>
@@ -791,7 +791,7 @@ export function ClosingSlide({
           single editorial row instead of "two columns plus a tag list."
           Hierarchy comes from order (primary first), not weight. */}
       {hasContact && (
-        <div className="border-foreground/25 border-t pt-6">
+        <div className="border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-6">
           <div className="grid grid-cols-12 gap-x-6 gap-y-6">
             {website && (
               <ColophonItem href={resolveContactHref(website)} label="Web" value={website} />

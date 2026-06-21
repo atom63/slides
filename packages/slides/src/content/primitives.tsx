@@ -204,7 +204,9 @@ export function Grid({
   return (
     <div className={`flex min-h-0 flex-1 flex-col ${gapClasses.md}`}>
       {hasHeader && (
-        <div className={`shrink-0 ${ruled ? 'border-foreground/25 border-t pt-4' : ''}`}>
+        <div
+          className={`shrink-0 ${ruled ? 'border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-4' : ''}`}
+        >
           <Stack gap="xs">
             {label && <Label>{label}</Label>}
             {title && <Title>{title}</Title>}
@@ -230,11 +232,12 @@ type CellOverflow = 'hidden' | 'visible'
 
 const cellVariantClasses: Record<CellVariant, string> = {
   none: '',
-  muted: 'bg-card/60',
+  muted: 'bg-[color-mix(in_oklch,var(--theme-slide-surface,var(--card))_60%,transparent)]',
   outline: 'border border-foreground/20',
   frame: 'border border-foreground/20',
-  rule: 'border-foreground/25 border-t',
-  accent: 'bg-primary text-primary-foreground',
+  rule: 'border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)]',
+  accent:
+    'bg-[var(--theme-slide-accent,var(--primary))] text-[var(--theme-slide-accent-foreground,var(--primary-foreground))]',
   solid: 'bg-foreground text-background',
 }
 
@@ -393,8 +396,8 @@ const textAlignClasses: Record<TextAlign, string> = {
 const textColorClasses: Record<TextColor, string> = {
   default: 'text-foreground',
   secondary: 'text-foreground/55',
-  muted: 'text-muted-foreground',
-  accent: 'text-primary',
+  muted: 'text-[var(--theme-slide-muted,var(--muted-foreground))]',
+  accent: 'text-[var(--theme-slide-accent,var(--primary))]',
   inherit: '',
 }
 
@@ -673,7 +676,9 @@ export function Accent({
   color?: 'accent' | 'default'
 }) {
   return (
-    <span className={`font-semibold ${color === 'accent' ? 'text-primary' : 'text-foreground'}`}>
+    <span
+      className={`font-semibold ${color === 'accent' ? 'text-[var(--theme-slide-accent,var(--primary))]' : 'text-foreground'}`}
+    >
       {children}
     </span>
   )
@@ -744,7 +749,7 @@ export function Quote({
         </span>
       )}
       <div
-        className={`relative text-pretty font-instrument-serif text-foreground/85 italic ${quoteTextClasses[size]}`}
+        className={`relative text-pretty font-instrument-serif text-[var(--theme-slide-quote-color,color-mix(in_oklch,var(--foreground)_90%,transparent))] italic ${quoteTextClasses[size]}`}
       >
         {children}
       </div>
@@ -831,9 +836,9 @@ export function SlideCodeBlock({
   dataTheme?: string
 }) {
   return (
-    <div className="overflow-hidden rounded-lg border border-foreground/10 bg-card font-mono leading-[1.65] [--code-size:calc(20px*var(--slide-type-scale,1))] [font-size:var(--code-size)]">
+    <div className="overflow-hidden rounded-lg border border-[color:var(--theme-slide-code-border,color-mix(in_oklch,var(--foreground)_10%,transparent))] bg-[var(--theme-slide-code-bg,var(--card))] font-mono leading-[1.65] [--code-size:calc(20px*var(--slide-type-scale,1))] [font-size:var(--code-size)]">
       {language && (
-        <div className="border-foreground/10 border-b px-5 py-2.5">
+        <div className="border-[color:var(--theme-slide-code-border,color-mix(in_oklch,var(--foreground)_10%,transparent))] border-b px-5 py-2.5">
           <span className="font-mono text-[calc(11px*var(--slide-type-scale,1))] text-muted-foreground uppercase tracking-[0.12em]">
             {language}
           </span>
@@ -1054,10 +1059,11 @@ export function Avatar({
 type BoxVariant = 'default' | 'muted' | 'outline' | 'accent' | 'solid'
 
 const boxVariantClasses: Record<BoxVariant, string> = {
-  default: 'bg-card',
+  default: 'bg-[var(--theme-slide-surface,var(--card))]',
   muted: 'bg-muted/50',
   outline: 'border border-foreground/20',
-  accent: 'bg-primary text-primary-foreground',
+  accent:
+    'bg-[var(--theme-slide-accent,var(--primary))] text-[var(--theme-slide-accent-foreground,var(--primary-foreground))]',
   solid: 'bg-foreground text-background',
 }
 
@@ -1070,19 +1076,22 @@ const boxPaddingClasses = {
 
 const badgeVariantClasses = {
   muted: 'bg-muted text-muted-foreground',
-  accent: 'bg-primary text-primary-foreground',
+  accent:
+    'bg-[var(--theme-slide-accent,var(--primary))] text-[var(--theme-slide-accent-foreground,var(--primary-foreground))]',
   outline: 'border border-foreground/25 text-foreground',
   solid: 'bg-foreground text-background',
 } as const
 
 const highlightVariantClasses = {
-  accent: 'bg-primary text-primary-foreground',
+  accent:
+    'bg-[var(--theme-slide-accent,var(--primary))] text-[var(--theme-slide-accent-foreground,var(--primary-foreground))]',
   muted: 'bg-muted/30 border border-foreground/15',
   frame: 'border border-foreground/25',
 } as const
 
 const colorBlockColorClasses = {
-  primary: 'bg-primary text-primary-foreground',
+  primary:
+    'bg-[var(--theme-slide-accent,var(--primary))] text-[var(--theme-slide-accent-foreground,var(--primary-foreground))]',
   foreground: 'bg-foreground text-background',
 } as const
 
@@ -1118,7 +1127,7 @@ export function Box({
 
 const dividerThickness = { thin: 1, thick: 2 } as const
 const dividerColorClasses = {
-  accent: 'bg-primary',
+  accent: 'bg-[var(--theme-slide-accent,var(--primary))]',
   default: 'bg-foreground',
   muted: 'bg-foreground/20',
 } as const
@@ -1271,7 +1280,8 @@ const listMarkerClasses = {
   dash: '[&_li]:before:content-["—"] [&_li]:before:text-foreground/30 [&_li]:before:mr-4',
   number:
     '[counter-reset:item] [&_li]:before:content-[counter(item,decimal-leading-zero)] [&_li]:[counter-increment:item] [&_li]:before:text-foreground/40 [&_li]:before:mr-6 [&_li]:before:font-mono [&_li]:before:tabular-nums [&_li]:before:text-[calc(18px*var(--slide-type-scale,1))] [&_li]:before:tracking-[0.15em]',
-  bullet: '[&_li]:before:content-["•"] [&_li]:before:text-primary [&_li]:before:mr-4',
+  bullet:
+    '[&_li]:before:content-["•"] [&_li]:before:text-[var(--theme-slide-accent,var(--primary))] [&_li]:before:mr-4',
   none: '',
 } as const
 

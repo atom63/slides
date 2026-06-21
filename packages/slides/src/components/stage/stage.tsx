@@ -65,9 +65,12 @@ export function SlideStage({
   const themeClass = theme === 'auto' ? '' : theme
 
   return (
-    <div className="relative flex-1 overflow-hidden bg-black" ref={containerRef}>
+    <div
+      className="relative flex-1 overflow-hidden bg-[var(--theme-slide-chrome-bg,var(--background))]"
+      ref={containerRef}
+    >
       <div
-        className={`absolute top-1/2 left-1/2 overflow-hidden bg-background ${themeClass}`}
+        className={`absolute top-1/2 left-1/2 overflow-hidden bg-[var(--theme-slide-bg,var(--background))] ${themeClass}`}
         data-slide-preset={preset}
         style={
           {

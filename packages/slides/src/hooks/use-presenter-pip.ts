@@ -97,13 +97,21 @@ export function usePresenterPip(): UsePresenterPipResult {
       root.style.height = '100%'
       win.document.body.appendChild(root)
 
-      win.addEventListener('pagehide', () => {
+      // Self-removing so a closed PiP window leaves no stale listener.
+      const handlePageHide = () => {
+        win.removeEventListener('pagehide', handlePageHide)
         setPipWindow(null)
         setPipRoot(null)
-      })
+      }
+      win.addEventListener('pagehide', handlePageHide)
 
       setPipWindow(win)
       setPipRoot(root)
+    } catch (error) {
+      // requestWindow rejects on blocked permissions / policy. Swallow it so the
+      // failure doesn't become an unhandled rejection; finally re-arms isOpeningRef
+      // so a later attempt can still open.
+      console.error('Failed to open presenter Picture-in-Picture window:', error)
     } finally {
       isOpeningRef.current = false
     }

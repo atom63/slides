@@ -120,7 +120,7 @@ export function DesktopPresentationLayout({
 
   return (
     <div
-      className={`flex h-full flex-col ${isFullscreen ? 'bg-black' : ''}`}
+      className={`flex h-full flex-col ${isFullscreen ? 'bg-background' : ''}`}
       data-slide-app
       ref={containerRef}
     >

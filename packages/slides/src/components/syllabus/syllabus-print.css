@@ -27,7 +27,7 @@
   grid-template-columns: 8rem 1fr;
   gap: 1rem;
   padding: 0.5rem 0;
-  border-bottom: 1px solid hsl(var(--color-border, 0 0% 90%) / 0.4);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 40%, transparent);
 }
 .syllabus-prose [data-syllabus-block="meta"] > div:last-child {
   border-bottom: 0;
@@ -35,7 +35,7 @@
 .syllabus-prose [data-syllabus-block="meta"] [data-syllabus-meta-label] {
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.6875rem;
-  color: var(--color-muted-foreground, #71717a);
+  color: var(--muted-foreground);
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
@@ -43,7 +43,7 @@
   font-family: var(--font-serif, ui-serif, Georgia, serif);
   font-size: 0.9375rem;
   line-height: 1.5;
-  color: var(--color-foreground, currentcolor);
+  color: var(--foreground);
 }
 
 /* ──────── Print styles ──────── */

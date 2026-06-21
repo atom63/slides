@@ -1,8 +1,9 @@
-import { Button, Kbd, Label, Separator, Switch, Toggle, ToggleGroup } from '@atom63/ui'
-import { AnimatePresence, motion } from 'motion/react'
+import { Button, Kbd, Label, SegmentControl, Separator, Switch } from '@atom63/ui'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import type { RefObject } from 'react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useFocusTrap } from '../../hooks/use-focus-trap'
 import {
   type SlideConfigPadding,
   type SlideConfigTypographyScale,
@@ -60,6 +61,11 @@ export function SlideConfigPanel({ anchorRef, isOpen, onClose }: SlideConfigPane
   const reset = useSlideConfig(state => state.reset)
   const panelRef = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<{ top: number; left: number }>({ top: 56, left: 16 })
+  const reducedMotion = Boolean(useReducedMotion())
+
+  // Trap focus within the panel while open: move initial focus in, loop Tab,
+  // close on Escape, and restore focus to the trigger on close.
+  useFocusTrap(panelRef, { active: isOpen, onEscape: onClose })
 
   // Compute position from anchor button so the panel opens below it,
   // right-aligned to the button's right edge, clamped to stay on-screen.
@@ -99,17 +105,12 @@ export function SlideConfigPanel({ anchorRef, isOpen, onClose }: SlideConfigPane
   }, [reset, onClose])
 
   const handlePaddingChange = useCallback(
-    (values: string[]) => {
-      if (values.length > 0) updateConfig({ padding: values[0] as SlideConfigPadding })
-    },
+    (value: SlideConfigPadding) => updateConfig({ padding: value }),
     [updateConfig]
   )
 
   const handleTypographyScaleChange = useCallback(
-    (values: string[]) => {
-      if (values.length > 0)
-        updateConfig({ typographyScale: values[0] as SlideConfigTypographyScale })
-    },
+    (value: SlideConfigTypographyScale) => updateConfig({ typographyScale: value }),
     [updateConfig]
   )
 
@@ -131,19 +132,20 @@ export function SlideConfigPanel({ anchorRef, isOpen, onClose }: SlideConfigPane
         <motion.div
           animate={PANEL_VISIBLE}
           className="fixed z-50 overflow-hidden rounded-xl border border-border bg-background/95 shadow-lg backdrop-blur-xl"
-          exit={PANEL_HIDDEN}
-          initial={PANEL_HIDDEN}
+          exit={reducedMotion ? { opacity: 0 } : PANEL_HIDDEN}
+          initial={reducedMotion ? { opacity: 0 } : PANEL_HIDDEN}
           key="slide-config-panel"
           ref={panelRef}
           style={{ top: pos.top, left: pos.left, width: PANEL_WIDTH }}
-          transition={PANEL_TRANSITION}
+          tabIndex={-1}
+          transition={reducedMotion ? { duration: 0 } : PANEL_TRANSITION}
         >
           {/* Header */}
           <div className="flex items-center justify-between border-border/60 border-b px-4 py-2.5">
             <div className="flex items-center gap-2">
               <span
                 aria-hidden="true"
-                className="block size-3 shrink-0 rounded-full ring-1 ring-black/10 ring-inset dark:ring-white/15"
+                className="block size-3 shrink-0 rounded-full ring-1 ring-border ring-inset"
                 style={{ backgroundColor: 'var(--primary)' }}
               />
               <span className="font-semibold text-foreground text-sm">Slide settings</span>
@@ -156,40 +158,32 @@ export function SlideConfigPanel({ anchorRef, isOpen, onClose }: SlideConfigPane
             <section className="space-y-3 rounded-lg border border-border/60 bg-card p-3 shadow-none">
               <div className="space-y-1.5">
                 <Label className="font-medium text-foreground text-xs">Padding</Label>
-                <ToggleGroup
+                <SegmentControl
                   className="w-full"
-                  onValueChange={handlePaddingChange}
-                  value={[padding]}
-                  variant="outline"
-                >
-                  {PADDING_OPTIONS.map(opt => (
-                    <Toggle className="flex-1 text-xs" key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </Toggle>
-                  ))}
-                </ToggleGroup>
+                  items={PADDING_OPTIONS.map(opt => ({ label: opt.label, value: opt.value }))}
+                  onValueChange={value => handlePaddingChange(value as SlideConfigPadding)}
+                  size="sm"
+                  tabClassName="w-full"
+                  value={padding}
+                  variant="label"
+                />
               </div>
 
               <Separator />
 
               <div className="space-y-1.5">
                 <Label className="font-medium text-foreground text-xs">Type scale</Label>
-                <ToggleGroup
+                <SegmentControl
                   className="w-full"
-                  onValueChange={handleTypographyScaleChange}
-                  value={[typographyScale]}
-                  variant="outline"
-                >
-                  {TYPE_SCALE_OPTIONS.map(opt => (
-                    <Toggle
-                      className="flex-1 font-mono tabular-nums"
-                      key={opt.value}
-                      value={opt.value}
-                    >
-                      {opt.label}
-                    </Toggle>
-                  ))}
-                </ToggleGroup>
+                  items={TYPE_SCALE_OPTIONS.map(opt => ({ label: opt.label, value: opt.value }))}
+                  onValueChange={value =>
+                    handleTypographyScaleChange(value as SlideConfigTypographyScale)
+                  }
+                  size="sm"
+                  tabClassName="w-full font-mono tabular-nums"
+                  value={typographyScale}
+                  variant="label"
+                />
               </div>
             </section>
 
