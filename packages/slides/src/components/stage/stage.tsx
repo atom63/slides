@@ -66,11 +66,11 @@ export function SlideStage({
 
   return (
     <div
-      className="relative flex-1 overflow-hidden bg-[var(--theme-slide-chrome-bg,var(--background))]"
+      className="relative flex-1 overflow-hidden bg-[var(--theme-slide-stage-bg,transparent)]"
       ref={containerRef}
     >
       <div
-        className={`absolute top-1/2 left-1/2 overflow-hidden bg-[var(--theme-slide-bg,var(--background))] ${themeClass}`}
+        className={`absolute top-1/2 left-1/2 overflow-hidden bg-[var(--theme-slide-bg,var(--background))] ring-1 ring-[color:var(--theme-slide-stage-slide-ring,rgba(0,0,0,0.08))] ${themeClass}`}
         data-slide-preset={preset}
         style={
           {

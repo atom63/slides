@@ -172,7 +172,6 @@ export const SlideThumbnail = memo(
     // and inline CSS vars, no children), then deep-clone only the target slide into
     // it. Slide primitives use flex-1 / h-full which need a flex parent — without
     // the wrapper they collapse. This keeps layout correct at O(single_slide) cost.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: generation is a prop, not an outer-scope binding; it must stay in deps to re-clone on deck DOM mutations
     useLayoutEffect(() => {
       const source = sourceRef.current
       const container = cloneRef.current

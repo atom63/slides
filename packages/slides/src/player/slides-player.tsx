@@ -234,7 +234,7 @@ function SlidesPlayerMounted({
   if (isMobile) {
     return (
       <div
-        className="flex h-full flex-col bg-[var(--theme-slide-chrome-bg,var(--background))] outline-none"
+        className="flex h-full flex-col bg-transparent outline-none"
         ref={playerRef}
         tabIndex={-1}
       >
@@ -270,11 +270,7 @@ function SlidesPlayerMounted({
   }
 
   return (
-    <div
-      className="flex h-full flex-col bg-[var(--theme-slide-chrome-bg,var(--background))] outline-none"
-      ref={playerRef}
-      tabIndex={-1}
-    >
+    <div className="flex h-full flex-col bg-transparent outline-none" ref={playerRef} tabIndex={-1}>
       <div className="min-h-0 flex-1">
         <DesktopPresentationLayout
           configButtonRef={configButtonRef}

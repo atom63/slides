@@ -114,8 +114,11 @@ export function PresentationSidebar({
       <motion.div
         animate={{ width: isVisible ? effectiveWidth : 0 }}
         className={cn(
-          'relative flex flex-shrink-0 flex-col overflow-hidden border-border/50 bg-[var(--theme-slide-chrome-bg,var(--background))]',
-          side === 'right' ? 'border-l' : 'border-r',
+          'relative flex flex-shrink-0 flex-col overflow-hidden border-[color:var(--theme-slide-sidebar-border)] bg-[var(--theme-slide-sidebar-bg)]',
+          // Only draw the divider when the panel is open — a collapsed panel
+          // (width 0) would otherwise still render its 1px side border as a
+          // stray line at the canvas edge.
+          isVisible && (side === 'right' ? 'border-l' : 'border-r'),
           isOverlay && side === 'left' && 'absolute top-0 bottom-0 left-0 z-50 shadow-xl',
           isOverlay && side === 'right' && 'absolute top-0 right-0 bottom-0 z-50 shadow-xl',
           className
@@ -168,7 +171,7 @@ export const PresentationToolbar = memo(
   ({ className, left, middle, right }: PresentationToolbarProps) => (
     <div
       className={cn(
-        'flex h-11 items-center justify-between gap-2 border-border/50 border-b bg-[var(--theme-slide-chrome-bg,var(--background))] px-2 shadow-sm',
+        'flex h-11 items-center justify-between gap-2 border-[color:var(--theme-slide-toolbar-border)] border-b bg-[var(--theme-slide-toolbar-bg)] px-2 shadow-sm',
         className
       )}
     >
@@ -210,7 +213,7 @@ export function PresentationStatusBar({ children, className }: PresentationStatu
   return (
     <div
       className={cn(
-        'flex items-center border-border/50 border-t bg-secondary/50 px-4 py-1.5',
+        'flex items-center border-[color:var(--theme-slide-statusbar-border)] border-t bg-[var(--theme-slide-statusbar-bg)] px-4 py-1.5',
         className
       )}
     >
