@@ -24,6 +24,8 @@ export function SlidesPlayer({
   initialSlide = 0,
   onBack,
   onSlideChange,
+  onToggleSource,
+  isSourceOpen,
   gateProvider,
   renderCodeGate,
 }: SlidesPlayerProps) {
@@ -55,8 +57,10 @@ export function SlidesPlayer({
     <SlidesPlayerMounted
       deck={deck}
       initialSlide={initialSlide}
+      isSourceOpen={isSourceOpen}
       onBack={onBack}
       onSlideChange={onSlideChange}
+      onToggleSource={onToggleSource}
     />
   )
 }
@@ -69,11 +73,15 @@ function SlidesPlayerMounted({
   initialSlide,
   onBack,
   onSlideChange,
+  onToggleSource,
+  isSourceOpen,
 }: {
   deck: SlidesPlayerProps['deck']
   initialSlide: number
   onBack: () => void
   onSlideChange?: (index: number) => void
+  onToggleSource?: () => void
+  isSourceOpen?: boolean
 }) {
   const [currentSlideIndex, setCurrentSlideIndex] = useState(initialSlide)
   const [showGrid, setShowGrid] = useState(false)
@@ -311,6 +319,7 @@ function SlidesPlayerMounted({
           isFullscreen={isFullscreen}
           isOverlay={false}
           isSidebarVisible={isSidebarVisible}
+          isSourceOpen={isSourceOpen}
           isSyllabusActive={isSyllabusActive}
           onBack={onBack}
           onCloseConfig={() => setIsConfigOpen(false)}
@@ -324,6 +333,7 @@ function SlidesPlayerMounted({
           onToggleOverview={() => setShowOverview(prev => !prev)}
           onTogglePresenter={presenterPip.toggle}
           onToggleSidebar={() => setIsSidebarVisible(prev => !prev)}
+          onToggleSource={onToggleSource}
           onToggleSyllabus={toggleSyllabus}
           onWidthChange={setSidebarWidth}
           outline={outline}

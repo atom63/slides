@@ -49,6 +49,8 @@ export interface DesktopPresentationLayoutProps {
   onToggleOverview: () => void
   onTogglePresenter: () => void
   onToggleSidebar: () => void
+  onToggleSource?: () => void
+  isSourceOpen?: boolean
   onToggleSyllabus: () => void
   onWidthChange: (w: number) => void
   outline: DeckOutline
@@ -94,6 +96,8 @@ export function DesktopPresentationLayout({
   onToggleOverview,
   onTogglePresenter,
   onToggleSidebar,
+  onToggleSource,
+  isSourceOpen,
   onCloseSyllabus,
   onToggleSyllabus,
   onSyllabusWidthChange,
@@ -132,6 +136,7 @@ export function DesktopPresentationLayout({
           isPresenterMode={presenterPip.isOpen}
           isPresenterSupported={presenterPip.isSupported}
           isSidebarVisible={isSidebarVisible}
+          isSourceOpen={isSourceOpen}
           isSyllabusActive={isSyllabusActive}
           onBack={onBack}
           onRefreshDeck={onRefreshDeck}
@@ -141,6 +146,7 @@ export function DesktopPresentationLayout({
           onToggleOverview={onToggleOverview}
           onTogglePresenter={onTogglePresenter}
           onToggleSidebar={onToggleSidebar}
+          onToggleSource={onToggleSource}
           onToggleSyllabus={onToggleSyllabus}
           showGrid={showGrid}
           showOverview={showOverview}

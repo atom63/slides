@@ -24,6 +24,8 @@ interface PresentationToolbarProps {
   onToggleGrid?: () => void
   onToggleOverview?: () => void
   onTogglePresenter?: () => void
+  onToggleSource?: () => void
+  isSourceOpen?: boolean
   onToggleSyllabus?: () => void
   showGrid: boolean
   showOverview: boolean
@@ -84,6 +86,8 @@ const PresentationToolbarButtons = memo(
     onToggleFullscreen,
     onToggleGrid,
     onToggleOverview,
+    onToggleSource,
+    isSourceOpen = false,
   }: PresentationToolbarProps) => {
     const presenterLabel = !isPresenterSupported
       ? 'Presenter window requires Chrome 116+'
@@ -184,6 +188,27 @@ const PresentationToolbarButtons = memo(
             />
             <TooltipContent side="bottom">{presenterLabel}</TooltipContent>
           </Tooltip>
+          {onToggleSource && (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    aria-label={isSourceOpen ? 'Hide MDX source' : 'View MDX source'}
+                    aria-pressed={isSourceOpen}
+                    onClick={onToggleSource}
+                    size="icon-sm"
+                    type="button"
+                    variant={isSourceOpen ? 'secondary' : 'ghost'}
+                  >
+                    <Icons.code aria-hidden />
+                  </Button>
+                }
+              />
+              <TooltipContent side="bottom">
+                {isSourceOpen ? 'Hide MDX source' : 'View MDX source'}
+              </TooltipContent>
+            </Tooltip>
+          )}
         </ButtonGroup>
         <ButtonGroup size="icon-sm">
           <ToolbarButton label="Fullscreen (F)" onClick={onToggleFullscreen}>
