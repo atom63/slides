@@ -152,9 +152,10 @@ function SlidesPlayerMounted({
     setShowOverview(false)
   }, [])
 
-  // Keyboard navigation — always active on a standalone page.
-  // Note: PiP presenter window keyboard forwarding is intentionally omitted
-  // here (out of scope for the standalone route).
+  // Keyboard navigation — active on the standalone page and forwarded to the
+  // presenter Picture-in-Picture window. Keydown fires in the focused document's
+  // context, so the PiP window (a separate document) needs its own listener;
+  // both share the handler below so navigation behaves identically in either.
   //
   // Refs keep all volatile values current so the listener is registered once
   // on mount and never torn down / re-added as callbacks or showOverview change.
@@ -175,39 +176,49 @@ function SlidesPlayerMounted({
 
   const playerRef = useRef<HTMLDivElement>(null)
 
+  // Shared keydown logic for the main player and the PiP presenter window.
+  // Returns true when the key was handled (and preventDefault was called).
+  const handleNavKeyDown = useCallback((e: KeyboardEvent): boolean => {
+    const el = e.target as HTMLElement
+    const tag = el?.tagName
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el?.isContentEditable) {
+      return false
+    }
+    const key = e.key
+    if (key === 'Escape' && showOverviewRef.current) {
+      e.preventDefault()
+      setShowOverview(false)
+      return true
+    }
+
+    let handled = true
+    if (PAGE_NAV_NEXT_KEYS.includes(key)) {
+      goNextRef.current()
+    } else if (PAGE_NAV_PREV_KEYS.includes(key)) {
+      goPrevRef.current()
+    } else if (key === 'Home') {
+      goFirstRef.current()
+    } else if (key === 'End') {
+      goLastRef.current()
+    } else if (key === 'f' || key === 'F') {
+      toggleFullscreenRef.current()
+    } else if (key === 'p' || key === 'P') {
+      togglePresenterRef.current()
+    } else {
+      handled = false
+    }
+
+    if (handled) {
+      e.preventDefault()
+    }
+    return handled
+  }, [])
+
   useEffect(() => {
+    const el = playerRef.current
+    if (!el) return
     const handleKeyDown = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement
-      const tag = el?.tagName
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el?.isContentEditable) {
-        return
-      }
-      const key = e.key
-      if (key === 'Escape' && showOverviewRef.current) {
-        e.preventDefault()
-        setShowOverview(false)
-        return
-      }
-
-      let handled = true
-      if (PAGE_NAV_NEXT_KEYS.includes(key)) {
-        goNextRef.current()
-      } else if (PAGE_NAV_PREV_KEYS.includes(key)) {
-        goPrevRef.current()
-      } else if (key === 'Home') {
-        goFirstRef.current()
-      } else if (key === 'End') {
-        goLastRef.current()
-      } else if (key === 'f' || key === 'F') {
-        toggleFullscreenRef.current()
-      } else if (key === 'p' || key === 'P') {
-        togglePresenterRef.current()
-      } else {
-        handled = false
-      }
-
-      if (handled) {
-        e.preventDefault()
+      if (handleNavKeyDown(e)) {
         // Keep focus on the stable player root. The sidebar thumbnail list is
         // virtualized, so the focused thumbnail unmounts as the list scrolls;
         // without this, focus falls to <body> after ~one viewport of nav and
@@ -215,13 +226,23 @@ function SlidesPlayerMounted({
         playerRef.current?.focus()
       }
     }
-    const el = playerRef.current
-    if (!el) return
     el.addEventListener('keydown', handleKeyDown)
     return () => {
       el.removeEventListener('keydown', handleKeyDown)
     }
-  }, [])
+  }, [handleNavKeyDown])
+
+  // Forward navigation keys typed while the presenter PiP window has focus.
+  // Its keydown events fire in the PiP document, so they never reach the main
+  // player's listener above — the PiP window needs its own.
+  const pipWindow = presenterPip.pipWindow
+  useEffect(() => {
+    if (!pipWindow) return
+    pipWindow.addEventListener('keydown', handleNavKeyDown)
+    return () => {
+      pipWindow.removeEventListener('keydown', handleNavKeyDown)
+    }
+  }, [pipWindow, handleNavKeyDown])
 
   useEffect(() => {
     playerRef.current?.focus()
