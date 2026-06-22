@@ -75,6 +75,10 @@ export function SyllabusView({
   shareUrl,
 }: SyllabusViewProps) {
   const articleRef = useRef<HTMLElement>(null)
+  // Set synchronously right before window.print() so this handler only takes
+  // over the print when the syllabus initiated it — otherwise another app's
+  // print (e.g. the resume) isn't clobbered by the syllabus clone/hide.
+  const printRequestedRef = useRef(false)
 
   // Print pipeline — clone the article into <body> and hide siblings on
   // beforeprint so the browser prints from a flat, untransformed subtree.
@@ -85,6 +89,10 @@ export function SyllabusView({
     let savedTitle = ''
 
     const beforePrint = () => {
+      // Only own the print when the syllabus's own print button started it.
+      if (!printRequestedRef.current) {
+        return
+      }
       const source = articleRef.current
       if (!source) {
         return
@@ -123,6 +131,7 @@ export function SyllabusView({
     }
 
     const afterPrint = () => {
+      printRequestedRef.current = false
       const clone = document.getElementById(PRINT_CLONE_ID)
       if (clone) {
         clone.remove()
@@ -173,6 +182,7 @@ export function SyllabusView({
   }, [shareUrl])
 
   const handlePrint = useCallback(() => {
+    printRequestedRef.current = true
     window.print()
   }, [])
 
