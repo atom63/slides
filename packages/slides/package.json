@@ -1,9 +1,28 @@
 {
   "name": "@atom63/slides",
   "version": "0.1.0",
-  "repository": "https://github.com/ATOM63/atom63-vite",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ATOM63/atom63-vite.git",
+    "directory": "packages/slides"
+  },
+  "homepage": "https://github.com/ATOM63/atom63-vite/tree/main/packages/slides#readme",
   "type": "module",
-  "description": "Host-agnostic MDX slide presentation engine for ATOM63",
+  "description": "Host-agnostic MDX slide presentation engine — an opinionated template grammar + token theming for building decks in MDX.",
+  "keywords": [
+    "slides",
+    "presentation",
+    "mdx",
+    "react",
+    "deck",
+    "slideshow",
+    "tailwind",
+    "design-system"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
