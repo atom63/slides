@@ -24,3 +24,16 @@ export {
   useSlideRenderMode,
 } from './stores/render-mode'
 export type { ParsedSlide, SlideDeckItem, SlideDeckMeta, SlideLayout } from './types'
+export type {
+  SlotDef,
+  SlotGroupDef,
+  SlotKind,
+  TemplateCategory,
+  TemplateDef,
+} from './content/template-registry'
+export {
+  getTemplate,
+  listTemplates,
+  templateNames,
+  templateRegistry,
+} from './content/template-registry'
