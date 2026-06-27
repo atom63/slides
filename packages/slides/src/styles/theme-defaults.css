@@ -173,3 +173,22 @@
   --theme-button-text-shadow: none;
   --theme-button-icon-filter: none;
 }
+
+/* -----------------------------------------------------------------------------
+   Default border color. Tailwind v4 leaves `border` utilities at `currentColor`
+   (which renders as the text color — near-black). The full ATOM63 design system
+   sets a global `--border` default; standalone consumers don't have that, so the
+   player's chrome (toolbar, config panel, switches, segmented controls) would
+   show hard black borders. Restore the sensible default here so an opt-in
+   consumer gets correct subtle borders. Lives in @layer base so component-level
+   border-color utilities still win. Override `--border` to restyle.
+   ----------------------------------------------------------------------------- */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--border, currentColor);
+  }
+}
