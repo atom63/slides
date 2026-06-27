@@ -76,10 +76,10 @@ function parseArgs(argv: string[]): CliOptions {
 }
 
 function printHelp() {
-  log.info(`create-deck
+  log.info(`@atom63/create-deck
 
 Usage:
-  create-deck <project-name> [options]
+  npm create @atom63/deck <project-name> -- [options]
 
 Scaffolds a standalone deck project powered by the @atom63/slides engine.
 
@@ -160,7 +160,7 @@ async function promptForOptions(options: CliOptions): Promise<Required<CliOption
     process.exit(0)
   }
 
-  // Default to npm so `npm create deck` works without further prompting once a
+  // Default to npm so `npm create @atom63/deck` works without further prompting once a
   // project name is known. The picker only appears for fully interactive runs.
   const packageManager: PackageManager =
     options.packageManager ??

@@ -2,7 +2,7 @@
 
 A distributable **AI-agent skill** that teaches an agent to author Swiss-design presentation decks with the standalone [`@atom63/slides`](../slides) engine — the same way a SKILL.md plugin ships authoring guidance to a coding agent.
 
-The skill retargets the internal slide-authoring playbook to the **published OSS package**: agents scaffold a deck with the `create-deck` CLI, write `src/deck.mdx` importing templates from `@atom63/slides`, and preview with Vite.
+The skill retargets the internal slide-authoring playbook to the **published OSS package**: agents scaffold a deck with the `@atom63/create-deck` CLI, write `src/deck.mdx` importing templates from `@atom63/slides`, and preview with Vite.
 
 ## What's in the box
 

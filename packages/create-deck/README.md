@@ -1,11 +1,11 @@
-# create-deck
+# @atom63/create-deck
 
 Scaffold a standalone presentation deck powered by the [`@atom63/slides`](https://www.npmjs.com/package/@atom63/slides) engine.
 
 ```bash
-npm create deck@latest my-deck
+npm create @atom63/deck@latest my-deck
 # or
-pnpm create deck my-deck
+pnpm create @atom63/deck my-deck
 ```
 
 Then:
@@ -19,7 +19,7 @@ npm run dev
 ## Options
 
 ```
-create-deck <project-name> [options]
+npm create @atom63/deck <project-name> -- [options]
 
   --pm npm|pnpm|yarn       Package manager for install + instructions (default: npm)
   --install / --no-install Install dependencies after scaffolding

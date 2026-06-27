@@ -1,5 +1,5 @@
 {
-  "name": "create-deck",
+  "name": "@atom63/create-deck",
   "version": "0.1.0",
   "license": "MIT",
   "type": "module",

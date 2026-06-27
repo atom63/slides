@@ -1,18 +1,18 @@
 ---
 name: deck-authoring
-description: Authors and reviews MDX presentation decks built with the standalone @atom63/slides engine. Use when a user wants to create, author, build, or edit a presentation, deck, talk, or slides with @atom63/slides — scaffolding a new deck project with `npm create deck`, writing or editing `src/deck.mdx`, choosing slide templates, or composing Swiss-design slides in MDX.
+description: Authors and reviews MDX presentation decks built with the standalone @atom63/slides engine. Use when a user wants to create, author, build, or edit a presentation, deck, talk, or slides with @atom63/slides — scaffolding a new deck project with `npm create @atom63/deck`, writing or editing `src/deck.mdx`, choosing slide templates, or composing Swiss-design slides in MDX.
 ---
 
 # Deck Authoring with @atom63/slides
 
 `@atom63/slides` is a host-agnostic MDX presentation engine: an opinionated template grammar plus token theming for building decks in MDX. Each slide renders onto a fixed **1920×1080** canvas, scaled to fit. The look is **Swiss / International Typographic Style**: hard edges, hairline rules as structure, flush-left type, a single signal color used as a solid block (not a tint), tabular numerals, and a four-glyph shape vocabulary (`▲ ■ ◆ ▼`).
 
-This skill targets the **published OSS package** — you import templates from `@atom63/slides`, scaffold with the `create-deck` CLI, and preview with Vite. There is no host app to edit.
+This skill targets the **published OSS package** — you import templates from `@atom63/slides`, scaffold with the `@atom63/create-deck` CLI, and preview with Vite. There is no host app to edit.
 
 ## 1. Workflow
 
 ```bash
-npm create deck my-talk     # scaffold a standalone deck project (the create-deck CLI)
+npm create @atom63/deck my-talk     # scaffold a standalone deck project (the create-deck CLI)
 cd my-talk
 npm install
 npm run dev                 # Vite dev server — open the printed localhost URL
@@ -22,7 +22,7 @@ Then the loop is: **edit `src/deck.mdx` → save → the dev server hot-reloads*
 
 The scaffold already wires everything: Vite + the MDX plugin (frontmatter + GFM), Tailwind v4 with `@source "../node_modules/@atom63/slides/dist/**/*.js"` so the engine's utility classes are generated, and both CSS entrypoints (`@atom63/slides/theme-defaults` for the default theme + `@atom63/slides/styles`). **You do not touch the Vite, Tailwind, or CSS wiring** — author the deck content only.
 
-> Other package managers: `pnpm create deck my-talk` / `yarn create deck my-talk` also work (pass `--pm pnpm`). `create-deck --help` lists `--install` / `--no-install` and `--git` / `--no-git`.
+> Other package managers: `pnpm create @atom63/deck my-talk` / `yarn create @atom63/deck my-talk` also work (pass `--pm pnpm`). `npm create @atom63/deck -- --help` lists `--install` / `--no-install` and `--git` / `--no-git`.
 
 ## 2. Deck file anatomy
 
