@@ -75,16 +75,18 @@ function Blockquote({ className, ...props }: ComponentProps<'blockquote'>) {
 // Inline elements
 // ---------------------------------------------------------------------------
 
-function Anchor({ className, href, ...props }: ComponentProps<'a'>) {
+function Anchor({ className, href, target, rel, children, ...props }: ComponentProps<'a'>) {
   const isExternal = typeof href === 'string' && href.startsWith('http')
   return (
     <a
-      className={cn(mdxStyles.content.link, className)}
       href={href}
-      rel={isExternal ? 'noopener noreferrer' : undefined}
-      target={isExternal ? '_blank' : undefined}
+      className={cn(mdxStyles.content.link, className)}
+      target={isExternal ? (target ?? '_blank') : target}
+      rel={isExternal ? (rel ? `${rel} noopener noreferrer` : 'noopener noreferrer') : rel}
       {...props}
-    />
+    >
+      {children}
+    </a>
   )
 }
 
@@ -104,8 +106,9 @@ function Ins({ className, ...props }: ComponentProps<'ins'>) {
   return <ins className={cn(mdxStyles.content.ins, className)} {...props} />
 }
 
-function InlineCode({ className, ...props }: ComponentProps<'code'>) {
-  return <code className={cn(mdxStyles.content.inlineCode, className)} {...props} />
+function Code({ className, ...props }: ComponentProps<'code'>) {
+  const isBlock = className?.includes('language-')
+  return <code className={cn(isBlock ? mdxStyles.content.code : mdxStyles.content.inlineCode, className)} {...props} />
 }
 
 function Kbd({ className, ...props }: ComponentProps<'kbd'>) {
@@ -138,6 +141,46 @@ function Dfn({ className, ...props }: ComponentProps<'dfn'>) {
 
 function Time({ className, ...props }: ComponentProps<'time'>) {
   return <time className={cn(mdxStyles.content.time, className)} {...props} />
+}
+
+function Var({ className, ...props }: ComponentProps<'var'>) {
+  return <var className={cn(mdxStyles.content.var, className)} {...props} />
+}
+
+function Samp({ className, ...props }: ComponentProps<'samp'>) {
+  return <samp className={cn(mdxStyles.content.samp, className)} {...props} />
+}
+
+function Output({ className, ...props }: ComponentProps<'output'>) {
+  return <output className={cn(mdxStyles.content.output, className)} {...props} />
+}
+
+// ---------------------------------------------------------------------------
+// Details / summary
+// ---------------------------------------------------------------------------
+
+function Details({ className, ...props }: ComponentProps<'details'>) {
+  return <details className={cn(mdxStyles.content.details, className)} {...props} />
+}
+
+function Summary({ className, ...props }: ComponentProps<'summary'>) {
+  return <summary className={cn(mdxStyles.content.summary, className)} {...props} />
+}
+
+// ---------------------------------------------------------------------------
+// Media elements
+// ---------------------------------------------------------------------------
+
+function Iframe({ className, ...props }: ComponentProps<'iframe'>) {
+  return <iframe className={cn(mdxStyles.content.iframe, className)} {...props} />
+}
+
+function Video({ className, ...props }: ComponentProps<'video'>) {
+  return <video className={cn(mdxStyles.content.video, className)} {...props} />
+}
+
+function Audio({ className, ...props }: ComponentProps<'audio'>) {
+  return <audio className={cn(mdxStyles.content.audio, className)} {...props} />
 }
 
 // ---------------------------------------------------------------------------
@@ -226,7 +269,7 @@ export const mdxComponents = {
   em: Em,
   del: Del,
   ins: Ins,
-  code: InlineCode,
+  code: Code,
   kbd: Kbd,
   mark: Mark,
   sub: Sub,
@@ -235,6 +278,14 @@ export const mdxComponents = {
   cite: Cite,
   dfn: Dfn,
   time: Time,
+  var: Var,
+  samp: Samp,
+  output: Output,
+  details: Details,
+  summary: Summary,
+  iframe: Iframe,
+  video: Video,
+  audio: Audio,
   pre: Pre,
   hr: Hr,
   img: Img,
