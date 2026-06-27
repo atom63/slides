@@ -43,6 +43,34 @@ describe('template registry coverage', () => {
   })
 })
 
+const VALID_KINDS = new Set(['text', 'richtext', 'media', 'list', 'stat'])
+
+describe('template registry integrity', () => {
+  it('every prop and slot-prop uses a valid kind and a non-empty key', () => {
+    for (const def of listTemplates()) {
+      for (const p of def.props) {
+        expect(p.key.length).toBeGreaterThan(0)
+        expect(VALID_KINDS.has(p.kind)).toBe(true)
+        expect(typeof p.required).toBe('boolean')
+      }
+      for (const slot of def.slots) {
+        expect(slot.max).toBeGreaterThanOrEqual(slot.min)
+        expect(slot.props.length).toBeGreaterThan(0)
+        for (const p of slot.props) {
+          expect(p.key.length).toBeGreaterThan(0)
+          expect(VALID_KINDS.has(p.kind)).toBe(true)
+        }
+      }
+    }
+  })
+
+  it('every template has at least one required-or-optional content prop or slot', () => {
+    for (const def of listTemplates()) {
+      expect(def.props.length + def.slots.length).toBeGreaterThan(0)
+    }
+  })
+})
+
 describe('template registry accessors', () => {
   it('getTemplate returns undefined for an unknown name', () => {
     expect(getTemplate('NopeSlide')).toBeUndefined()
