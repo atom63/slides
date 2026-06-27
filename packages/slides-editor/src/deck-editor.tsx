@@ -10,7 +10,6 @@ import {
   useState,
 } from 'react'
 import { compileDeck } from './compile-deck'
-import './styles.css'
 import { templateSnippets } from './template-snippets'
 
 export interface DeckEditorProps {
@@ -37,15 +36,23 @@ type EditorTheme = 'light' | 'dark'
  *
  * Two panes:
  *  - left: a LIVE preview rendered by `SlidesPlayer`, compiled from the source
- *    at runtime via {@link compileDeck} (gray-matter + strip-imports +
- *    `@mdx-js/mdx` evaluate, with slide components injected through MDX context).
+ *    at runtime via {@link compileDeck} (browser-safe frontmatter split +
+ *    strip-imports + `@mdx-js/mdx` evaluate, with slide components injected
+ *    through MDX context).
  *  - right: a `<textarea>` editing surface, a registry-driven template palette
  *    (click inserts the template's MDX snippet at the end of the source), and a
  *    light/dark theme toggle for the preview container.
  *
  * Compilation is debounced and resilient: the LAST good preview is retained on
  * a failed compile and the error is surfaced in a non-blocking banner, so a bad
- * keystroke never blanks or crashes the editor. A `<textarea>` is intentional
+ * keystroke never blanks or crashes the editor.
+ *
+ * The editor's own chrome is styled by self-contained plain CSS shipped as a
+ * side-effect import — consumers must `import '@atom63/slides-editor/styles'`
+ * (the CSS is intentionally NOT bundled into the JS so it isn't orphaned by the
+ * build, mirroring how `@atom63/slides` ships `./styles`).
+ *
+ * A `<textarea>` is intentional
  * for v0.1; CodeMirror (syntax highlight, structured editing) is a future
  * upgrade. Structured per-slide form editing and template-switch-by-form are
  * explicitly v2 — the source textarea is the only editing surface here.

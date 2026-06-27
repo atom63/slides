@@ -1,5 +1,6 @@
 import '@atom63/slides/theme-defaults'
 import '@atom63/slides/styles'
+import '@atom63/slides-editor/styles'
 import './index.css'
 import { DeckEditor } from '@atom63/slides-editor'
 import { StrictMode } from 'react'
@@ -25,7 +26,7 @@ import { CoverSlide, StatementSlide, StatBento, ClosingSlide } from "@atom63/sli
 <StatementSlide
   kicker="How it works"
   title="No bundler in the loop."
-  subtitle="gray-matter splits frontmatter, imports are stripped, and @mdx-js/mdx evaluates the body with slide components injected via MDX context."
+  subtitle="A browser-safe parser splits frontmatter, imports are stripped, and @mdx-js/mdx evaluates the body with slide components injected via MDX context."
 />
 
 ---
