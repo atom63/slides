@@ -43,7 +43,7 @@ describe('template registry coverage', () => {
   })
 })
 
-const VALID_KINDS = new Set(['text', 'richtext', 'media', 'list', 'stat'])
+const VALID_KINDS = new Set(['text', 'richtext', 'media', 'list'])
 
 describe('template registry integrity', () => {
   it('every prop and slot-prop uses a valid kind and a non-empty key', () => {

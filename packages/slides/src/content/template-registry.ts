@@ -1,5 +1,5 @@
 /** The kind of fillable content a slot accepts. Layout enums are out of scope. */
-export type SlotKind = 'text' | 'richtext' | 'media' | 'list' | 'stat'
+export type SlotKind = 'text' | 'richtext' | 'media' | 'list'
 
 /** A single fillable field — a direct template prop or a compound-slot prop. */
 export interface SlotDef {
@@ -9,7 +9,11 @@ export interface SlotDef {
   required: boolean
   /** Human-readable label for editor UIs. */
   label: string
-  /** True when the prop is a repeated value that is NOT a compound child. */
+  /**
+   * True when the prop is a repeated scalar value that is NOT a compound child
+   * (e.g. ImageTrioSlide.images, ClosingSlide.handles). Repeated compound
+   * children (e.g. HeroBento.Card) are modeled via SlotGroupDef, not this flag.
+   */
   array?: boolean
 }
 
@@ -445,8 +449,11 @@ export const templateRegistry: Record<string, TemplateDef> = {
   },
 }
 
+/** Union of every registered template name, derived from the registry. */
+export type TemplateName = keyof typeof templateRegistry
+
 /** All registered template names. */
-export const templateNames: readonly string[] = Object.keys(templateRegistry)
+export const templateNames: readonly TemplateName[] = Object.keys(templateRegistry) as TemplateName[]
 
 /** Look up one template definition by component name. */
 export function getTemplate(name: string): TemplateDef | undefined {

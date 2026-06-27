@@ -30,6 +30,7 @@ export type {
   SlotKind,
   TemplateCategory,
   TemplateDef,
+  TemplateName,
 } from './content/template-registry'
 export {
   getTemplate,
