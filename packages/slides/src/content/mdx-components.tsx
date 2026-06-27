@@ -1,4 +1,5 @@
-import { mdxComponents, mdxStyles } from '@atom63/mdx'
+import { mdxComponents } from './vendored-mdx-components'
+import { mdxStyles } from './mdx-styles'
 import type { ReactNode } from 'react'
 import { useContext } from 'react'
 import {

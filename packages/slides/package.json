@@ -33,7 +33,6 @@
     "lint": "biome check ."
   },
   "dependencies": {
-    "@atom63/mdx": "workspace:*",
     "@atom63/ui": "workspace:*",
     "@iconify/react": "^6.0.2",
     "@mdx-js/react": "^3.1.1",

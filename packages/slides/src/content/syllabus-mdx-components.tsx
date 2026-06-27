@@ -1,4 +1,4 @@
-import { mdxComponents } from '@atom63/mdx'
+import { mdxComponents } from './vendored-mdx-components'
 import type { HTMLAttributes, ImgHTMLAttributes, ReactNode } from 'react'
 import { cn } from '../lib/cn'
 
