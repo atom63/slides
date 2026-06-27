@@ -1,5 +1,5 @@
-import { Button } from '@atom63/ui'
-import { Icons } from '@atom63/ui/icons'
+import { PanelLeft } from 'lucide-react'
+import { Button } from '../primitives'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import type React from 'react'
 import { memo, useEffect, useState } from 'react'
@@ -199,7 +199,7 @@ export function PresentationSidebarToggle({ isVisible, onToggle }: PresentationS
       variant="ghost"
       withMotion={false}
     >
-      <Icons.sidebarOutline aria-hidden />
+      <PanelLeft aria-hidden />
     </Button>
   )
 }

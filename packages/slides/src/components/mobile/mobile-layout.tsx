@@ -5,8 +5,8 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@atom63/ui'
-import { Icons } from '@atom63/ui/icons'
+} from '../primitives'
+import { ArrowLeft } from 'lucide-react'
 import { MDXProvider } from '@mdx-js/react'
 import type { CSSProperties, Ref, RefObject } from 'react'
 import { useRef } from 'react'
@@ -91,7 +91,7 @@ export function MobilePresentationLayout({
               <TooltipTrigger
                 render={
                   <Button onClick={onBack} size="icon-sm" type="button" variant="ghost">
-                    <Icons.arrowLeftOutline aria-hidden />
+                    <ArrowLeft aria-hidden />
                   </Button>
                 }
               />

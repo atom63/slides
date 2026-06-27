@@ -5,8 +5,8 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@atom63/ui'
-import { Icons } from '@atom63/ui/icons'
+} from '../primitives'
+import { BookOpen, ChevronLeft, ChevronRight, LayoutGrid, SlidersHorizontal } from 'lucide-react'
 import type { Ref } from 'react'
 
 interface MobileBottomBarProps {
@@ -53,7 +53,7 @@ export function MobileBottomBar({
                     type="button"
                     variant={showOverview ? 'secondary' : 'ghost'}
                   >
-                    <Icons.layoutGridOutline aria-hidden />
+                    <LayoutGrid aria-hidden />
                   </Button>
                 }
               />
@@ -72,7 +72,7 @@ export function MobileBottomBar({
                       type="button"
                       variant={isSyllabusActive ? 'secondary' : 'ghost'}
                     >
-                      <Icons.bookOpenOutline aria-hidden />
+                      <BookOpen aria-hidden />
                     </Button>
                   }
                 />
@@ -92,7 +92,7 @@ export function MobileBottomBar({
                     type="button"
                     variant={isConfigOpen ? 'secondary' : 'ghost'}
                   >
-                    <Icons.slidersHorizontalOutline aria-hidden />
+                    <SlidersHorizontal aria-hidden />
                   </Button>
                 }
               />
@@ -114,7 +114,7 @@ export function MobileBottomBar({
             type="button"
             variant="ghost"
           >
-            <Icons.chevronLeftOutline aria-hidden />
+            <ChevronLeft aria-hidden />
           </Button>
         </ButtonGroup>
         <span className="flex-1 text-center font-mono text-muted-foreground text-xs tabular-nums">
@@ -128,7 +128,7 @@ export function MobileBottomBar({
             type="button"
             variant="ghost"
           >
-            <Icons.chevronRightOutline aria-hidden />
+            <ChevronRight aria-hidden />
           </Button>
         </ButtonGroup>
       </div>

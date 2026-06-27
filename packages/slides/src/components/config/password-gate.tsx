@@ -1,5 +1,5 @@
-import { Button } from '@atom63/ui'
-import { Icons } from '@atom63/ui/icons'
+import { Lock } from 'lucide-react'
+import { Button } from '../primitives'
 import { useCallback, useEffect, useState } from 'react'
 
 export interface SlideGateProvider {
@@ -70,7 +70,7 @@ export function SlidePasswordGate({
     return (
       <div className="flex size-full flex-col items-center justify-center gap-6 px-8">
         <div className="flex size-16 items-center justify-center rounded-full bg-warning/15 text-warning">
-          <Icons.lockOutline aria-hidden className="size-8" />
+          <Lock aria-hidden className="size-8" />
         </div>
         <div className="max-w-sm text-center">
           <h2 className="mb-2 font-semibold text-foreground text-lg">{deckTitle} is locked</h2>
@@ -105,7 +105,7 @@ export function SlidePasswordGate({
   return (
     <div className="flex size-full flex-col items-center justify-center gap-6 px-8">
       <div className="flex size-16 items-center justify-center rounded-full bg-warning/15 text-warning">
-        <Icons.lockOutline aria-hidden className="size-8" />
+        <Lock aria-hidden className="size-8" />
       </div>
       <div className="text-center">
         <h2 className="mb-2 font-semibold text-foreground text-lg">{deckTitle} is locked</h2>

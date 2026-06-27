@@ -1,4 +1,4 @@
-import { Button, Kbd, Label, SegmentControl, Separator, Switch } from '@atom63/ui'
+import { Button, Kbd, Label, SegmentControl, Separator, Switch } from '../primitives'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import type { RefObject } from 'react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'

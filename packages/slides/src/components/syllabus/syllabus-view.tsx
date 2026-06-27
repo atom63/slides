@@ -1,5 +1,5 @@
-import { Button } from '@atom63/ui'
-import { Icons } from '@atom63/ui/icons'
+import { Link, Printer } from 'lucide-react'
+import { Button } from '../primitives'
 import { MDXProvider } from '@mdx-js/react'
 import type { ComponentType } from 'react'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
@@ -222,12 +222,12 @@ export function SyllabusView({
           <div className="mt-7 flex flex-wrap gap-2 print:hidden" data-syllabus-actions>
             {shareUrl && (
               <Button onClick={handleCopyLink} size="lg" type="button" variant="outline">
-                <Icons.linkOutline aria-hidden className="size-3.5" />
+                <Link aria-hidden className="size-3.5" />
                 Copy link
               </Button>
             )}
             <Button onClick={handlePrint} size="lg" type="button" variant="outline">
-              <Icons.printOutline aria-hidden className="size-3.5" />
+              <Printer aria-hidden className="size-3.5" />
               Print
             </Button>
           </div>

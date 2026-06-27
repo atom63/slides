@@ -5,8 +5,18 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@atom63/ui'
-import { Icons } from '@atom63/ui/icons'
+} from '../primitives'
+import {
+  ArrowLeft,
+  BookOpen,
+  Code,
+  Grid3x3,
+  LayoutGrid,
+  Maximize,
+  Presentation,
+  RefreshCw,
+  SlidersHorizontal,
+} from 'lucide-react'
 import type { Ref } from 'react'
 import { memo } from 'react'
 import { PresentationSidebarToggle, PresentationToolbar } from './chrome'
@@ -100,7 +110,7 @@ const PresentationToolbarButtons = memo(
         {onRefreshDeck && (
           <ButtonGroup size="icon-sm">
             <ToolbarButton label="Reload deck" onClick={onRefreshDeck}>
-              <Icons.refreshOutline aria-hidden />
+              <RefreshCw aria-hidden />
             </ToolbarButton>
           </ButtonGroup>
         )}
@@ -111,7 +121,7 @@ const PresentationToolbarButtons = memo(
               onClick={onToggleSyllabus}
               variant={isSyllabusActive ? 'secondary' : 'ghost'}
             >
-              <Icons.bookOpenOutline aria-hidden />
+              <BookOpen aria-hidden />
             </ToolbarButton>
           </ButtonGroup>
         )}
@@ -126,7 +136,7 @@ const PresentationToolbarButtons = memo(
                   type="button"
                   variant={showOverview ? 'secondary' : 'ghost'}
                 >
-                  <Icons.layoutGridOutline aria-hidden />
+                  <LayoutGrid aria-hidden />
                 </Button>
               }
             />
@@ -144,7 +154,7 @@ const PresentationToolbarButtons = memo(
                   type="button"
                   variant={showGrid ? 'secondary' : 'ghost'}
                 >
-                  <Icons.gridOutline aria-hidden />
+                  <Grid3x3 aria-hidden />
                 </Button>
               }
             />
@@ -163,7 +173,7 @@ const PresentationToolbarButtons = memo(
                   type="button"
                   variant={isConfigOpen ? 'secondary' : 'ghost'}
                 >
-                  <Icons.slidersHorizontalOutline aria-hidden />
+                  <SlidersHorizontal aria-hidden />
                 </Button>
               }
             />
@@ -182,7 +192,7 @@ const PresentationToolbarButtons = memo(
                   type="button"
                   variant={isPresenterMode ? 'secondary' : 'ghost'}
                 >
-                  <Icons.coPresentOutline aria-hidden />
+                  <Presentation aria-hidden />
                 </Button>
               }
             />
@@ -200,7 +210,7 @@ const PresentationToolbarButtons = memo(
                     type="button"
                     variant={isSourceOpen ? 'secondary' : 'ghost'}
                   >
-                    <Icons.code aria-hidden />
+                    <Code aria-hidden />
                   </Button>
                 }
               />
@@ -212,7 +222,7 @@ const PresentationToolbarButtons = memo(
         </ButtonGroup>
         <ButtonGroup size="icon-sm">
           <ToolbarButton label="Fullscreen (F)" onClick={onToggleFullscreen}>
-            <Icons.fullscreenSquareOutline aria-hidden />
+            <Maximize aria-hidden />
           </ToolbarButton>
         </ButtonGroup>
       </div>
@@ -262,7 +272,7 @@ export function SlideToolbar({
                 type="button"
                 variant="ghost"
               >
-                <Icons.arrowLeftOutline aria-hidden />
+                <ArrowLeft aria-hidden />
               </Button>
             }
           />
