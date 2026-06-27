@@ -28,6 +28,7 @@
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "biome check ."
   },
@@ -58,6 +59,7 @@
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "tsup": "^8.3.5",
-    "typescript": "~5.8.3"
+    "typescript": "~5.8.3",
+    "vitest": "^4.1.8"
   }
 }
