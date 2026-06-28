@@ -47,3 +47,17 @@ test('editing the textarea calls onChange', async () => {
   fireEvent.change(ta, { target: { value: `${SRC}\n<!-- x -->` } })
   expect(onChange).toHaveBeenCalled()
 })
+
+test('Cmd/Ctrl-S in edit mode calls onSave with current source', async () => {
+  const onSave = vi.fn()
+  render(<DeckSurface source={SRC} onChange={() => {}} onSave={onSave} initialMode="edit" />)
+  const ta = await screen.findByLabelText('Deck MDX source')
+  fireEvent.keyDown(ta, { key: 's', metaKey: true })
+  expect(onSave).toHaveBeenCalledWith(SRC)
+})
+
+test('Save button absent when onSave not provided', async () => {
+  render(<DeckSurface source={SRC} onChange={() => {}} initialMode="edit" />)
+  await screen.findByLabelText('Deck MDX source')
+  expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument()
+})

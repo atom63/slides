@@ -1,4 +1,4 @@
-import { type ChangeEvent, useCallback, useMemo, useRef, useState } from 'react'
+import { type ChangeEvent, type KeyboardEvent, useCallback, useMemo, useRef, useState } from 'react'
 import { listTemplates } from '../content/template-registry'
 import { SlidesPlayer } from '../player/slides-player'
 import type { SlideDeckItem } from '../types'
@@ -21,6 +21,15 @@ export function EditPane({ source, onChange, onSave, deck, error, onPresent }: E
   const handleChange = useCallback(
     (e: ChangeEvent<HTMLTextAreaElement>) => onChange(e.target.value),
     [onChange]
+  )
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLTextAreaElement>) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+        e.preventDefault()
+        onSave?.(source)
+      }
+    },
+    [onSave, source]
   )
   const insert = useCallback(
     (name: string) => {
@@ -84,6 +93,7 @@ export function EditPane({ source, onChange, onSave, deck, error, onPresent }: E
           className="a63-editor__textarea"
           value={source}
           onChange={handleChange}
+          onKeyDown={handleKeyDown}
           spellCheck={false}
           aria-label="Deck MDX source"
         />
