@@ -7,10 +7,45 @@ import { EditPane } from './edit-pane'
 export type DeckSurfaceMode = 'present' | 'edit'
 
 export interface DeckSurfaceProps {
+  /**
+   * Raw deck MDX source (frontmatter + `---`-separated slide body). The single
+   * canonical input for both Present and Edit modes.
+   *
+   * **Controlled vs. uncontrolled:**
+   * - When `onChange` is provided the surface is **controlled** — the parent
+   *   owns source state and must feed back the updated string on each change.
+   * - When `onChange` is omitted the surface is **uncontrolled** and
+   *   **present-only**: `source` is read once on mount and later prop changes
+   *   are ignored. This is the production / read-only contract.
+   */
   source: string
+  /**
+   * Called with the next source string on every edit or template insert
+   * (in-memory, per-keystroke). Presence of this prop **enables Edit mode**
+   * and makes the surface controlled — the parent holds source state.
+   * When omitted the surface is present-only (no edit chrome, no keyboard
+   * shortcut to enter Edit).
+   */
   onChange?: (next: string) => void
+  /**
+   * Called on an **explicit** save action (Save button or Cmd/Ctrl-S in Edit
+   * mode). This is the persistence hook, distinct from the per-keystroke
+   * `onChange`. Wire it to the dev write-back plugin (or any async persistence
+   * layer) to flush the source to disk on demand. No-op / absent in a
+   * production build.
+   */
   onSave?: (source: string) => void | Promise<void>
+  /**
+   * The mode the surface starts in. Defaults to `'present'`. Forced to
+   * `'present'` when `onChange` is absent (present-only surfaces cannot enter
+   * Edit mode).
+   */
   initialMode?: DeckSurfaceMode
+  /**
+   * Debounce window in milliseconds before recompiling the preview after a
+   * source change. Defaults to `300`. Pass `0` in tests to compile
+   * synchronously on the next microtask tick.
+   */
   debounceMs?: number
 }
 
