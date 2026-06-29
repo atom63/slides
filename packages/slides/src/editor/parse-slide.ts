@@ -18,6 +18,22 @@ const JsxParser = Parser.extend(jsx())
 type AnyNode = any
 
 /**
+ * Matches a leading ES `import` statement (with or without a trailing
+ * semicolon). MDX decks routinely write `import { X } from '...'` with NO
+ * semicolon, and acorn does NOT insert one before the following JSX — it
+ * throws. We neutralize imports before parsing by replacing each import's
+ * characters with EQUAL-LENGTH whitespace (newlines preserved), so the JSX
+ * element's source offsets stay identical to the original block — which
+ * `serialize-slot` relies on for span-based, byte-preserving edits.
+ */
+const IMPORT_RE =
+  /^[ \t]*import\b[\s\S]*?(?:from\s*['"][^'"]*['"]|['"][^'"]*['"])[ \t]*;?[ \t]*$/gm
+
+function blankImports(block: string): string {
+  return block.replace(IMPORT_RE, m => m.replace(/[^\n]/g, ' '))
+}
+
+/**
  * Given a parsed block string, return the single JSXElement acorn node if
  * the block contains exactly one JSX expression statement (with any number of
  * leading ImportDeclarations and nothing else). Returns null otherwise.
@@ -27,7 +43,9 @@ type AnyNode = any
 export function findTemplateElement(block: string): AnyNode | null {
   let ast: AnyNode
   try {
-    ast = JsxParser.parse(block, { ecmaVersion: 'latest', sourceType: 'module' })
+    // Blank imports first (offset-preserving) so a semicolon-less import before
+    // the JSX doesn't make acorn throw. Offsets remain valid for `block`.
+    ast = JsxParser.parse(blankImports(block), { ecmaVersion: 'latest', sourceType: 'module' })
   } catch {
     return null
   }

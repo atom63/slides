@@ -18,6 +18,19 @@ test('first slide with leading imports still parses as template', () => {
   expect(r.kind).toBe('template')
 })
 
+test('leading import WITHOUT a trailing semicolon (single quotes) still parses', () => {
+  // MDX decks commonly omit the semicolon; acorn will not ASI between the
+  // import and the following JSX, so imports must be neutralized before parse.
+  const block =
+    "\nimport { CoverSlide, StatementSlide } from '@atom63/slides'\n\n<CoverSlide\n  title=\"X\"\n  eyebrow=\"2026\"\n/>\n\n"
+  const r = parseSlide(block)
+  expect(r.kind).toBe('template')
+  if (r.kind === 'template') {
+    expect(r.name).toBe('CoverSlide')
+    expect(r.props.title).toBe('X')
+  }
+})
+
 test('no-props self-closing template → template with empty props', () => {
   const r = parseSlide('<QuoteSlide quote="Life is short" />')
   expect(r.kind).toBe('template')
