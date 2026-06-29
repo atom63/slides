@@ -1,4 +1,6 @@
 export type { SlideGateProvider } from './components/config/password-gate'
+export { BUILTIN_THEMES } from './content/themes'
+export type { BuiltinTheme } from './content/themes'
 export { Section, TalkTrack } from './content/components'
 export { slideMdxComponents } from './content/mdx-components'
 export * from './content/primitives'
