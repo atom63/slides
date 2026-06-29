@@ -177,16 +177,18 @@ theme: terminal
 ---
 ```
 
-`DeckSurface` reads `meta.theme` at runtime and sets `data-slides-theme="<name>"` on the surface wrapper, so the right `[data-slides-theme]` rule from `@atom63/slides/themes` activates — **no build step required**. The deck is restyled live as you pick themes in the editor.
+Load the runtime presets once, with a CSS **`@import`** in your Tailwind entry (the same place you import `theme-defaults` and `styles` — a JS import will **not** deliver it):
 
-**Present-only consumer path** — if you embed a bare `<SlidesPlayer>` without the full `DeckSurface`, apply the bundle yourself:
-
-```ts
-// Once in your app entry (CSS side effect)
-import "@atom63/slides/themes"
+```css
+@import "tailwindcss";
+@import "@atom63/slides/theme-defaults";
+@import "@atom63/slides/themes";          /* all presets, switched at runtime */
+@import "@atom63/slides/styles";
 ```
 
-Then set the attribute on a wrapper around the player:
+`DeckSurface` then reads `meta.theme` at runtime and sets `data-slides-theme="<name>"` on the surface wrapper, so the matching `[data-slides-theme]` rule activates — **no build step required**; the deck restyles live as you pick themes in the editor.
+
+**Present-only consumer path** — if you embed a bare `<SlidesPlayer>` without `DeckSurface`, keep the same `@import "@atom63/slides/themes"` above and set the attribute on a wrapper around the player yourself:
 
 ```tsx
 import { resolveTheme } from "@atom63/slides"

@@ -1,7 +1,6 @@
 import { type ComponentType, useEffect, useMemo, useState } from 'react'
 import { resolveTheme } from '../content/themes'
 import { SlidesPlayer } from '../player/slides-player'
-import '../styles/themes.css'
 import type { SlideDeckItem } from '../types'
 import { compileDeck } from './compile-deck'
 import { EditPane } from './edit-pane'
