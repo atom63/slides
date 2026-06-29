@@ -166,6 +166,36 @@ Key tokens: **base palette** — `--background`, `--foreground`, `--card`, `--mu
 
 > Runtime light/dark toggle: import `themes/dark` is a hard swap. For a toggle, copy `dark.css` and re-scope its `:root` to e.g. `[data-slides-theme="dark"]`, then set that attribute on a wrapper.
 
+### GUI theme picker and `theme:` frontmatter
+
+The `DeckEditor` / `DeckSurface` editor chrome includes a **Theme picker** (Edit → Theme). Selecting a theme writes a `theme:` line into the deck frontmatter; selecting "Default" removes it. The field accepts any of the five built-in names:
+
+```mdx
+---
+title: "My Talk"
+theme: terminal
+---
+```
+
+`DeckSurface` reads `meta.theme` at runtime and sets `data-slides-theme="<name>"` on the surface wrapper, so the right `[data-slides-theme]` rule from `@atom63/slides/themes` activates — **no build step required**. The deck is restyled live as you pick themes in the editor.
+
+**Present-only consumer path** — if you embed a bare `<SlidesPlayer>` without the full `DeckSurface`, apply the bundle yourself:
+
+```ts
+// Once in your app entry (CSS side effect)
+import "@atom63/slides/themes"
+```
+
+Then set the attribute on a wrapper around the player:
+
+```tsx
+<div data-slides-theme={deck.meta.theme}>
+  <SlidesPlayer deck={deck} onBack={onBack} />
+</div>
+```
+
+The per-theme `:root` imports (`@atom63/slides/themes/dark`, etc.) remain available for a static **build-time hard-swap** where you want a single theme locked in at compile time, without the runtime bundle.
+
 ## Authoring
 
 See the reference deck for the full template catalog and slot APIs, and inspect templates programmatically:
