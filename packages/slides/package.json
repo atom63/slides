@@ -94,7 +94,7 @@
     "src/styles/themes.css"
   ],
   "scripts": {
-    "build": "node ../../scripts/gen-theme-bundle.mjs && tsup",
+    "build": "node scripts/gen-theme-bundle.mjs && tsup",
     "dev": "tsup --watch",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
