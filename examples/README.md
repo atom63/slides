@@ -14,4 +14,4 @@ A short talk introducing the toolchain itself — the agent-authored MDX workflo
 - **Theme:** `terminal` (dark monospace; phosphor-green on GitHub-dark greys).
 - **File:** [`agent-intro/deck.mdx`](./agent-intro/deck.mdx)
 
-A preview screenshot lives at [`agent-intro/preview.png`](./agent-intro/preview.png).
+Run it to see it live — `terminal` is a dark, monospace, phosphor-green look; the whole deck (and the player chrome) restyles from the single `theme: terminal` frontmatter line.
