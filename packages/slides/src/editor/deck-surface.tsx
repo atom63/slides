@@ -1,5 +1,7 @@
 import { type ComponentType, useEffect, useMemo, useState } from 'react'
+import { BUILTIN_THEMES } from '../content/themes'
 import { SlidesPlayer } from '../player/slides-player'
+import '../styles/themes.css'
 import type { SlideDeckItem } from '../types'
 import { compileDeck } from './compile-deck'
 import { EditPane } from './edit-pane'
@@ -98,6 +100,10 @@ export function DeckSurface({
     [preview]
   )
 
+  const rawTheme = (deck?.meta as { theme?: string } | undefined)?.theme
+  const theme =
+    rawTheme && (BUILTIN_THEMES as readonly string[]).includes(rawTheme) ? rawTheme : undefined
+
   // Keyboard shortcuts (only when editable).
   useEffect(() => {
     if (!editable) return
@@ -112,19 +118,21 @@ export function DeckSurface({
 
   if (editable && mode === 'edit') {
     return (
-      <EditPane
-        source={source}
-        onChange={setSource}
-        onSave={onSave}
-        deck={deck}
-        error={error}
-        onPresent={() => setMode('present')}
-      />
+      <div className="a63-surface-edit" data-slides-theme={theme}>
+        <EditPane
+          source={source}
+          onChange={setSource}
+          onSave={onSave}
+          deck={deck}
+          error={error}
+          onPresent={() => setMode('present')}
+        />
+      </div>
     )
   }
 
   return (
-    <div className="a63-surface">
+    <div className="a63-surface" data-slides-theme={theme}>
       {editable && (
         <button type="button" className="a63-surface__edit" onClick={() => setMode('edit')}>
           Edit

@@ -212,6 +212,11 @@
   height: 100%;
 }
 
+/* DeckSurface edit-mode wrapper — pass-through so it doesn't affect layout. */
+.a63-surface-edit {
+  display: contents;
+}
+
 /* Floating Edit button — top-right corner of present view. */
 .a63-surface__edit {
   position: absolute;
