@@ -106,6 +106,8 @@ export function App() {
 }
 ```
 
+**3. Restart the dev server.** Vite doesn't hot-reload its own config, so stop and re-run `npm run dev` after editing `vite.config.ts` — otherwise the plugins won't load (`deck.mdx?raw` resolves wrong and `/__write-deck` 404s, and the editor looks broken).
+
 Now `npm run dev` shows an Edit button: edit any slide as a **Form**, switch its **template**, then **Save** (Cmd/Ctrl-S) to write changes back to `src/deck.mdx`. Production builds stay present-only.
 
 ## Learn more
