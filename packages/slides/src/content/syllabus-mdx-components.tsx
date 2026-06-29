@@ -1,6 +1,6 @@
-import { mdxComponents } from './vendored-mdx-components'
 import type { HTMLAttributes, ImgHTMLAttributes, ReactNode } from 'react'
 import { cn } from '../lib/cn'
+import { mdxComponents } from './vendored-mdx-components'
 
 /**
  * MDX component map for content inside `<Syllabus>` blocks.

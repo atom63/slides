@@ -4,9 +4,8 @@ import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import { cva, type VariantProps } from 'class-variance-authority'
 import * as React from 'react'
-
-import { useButtonGroupContext } from './button-group-context'
 import { cn } from '../../lib/cn'
+import { useButtonGroupContext } from './button-group-context'
 import { focusVisibleThemeClassName } from './lib/theme-contract'
 import { Spinner } from './spinner'
 

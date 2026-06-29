@@ -1,8 +1,8 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { ButtonGroupProvider } from './button-group-context'
 import { cn } from '../../lib/cn'
+import { ButtonGroupProvider } from './button-group-context'
 import { Separator } from './separator'
 
 const buttonGroupVariants = cva(

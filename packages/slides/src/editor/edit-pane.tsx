@@ -128,6 +128,7 @@ export function EditPane({
           <span className="a63-editor__title">Deck source · MDX</span>
           <div className="a63-editor__toolbar-actions">
             {/* Source | Form sub-toggle */}
+            {/* biome-ignore lint/a11y/useSemanticElements: role="group" with aria-label is the correct pattern for this toolbar segmented control; <fieldset> is for form field groups. */}
             <div className="a63-editor__subtoggle" role="group" aria-label="Edit mode">
               <button
                 type="button"

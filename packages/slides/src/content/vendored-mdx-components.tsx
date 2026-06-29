@@ -108,7 +108,12 @@ function Ins({ className, ...props }: ComponentProps<'ins'>) {
 
 function Code({ className, ...props }: ComponentProps<'code'>) {
   const isBlock = className?.includes('language-')
-  return <code className={cn(isBlock ? mdxStyles.content.code : mdxStyles.content.inlineCode, className)} {...props} />
+  return (
+    <code
+      className={cn(isBlock ? mdxStyles.content.code : mdxStyles.content.inlineCode, className)}
+      {...props}
+    />
+  )
 }
 
 function Kbd({ className, ...props }: ComponentProps<'kbd'>) {

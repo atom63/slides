@@ -130,12 +130,10 @@ export function switchSlideTemplate(
 
     // Build the replacement element string
     const propsStr = renderProps(nextProps)
-    const replacement =
-      propsStr.length > 0 ? `<${nextName} ${propsStr} />` : `<${nextName} />`
+    const replacement = propsStr.length > 0 ? `<${nextName} ${propsStr} />` : `<${nextName} />`
 
     // element.start / element.end are offsets into b.text
-    const newText =
-      b.text.slice(0, element.start) + replacement + b.text.slice(element.end)
+    const newText = b.text.slice(0, element.start) + replacement + b.text.slice(element.end)
     return { ...b, text: newText }
   })
 

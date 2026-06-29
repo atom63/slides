@@ -380,12 +380,12 @@
   border-left: 1px solid rgba(127, 127, 127, 0.4);
 }
 
-.a63-editor__subtoggle-btn[aria-pressed='true'] {
+.a63-editor__subtoggle-btn[aria-pressed="true"] {
   background: rgba(59, 130, 246, 0.15);
   color: #1d4ed8;
 }
 
-.a63-editor__subtoggle-btn:hover:not([aria-pressed='true']) {
+.a63-editor__subtoggle-btn:hover:not([aria-pressed="true"]) {
   background: rgba(127, 127, 127, 0.1);
 }
 
