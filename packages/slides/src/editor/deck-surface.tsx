@@ -126,6 +126,7 @@ export function DeckSurface({
           deck={deck}
           error={error}
           onPresent={() => setMode('present')}
+          themeValue={theme}
         />
       </div>
     )
