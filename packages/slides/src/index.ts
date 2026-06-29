@@ -1,12 +1,26 @@
 export type { SlideGateProvider } from './components/config/password-gate'
-export { BUILTIN_THEMES } from './content/themes'
-export type { BuiltinTheme } from './content/themes'
 export { Section, TalkTrack } from './content/components'
 export { slideMdxComponents } from './content/mdx-components'
 export * from './content/primitives'
 export { Syllabus } from './content/syllabus'
 export { syllabusMdxComponents } from './content/syllabus-mdx-components'
+export type {
+  SlotDef,
+  SlotGroupDef,
+  SlotKind,
+  TemplateCategory,
+  TemplateDef,
+  TemplateName,
+} from './content/template-registry'
+export {
+  getTemplate,
+  listTemplates,
+  templateNames,
+  templateRegistry,
+} from './content/template-registry'
 export * from './content/templates'
+export type { BuiltinTheme } from './content/themes'
+export { BUILTIN_THEMES, resolveTheme } from './content/themes'
 export { SlidesPlayer } from './player/slides-player'
 export type { SlidesPlayerProps } from './player/slides-player-types'
 export type { SlideConfigPadding, SlideConfigTypographyScale } from './stores/config-store'
@@ -26,17 +40,3 @@ export {
   useSlideRenderMode,
 } from './stores/render-mode'
 export type { ParsedSlide, SlideDeckItem, SlideDeckMeta, SlideLayout } from './types'
-export type {
-  SlotDef,
-  SlotGroupDef,
-  SlotKind,
-  TemplateCategory,
-  TemplateDef,
-  TemplateName,
-} from './content/template-registry'
-export {
-  getTemplate,
-  listTemplates,
-  templateNames,
-  templateRegistry,
-} from './content/template-registry'

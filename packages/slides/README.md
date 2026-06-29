@@ -189,7 +189,9 @@ import "@atom63/slides/themes"
 Then set the attribute on a wrapper around the player:
 
 ```tsx
-<div data-slides-theme={deck.meta.theme}>
+import { resolveTheme } from "@atom63/slides"
+
+<div data-slides-theme={resolveTheme(deck.meta)}>
   <SlidesPlayer deck={deck} onBack={onBack} />
 </div>
 ```

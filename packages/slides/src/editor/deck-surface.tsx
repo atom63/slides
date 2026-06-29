@@ -1,5 +1,5 @@
 import { type ComponentType, useEffect, useMemo, useState } from 'react'
-import { BUILTIN_THEMES } from '../content/themes'
+import { resolveTheme } from '../content/themes'
 import { SlidesPlayer } from '../player/slides-player'
 import '../styles/themes.css'
 import type { SlideDeckItem } from '../types'
@@ -100,9 +100,7 @@ export function DeckSurface({
     [preview]
   )
 
-  const rawTheme = (deck?.meta as { theme?: string } | undefined)?.theme
-  const theme =
-    rawTheme && (BUILTIN_THEMES as readonly string[]).includes(rawTheme) ? rawTheme : undefined
+  const theme = resolveTheme(deck?.meta as { theme?: unknown } | undefined)
 
   // Keyboard shortcuts (only when editable).
   useEffect(() => {

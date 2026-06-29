@@ -48,3 +48,25 @@ test('preserves unrelated lines that contain colons verbatim', () => {
   expect(out).toContain('theme: terminal')
   expect(out).toContain('date: 2026-01-01')
 })
+
+// CRLF fidelity: source with Windows line endings must produce CRLF output
+test('preserves CRLF line endings throughout the edited output', () => {
+  const src = '---\r\ntitle: T\r\ndate: 2026-01-01\r\n---\r\n\r\n<CoverSlide />\r\n'
+  const out = setFrontmatterField(src, 'theme', 'dark')
+  // Every line in the frontmatter fence and inserted field must use CRLF
+  expect(out).toContain('---\r\n')
+  expect(out).toContain('theme: dark\r\n')
+  expect(out).toContain('title: T\r\n')
+  // No bare LF should appear (all \n should be preceded by \r)
+  expect(out).not.toMatch(/(?<!\r)\n/)
+})
+
+// BOM fidelity: a leading UTF-8 BOM must survive the edit
+test('preserves a leading UTF-8 BOM', () => {
+  const BOM = '﻿'
+  const src = `${BOM}---\ntitle: T\n---\n\nBody\n`
+  const out = setFrontmatterField(src, 'theme', 'neon')
+  expect(out.startsWith(BOM)).toBe(true)
+  expect(out).toContain('theme: neon')
+  expect(out).toContain('title: T')
+})

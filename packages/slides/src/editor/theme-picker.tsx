@@ -1,4 +1,4 @@
-import type { JSX } from 'react'
+import { type JSX, useId } from 'react'
 import { BUILTIN_THEMES } from '../content/themes'
 import { setFrontmatterField } from './frontmatter-edit'
 
@@ -16,7 +16,7 @@ export interface ThemePickerProps {
  * affects the editor's background. Selecting "Default" removes the theme line.
  */
 export function ThemePicker({ source, theme, onChange }: ThemePickerProps): JSX.Element {
-  const id = 'a63-theme-picker'
+  const id = useId()
   return (
     <label htmlFor={id} className="a63-editor__theme-picker-label">
       <span className="a63-editor__theme-picker-text">Theme</span>

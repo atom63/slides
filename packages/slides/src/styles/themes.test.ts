@@ -20,3 +20,14 @@ test('any @import url lines precede the first rule block', () => {
   const firstBrace = bundle.indexOf('{')
   if (firstImport !== -1) expect(firstImport).toBeLessThan(firstBrace)
 })
+
+test('themes.css matches regenerated output (drift guard)', async () => {
+  // Dynamically import the generator so this test file stays a plain .ts file
+  // and the import path resolves from the repo root regardless of cwd.
+  const { generateThemeBundle } = await import(
+    /* @vite-ignore */
+    new URL('../../../../scripts/gen-theme-bundle.mjs', import.meta.url).href
+  )
+  const regenerated: string = generateThemeBundle()
+  expect(bundle, 'themes.css is stale — run `node scripts/gen-theme-bundle.mjs`').toBe(regenerated)
+})
