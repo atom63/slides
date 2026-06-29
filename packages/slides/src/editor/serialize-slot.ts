@@ -8,53 +8,46 @@ type AnyNode = any
 // ── Helpers ────────────────────────────────────────────────────────────────
 
 /**
- * Render a string value as a valid JSX attribute value (including surrounding
- * delimiters).
+ * Encode a plain string value as a JSX attribute string value with surrounding
+ * double-quote delimiters.
  *
- * Strategy:
- *   - If the value contains no double-quotes → `"value"` (simple case).
- *   - If it contains double-quotes but no single-quotes → `'value'` (avoids
- *     escaping).
- *   - If it contains BOTH → `"…&quot;…"` (double-quoted with &quot; escapes).
+ * Acorn-jsx decodes JSX entity references inside quoted attribute string
+ * values (`&amp;` → `&`, `&quot;` → `"`), so our encoder must mirror exactly
+ * what the parser decodes:
+ *   1. `&` → `&amp;`  (MUST be first to avoid double-encoding)
+ *   2. `"` → `&quot;`
  *
- * Note: `<` and `&` are NOT entity-encoded. JSX string attribute values are
- * raw text (parsed by the JSX parser, not an HTML parser), so `<` and `&`
- * are legal characters inside a quoted JSX string attribute and require no
- * escaping at the JSX level. If the rendered MDX is later processed by an
- * HTML pipeline the host is responsible for HTML-encoding output; we stay at
- * the JSX/MDX source level here.
+ * Other JSX-level entities (`&lt;`, `&gt;`, `&apos;`) are not emitted by this
+ * encoder, but we do NOT need to escape `<` or `>` inside a JSX attribute
+ * string — those are only significant in JSX *text* content, not attribute
+ * values.
+ *
+ * Exported so `slide-edit.ts` can reuse the same escaping for
+ * `switchSlideTemplate`, ensuring the fix lands in exactly one place.
  */
-function renderValue(value: string): string {
-  const hasDQ = value.includes('"')
-  const hasSQ = value.includes("'")
-
-  if (!hasDQ) {
-    return `"${value}"`
-  }
-  if (!hasSQ) {
-    return `'${value}'`
-  }
-  // Both present — escape double-quotes inside double-quoted string
-  return `"${value.replaceAll('"', '&quot;')}"`
+export function renderJsxAttr(name: string, value: string): string {
+  // Encode & first (before " to avoid double-encoding), then "
+  const encoded = value.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
+  return `${name}="${encoded}"`
 }
 
 /**
- * Parse a rendered JSX attribute value string (including delimiters) back to
- * a plain JS string, mirroring `renderValue` exactly so that the round-trip
- * `renderValue(parseRendered(renderValue(v))) === renderValue(v)` holds.
+ * Render a string value as a valid JSX attribute value (including surrounding
+ * delimiters).
  *
- * Used to check whether the existing attribute value already equals the new
- * value (no-op fast path).
+ * Always produces a double-quoted value with `&amp;` and `&quot;` entity
+ * escaping so that the round-trip `parseProp(setProp(block, k, v)) === v`
+ * holds for ALL string values, including those containing `&`, `"`, or
+ * pre-existing entity references such as `&quot;` or `&amp;`.
+ *
+ * (The previous single-quote optimisation was removed because acorn-jsx also
+ * decodes entities inside single-quoted attributes, making the same escaping
+ * necessary regardless of delimiter choice. Using double-quotes uniformly
+ * keeps the implementation simple and correct.)
  */
-function parseRendered(raw: string): string {
-  if (raw.startsWith('"') && raw.endsWith('"')) {
-    return raw.slice(1, -1).replaceAll('&quot;', '"')
-  }
-  if (raw.startsWith("'") && raw.endsWith("'")) {
-    return raw.slice(1, -1)
-  }
-  // Fallback: return as-is (should not happen with well-formed input)
-  return raw
+function renderValue(value: string): string {
+  const encoded = value.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
+  return `"${encoded}"`
 }
 
 // ── Main export ────────────────────────────────────────────────────────────
@@ -97,25 +90,16 @@ export function setProp(block: string, name: string, value: string): string {
       return block
     }
 
-    // No-op fast path: current raw bytes already represent the desired value
+    // No-op fast path: if the existing raw bytes already match what renderValue
+    // would produce, return unchanged (byte-identical).
     const existingRaw = block.slice(attrValue.start, attrValue.end)
-    if (parseRendered(existingRaw) === value) {
-      // Value is semantically the same.  But to be truly byte-identical we
-      // also need `renderValue(value)` to produce the same bytes.  If the
-      // existing encoding differs (e.g. single-quoted vs double-quoted) we
-      // normalise.  The test requires `setProp(block, 'title', 'Hello')` to
-      // return the exact same block reference, which means we must compare
-      // the rendered form too.
-      const rendered = renderValue(value)
-      if (existingRaw === rendered) {
-        return block
-      }
-      // Encoding differs — fall through to replace
-      return block.slice(0, attrValue.start) + rendered + block.slice(attrValue.end)
+    const rendered = renderValue(value)
+    if (existingRaw === rendered) {
+      return block
     }
 
-    // Replace only the value span (offsets include the surrounding quotes)
-    const rendered = renderValue(value)
+    // Value or encoding changed — replace only the value span (offsets include
+    // the surrounding quotes).
     return block.slice(0, attrValue.start) + rendered + block.slice(attrValue.end)
   }
 

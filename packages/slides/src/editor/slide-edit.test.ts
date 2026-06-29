@@ -157,3 +157,35 @@ test('result is still byte-stable through splitBlocks round-trip', () => {
   const updated = switchSlideTemplate(TWO_SLIDE, 1, 'CoverSlide', { title: 'New' })
   expect(joinBlocks(splitBlocks(updated))).toBe(updated)
 })
+
+// ── Fix 2: opaque-safety gate ─────────────────────────────────────────────────
+//
+// `setSlideProp` and `switchSlideTemplate` must return `source` byte-unchanged
+// when the target block is opaque (has non-whitespace children, spread attrs,
+// expression props, or an unregistered component name).  This must hold even
+// when `findTemplateElement` would otherwise match the element.
+
+/** A deck whose first slide has non-whitespace JSX children — opaque by spec. */
+const OPAQUE_CHILDREN_DECK = `<CoverSlide title="Hello">some child text</CoverSlide>
+
+---
+
+<StatBento title="Nums" />
+`
+
+test('setSlideProp on an opaque block (has children) returns source unchanged', () => {
+  const result = setSlideProp(OPAQUE_CHILDREN_DECK, 0, 'title', 'Changed')
+  expect(result).toBe(OPAQUE_CHILDREN_DECK)
+})
+
+test('switchSlideTemplate on an opaque block (has children) returns source unchanged', () => {
+  const result = switchSlideTemplate(OPAQUE_CHILDREN_DECK, 0, 'StatBento', { title: 'Swapped' })
+  expect(result).toBe(OPAQUE_CHILDREN_DECK)
+})
+
+test('setSlideProp on a non-opaque sibling slide still works when another slide is opaque', () => {
+  const result = setSlideProp(OPAQUE_CHILDREN_DECK, 1, 'title', 'Updated')
+  expect(result).toContain('title="Updated"')
+  // Opaque slide 0 is unchanged
+  expect(result).toContain('<CoverSlide title="Hello">some child text</CoverSlide>')
+})

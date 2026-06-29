@@ -6,8 +6,8 @@
  * All functions are stateless and synchronous — safe to call on every render.
  */
 
-import { findTemplateElement } from './parse-slide'
-import { setProp } from './serialize-slot'
+import { findTemplateElement, parseSlide } from './parse-slide'
+import { renderJsxAttr, setProp } from './serialize-slot'
 import { joinBlocks, splitBlocks } from './slide-blocks'
 
 // ── Internal helpers ──────────────────────────────────────────────────────────
@@ -54,7 +54,10 @@ export function getSlideBlock(
  * is rewritten; all other bytes in the source are preserved exactly.
  *
  * Returns the original `source` unchanged when `slideOrdinal` is out of range
- * or the target block cannot be parsed (opaque).
+ * or the target block is opaque (i.e. `parseSlide` does not return
+ * `{ kind: 'template' }`). This is a hard safety gate — opaque blocks are
+ * never lossily rewritten, regardless of whether `findTemplateElement` would
+ * have matched.
  */
 export function setSlideProp(
   source: string,
@@ -69,6 +72,8 @@ export function setSlideProp(
   const blocks = splitBlocks(source)
   const updated = blocks.map(b => {
     if (b.index !== blockIndex) return b
+    // Opaque-safety gate: only rewrite template blocks
+    if (parseSlide(b.text).kind !== 'template') return b
     return { ...b, text: setProp(b.text, key, value) }
   })
   return joinBlocks(updated)
@@ -79,16 +84,13 @@ export function setSlideProp(
 /**
  * Render a set of props as JSX attribute string (name="value" pairs, single
  * space separated).
+ *
+ * Delegates to `renderJsxAttr` (from serialize-slot) so entity escaping is
+ * consolidated in one place and both code paths benefit from the same fix.
  */
 function renderProps(props: Record<string, string>): string {
   return Object.entries(props)
-    .map(([k, v]) => {
-      const hasDQ = v.includes('"')
-      const hasSQ = v.includes("'")
-      if (!hasDQ) return `${k}="${v}"`
-      if (!hasSQ) return `${k}='${v}'`
-      return `${k}="${v.replaceAll('"', '&quot;')}"`
-    })
+    .map(([k, v]) => renderJsxAttr(k, v))
     .join(' ')
 }
 
@@ -101,7 +103,10 @@ function renderProps(props: Record<string, string>): string {
  * surrounding whitespace/text in the block are preserved byte-for-byte.
  *
  * Returns the original `source` unchanged when `slideOrdinal` is out of range
- * or the target block has no parseable template element.
+ * or the target block is opaque (i.e. `parseSlide` does not return
+ * `{ kind: 'template' }`). This is a hard safety gate — opaque blocks are
+ * never lossily rewritten, regardless of whether `findTemplateElement` would
+ * have matched.
  */
 export function switchSlideTemplate(
   source: string,
@@ -116,6 +121,9 @@ export function switchSlideTemplate(
   const blocks = splitBlocks(source)
   const updated = blocks.map(b => {
     if (b.index !== blockIndex) return b
+
+    // Opaque-safety gate: only rewrite template blocks
+    if (parseSlide(b.text).kind !== 'template') return b
 
     const element = findTemplateElement(b.text)
     if (element === null) return b

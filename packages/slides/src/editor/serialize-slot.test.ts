@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { findTemplateElement } from './parse-slide'
 import { setProp } from './serialize-slot'
 
 const BLOCK = '<CoverSlide title="Hello"   eyebrow="2026" />'
@@ -31,14 +32,16 @@ test('escapes a value containing a double quote', () => {
   expect(setProp(out, 'title', 'a "q" b')).toBe(out) // idempotent round-trip
 })
 
-// Edge case: value containing `<` and `&` — we do NOT entity-encode these
-// because JSX string attribute values are raw text (not HTML), so `<` and `&`
-// are valid inside quoted JSX string attributes and do not need escaping.
-// Only the quote delimiter (`"`) matters for attribute parsing correctness.
-test('value containing < and & is stored verbatim (no entity encoding needed)', () => {
+// Edge case: value containing `<` and `&` — `&` is entity-encoded as `&amp;` so
+// that JSX parsers (which decode entity references in attribute string values)
+// round-trip the value correctly.  `<` does not require escaping inside JSX
+// attribute strings but `&` does because the parser would otherwise decode any
+// `&…;` sequence it finds in the raw source.
+test('value containing & is entity-encoded so the round-trip is stable', () => {
   const out = setProp('<CoverSlide title="x" />', 'title', 'a < b & c')
-  expect(out).toContain('"a < b & c"')
-  // round-trip is stable
+  // `&` must be encoded as `&amp;` in the output source
+  expect(out).toContain('&amp;')
+  // round-trip is stable: reading back the acorn-decoded value equals the original
   expect(setProp(out, 'title', 'a < b & c')).toBe(out)
 })
 
@@ -49,4 +52,60 @@ test('value with both quote types uses &quot; in double-quoted attribute', () =>
   expect(out).toContain('CoverSlide')
   // idempotent round-trip
   expect(setProp(out, 'title', value)).toBe(out)
+})
+
+// ── Fix 3: property test — acorn round-trip invariant ────────────────────────
+//
+// For every value in the corpus, `setProp` must produce a syntactically valid
+// JSX block whose acorn-decoded `title` attribute value equals the original
+// input.  This is the regression guard for the entity-escaping fix.
+
+/**
+ * Use acorn (via `findTemplateElement`) to read back the decoded string value
+ * of the named attribute from the parsed block.  Returns `null` if the block
+ * cannot be parsed or the attribute is absent.
+ *
+ * Note: acorn stores the decoded attribute value (entity references resolved)
+ * in `attr.value.value`, so this directly tests what a JSX runtime would see.
+ */
+function readAttrViaAcorn(block: string, attrName: string): string | null {
+  // biome-ignore lint/suspicious/noExplicitAny: acorn AST nodes are untyped
+  const element: any = findTemplateElement(block)
+  if (element === null) return null
+  // biome-ignore lint/suspicious/noExplicitAny: acorn AST nodes are untyped
+  const attr = (element.openingElement.attributes ?? []).find(
+    // biome-ignore lint/suspicious/noExplicitAny: acorn AST nodes are untyped
+    (a: any) => a.type === 'JSXAttribute' && a.name?.name === attrName
+  )
+  if (!attr || attr.value?.type !== 'Literal') return null
+  return attr.value.value as string
+}
+
+const CORPUS: string[] = [
+  'a &quot; b',        // pre-existing entity reference — must not double-decode
+  'x & y',            // bare ampersand
+  'a "q" b',          // double quote only
+  "a 'q' b",          // single quote only
+  '1 < 2',            // less-than (no escaping needed but must survive)
+  'line\nbreak',      // newline inside value
+  'emoji ✦',          // non-ASCII unicode
+  '&amp; "q" \'r\'',  // mixed: &amp; literal + both quote types
+]
+
+test('entity round-trip: setProp→acorn decode equals original value for all corpus entries', () => {
+  const base = '<CoverSlide title="placeholder" />'
+  for (const v of CORPUS) {
+    const out = setProp(base, 'title', v)
+    const decoded = readAttrViaAcorn(out, 'title')
+    expect(decoded, `round-trip failed for value: ${JSON.stringify(v)}`).toBe(v)
+  }
+})
+
+test('entity round-trip: setProp is idempotent (double-set produces same bytes)', () => {
+  const base = '<CoverSlide title="placeholder" />'
+  for (const v of CORPUS) {
+    const once = setProp(base, 'title', v)
+    const twice = setProp(once, 'title', v)
+    expect(twice, `idempotency failed for value: ${JSON.stringify(v)}`).toBe(once)
+  }
 })
