@@ -230,9 +230,14 @@ type CellVariant = 'none' | 'muted' | 'outline' | 'accent' | 'rule' | 'frame' | 
 type CellPadding = 'none' | 'sm' | 'md' | 'lg'
 type CellOverflow = 'hidden' | 'visible'
 
+// Single source for the "muted plate" fill so Cell / Box / Highlight read as one
+// surface instead of three different densities of two different tokens.
+const MUTED_SURFACE_FILL =
+  'bg-[color-mix(in_oklch,var(--theme-slide-surface,var(--card))_60%,transparent)]'
+
 const cellVariantClasses: Record<CellVariant, string> = {
   none: '',
-  muted: 'bg-[color-mix(in_oklch,var(--theme-slide-surface,var(--card))_60%,transparent)]',
+  muted: MUTED_SURFACE_FILL,
   outline: 'border border-foreground/20',
   frame: 'border border-foreground/20',
   rule: 'border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)]',
@@ -246,6 +251,59 @@ const cellPaddingClasses: Record<CellPadding, string> = {
   sm: 'p-4',
   md: 'p-6',
   lg: 'p-10',
+}
+
+// Inverted ("on-fill") surfaces. An accent/solid plate flips its OWN text, but
+// its token-driven children (muted Label, secondary Body, muted Badge, accent
+// text) would otherwise keep dark-surface values and go low-contrast or render
+// as a dark plate floating on the fill. These var sets remap the surface tokens
+// for the subtree so any child adapts.
+const ACCENT_FOREGROUND = 'var(--theme-slide-accent-foreground, var(--primary-foreground))'
+const SOLID_FOREGROUND = 'var(--background)'
+
+function inversionVarSet(fg: string): Record<string, string> {
+  return {
+    '--foreground': fg,
+    '--muted-foreground': `color-mix(in oklch, ${fg} 75%, transparent)`,
+    '--theme-slide-muted': `color-mix(in oklch, ${fg} 75%, transparent)`,
+    '--muted': `color-mix(in oklch, ${fg} 16%, transparent)`,
+  }
+}
+
+const invertedSurfaceVars: Record<'accent' | 'solid', Record<string, string>> = {
+  // Also remap the accent token itself: accent-colored children on an accent
+  // fill would be signal-on-signal (invisible) — fall them back to the foreground.
+  accent: {
+    ...inversionVarSet(ACCENT_FOREGROUND),
+    '--theme-slide-accent': ACCENT_FOREGROUND,
+    '--primary': ACCENT_FOREGROUND,
+  },
+  solid: inversionVarSet(SOLID_FOREGROUND),
+}
+
+/**
+ * Scopes the inverted-surface token remap to `children`. Uses `display:contents`
+ * so it adds no box and never disturbs the parent's flex/grid layout — it exists
+ * purely to carry CSS variables. Wrap the CONTENT of an accent/solid container,
+ * never the painted element itself, so the fill (`solid`'s `bg-foreground`,
+ * accent's `--theme-slide-accent`) still resolves against the OUTER tokens.
+ */
+function InvertedSurface({ kind, children }: { kind: 'accent' | 'solid'; children: ReactNode }) {
+  return (
+    <div style={{ display: 'contents', ...invertedSurfaceVars[kind] } as CSSProperties}>
+      {children}
+    </div>
+  )
+}
+
+function invertedKindFor(variant: string): 'accent' | 'solid' | null {
+  if (variant === 'accent') {
+    return 'accent'
+  }
+  if (variant === 'solid') {
+    return 'solid'
+  }
+  return null
 }
 
 /**
@@ -296,6 +354,8 @@ export function Cell({
   const clampedColSpan = colSpan === undefined ? undefined : Math.max(1, colSpan)
   const clampedRowSpan = rowSpan === undefined ? undefined : Math.max(1, rowSpan)
 
+  const invertedKind = invertedKindFor(variant)
+
   const style: CSSProperties = {
     gridColumnStart: colStart,
     gridRowStart: rowStart,
@@ -308,7 +368,7 @@ export function Cell({
       className={`flex min-h-0 flex-col transition-[padding] duration-300 ease-out ${cellVariantClasses[variant]} ${cellPaddingClasses[resolvedPadding]} ${rulePadTop} ${roundedClass} ${overflowClass}`}
       style={style}
     >
-      {children}
+      {invertedKind ? <InvertedSurface kind={invertedKind}>{children}</InvertedSurface> : children}
     </div>
   )
 }
@@ -395,7 +455,7 @@ const textAlignClasses: Record<TextAlign, string> = {
 
 const textColorClasses: Record<TextColor, string> = {
   default: 'text-foreground',
-  secondary: 'text-foreground/55',
+  secondary: 'text-foreground/70',
   muted: 'text-[var(--theme-slide-muted,var(--muted-foreground))]',
   accent: 'text-[var(--theme-slide-accent,var(--primary))]',
   inherit: '',
@@ -575,7 +635,7 @@ export function Body({
 }) {
   return (
     <div
-      className={`text-pretty break-words ${reveal ? 'reveal' : ''} ${textWeightClasses[weight]} ${bodySizeClasses[size]} ${textAlignClasses[align]} ${textColorClasses[color]}`}
+      className={`max-w-[68ch] text-pretty break-words ${reveal ? 'reveal' : ''} ${textWeightClasses[weight]} ${bodySizeClasses[size]} ${textAlignClasses[align]} ${textColorClasses[color]}`}
       style={
         reveal && index !== undefined
           ? ({ '--stagger-index': String(index) } as CSSProperties)
@@ -754,8 +814,15 @@ export function Quote({
         {children}
       </div>
       {attribution && (
-        <footer className="mt-10 flex items-center gap-4">
-          <div className="h-px w-16 bg-foreground/25" />
+        // Matches QuoteSlide's attribution chrome (em-dash under a full hairline)
+        // so the two quote treatments read as one system.
+        <footer className="mt-10 flex items-baseline gap-6 border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-4">
+          <span
+            aria-hidden="true"
+            className="font-medium font-mono text-[calc(18px*var(--slide-type-scale,1))] text-foreground/40 uppercase tracking-[0.18em]"
+          >
+            —
+          </span>
           <Label color="muted">{attribution}</Label>
         </footer>
       )}
@@ -1060,7 +1127,7 @@ type BoxVariant = 'default' | 'muted' | 'outline' | 'accent' | 'solid'
 
 const boxVariantClasses: Record<BoxVariant, string> = {
   default: 'bg-[var(--theme-slide-surface,var(--card))]',
-  muted: 'bg-muted/50',
+  muted: MUTED_SURFACE_FILL,
   outline: 'border border-foreground/20',
   accent:
     'bg-[var(--theme-slide-accent,var(--primary))] text-[var(--theme-slide-accent-foreground,var(--primary-foreground))]',
@@ -1078,21 +1145,21 @@ const badgeVariantClasses = {
   muted: 'bg-muted text-muted-foreground',
   accent:
     'bg-[var(--theme-slide-accent,var(--primary))] text-[var(--theme-slide-accent-foreground,var(--primary-foreground))]',
-  outline: 'border border-foreground/25 text-foreground',
+  outline: 'border border-foreground/20 text-foreground',
   solid: 'bg-foreground text-background',
 } as const
 
 const highlightVariantClasses = {
   accent:
     'bg-[var(--theme-slide-accent,var(--primary))] text-[var(--theme-slide-accent-foreground,var(--primary-foreground))]',
-  muted: 'bg-muted/30 border border-foreground/15',
-  frame: 'border border-foreground/25',
+  muted: `${MUTED_SURFACE_FILL} border border-foreground/20`,
+  frame: 'border border-foreground/20',
 } as const
 
 const colorBlockColorClasses = {
-  primary:
+  accent:
     'bg-[var(--theme-slide-accent,var(--primary))] text-[var(--theme-slide-accent-foreground,var(--primary-foreground))]',
-  foreground: 'bg-foreground text-background',
+  solid: 'bg-foreground text-background',
 } as const
 
 const colorBlockPaddingClasses = {
@@ -1116,11 +1183,12 @@ export function Box({
   rounded?: boolean
   className?: string
 }) {
+  const invertedKind = invertedKindFor(variant)
   return (
     <div
       className={`${boxVariantClasses[variant]} ${boxPaddingClasses[padding]} ${rounded ? 'rounded-xl' : ''} ${className}`}
     >
-      {children}
+      {invertedKind ? <InvertedSurface kind={invertedKind}>{children}</InvertedSurface> : children}
     </div>
   )
 }
@@ -1164,7 +1232,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center px-3 py-1 font-medium font-mono text-[calc(18px*var(--slide-type-scale,1))] uppercase tabular-nums tracking-[0.12em] ${badgeVariantClasses[variant]}`}
+      className={`inline-flex items-center px-3 py-1 font-medium font-mono text-[calc(18px*var(--slide-type-scale,1))] uppercase tabular-nums tracking-[0.18em] ${badgeVariantClasses[variant]}`}
     >
       {children}
     </span>
@@ -1179,7 +1247,15 @@ export function Highlight({
   children: ReactNode
   variant?: 'accent' | 'muted' | 'frame'
 }) {
-  return <div className={`p-8 ${highlightVariantClasses[variant]}`}>{children}</div>
+  return (
+    <div className={`p-10 ${highlightVariantClasses[variant]}`}>
+      {variant === 'accent' ? (
+        <InvertedSurface kind="accent">{children}</InvertedSurface>
+      ) : (
+        children
+      )}
+    </div>
+  )
 }
 
 /**
@@ -1190,12 +1266,12 @@ export function Highlight({
  */
 export function ColorBlock({
   children,
-  color = 'primary',
+  color = 'accent',
   padding = 'md',
   className = '',
 }: {
   children?: ReactNode
-  color?: 'primary' | 'foreground'
+  color?: 'accent' | 'solid'
   padding?: 'none' | 'sm' | 'md' | 'lg'
   className?: string
 }) {
@@ -1203,7 +1279,7 @@ export function ColorBlock({
     <span
       className={`inline-block ${colorBlockColorClasses[color]} ${colorBlockPaddingClasses[padding]} ${className}`}
     >
-      {children}
+      <InvertedSurface kind={color}>{children}</InvertedSurface>
     </span>
   )
 }

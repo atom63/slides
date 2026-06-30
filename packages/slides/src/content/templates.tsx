@@ -61,6 +61,21 @@ function isVideo(src: string): boolean {
 }
 
 /**
+ * Single caption treatment shared by every media surface (bento media and the
+ * full-bleed Image* family) so captions read as one system: an inset plate with
+ * a hairline above mono-uppercase text.
+ */
+function MediaCaptionBar({ children }: { children: ReactNode }) {
+  return (
+    <div className="absolute right-4 bottom-4 left-4 border-white/50 border-t bg-black/50 px-4 pt-3 pb-2 backdrop-blur-sm">
+      <span className="font-medium font-mono text-[calc(14px*var(--slide-type-scale,1))] text-white/90 uppercase tracking-[0.15em]">
+        {children}
+      </span>
+    </div>
+  )
+}
+
+/**
  * Renders an image or video that completely fills its parent cell.
  *
  * Bento templates need media to stretch into the full cell bounds (cropping
@@ -86,7 +101,7 @@ const BentoMedia = memo(
     caption?: string
   }) => {
     return (
-      <div className="relative min-h-0 flex-1 self-stretch overflow-hidden">
+      <div className="relative min-h-0 flex-1 self-stretch overflow-hidden bg-muted/20">
         {isVideo(src) ? (
           <video
             autoPlay
@@ -112,13 +127,7 @@ const BentoMedia = memo(
             <FigureMark prefix={figure.prefix} register={figure.register} total={figure.total} />
           </div>
         )}
-        {caption && (
-          <div className="absolute right-4 bottom-4 left-4 border-white/50 border-t bg-black/50 px-4 pt-3 pb-2 backdrop-blur-sm">
-            <span className="font-medium font-mono text-[calc(14px*var(--slide-type-scale,1))] text-white/90 uppercase tracking-[0.15em]">
-              {caption}
-            </span>
-          </div>
-        )}
+        {caption && <MediaCaptionBar>{caption}</MediaCaptionBar>}
       </div>
     )
   }
@@ -352,7 +361,7 @@ export function FullBleedCoverSlide({
         <div className="min-h-0 flex-1" />
 
         <div className="shrink-0 border-white/20 border-t bg-black px-12 pt-10 pb-8">
-          <h1 className="max-w-[95%] text-balance font-semibold text-[calc(160px*var(--slide-type-scale,1))] text-white leading-[0.88] tracking-[-0.04em]">
+          <h1 className="max-w-[95%] text-balance font-semibold text-[calc(160px*var(--slide-type-scale,1))] text-white leading-[0.85] tracking-[-0.04em]">
             {title}
           </h1>
           {subtitle && (
@@ -845,7 +854,7 @@ export function HeroBento({
   const cardSlots = findSlots(children, HeroBentoCard).slice(0, 3)
 
   return (
-    <Grid cols={12} gap="md" label={label} rows={6} title={title}>
+    <Grid cols={12} label={label} rows={6} title={title}>
       <Cell colSpan={8} colStart={1} overflow="hidden" padding="none" rowSpan={6} rowStart={1}>
         {heroSlot}
       </Cell>
@@ -895,7 +904,7 @@ export function MediaTrio({
   const mediaSlots = findSlots(children, MediaTrioMedia).slice(0, 2)
 
   return (
-    <Grid cols={12} gap="md" label={label} rows={2} title={title}>
+    <Grid cols={12} label={label} rows={2} title={title}>
       <Cell colSpan={7} colStart={1} overflow="hidden" padding="none" rowSpan={2} rowStart={1}>
         {heroSlot}
       </Cell>
@@ -934,16 +943,17 @@ function StatBentoBody({ children }: { children: ReactNode }) {
 }
 
 function StatBentoStat({ value, label }: { value: string; label: string }) {
-  // Stack fills the cell and anchors to the bottom edge — Swiss stat
-  // tables read as "numerals rising from a floor" rather than floating.
+  // Anchor to the top so the numeral sits directly under the cell's top
+  // hairline (the `rule` variant). This reads as a tabular column rule and,
+  // crucially, lines every numeral up on a shared baseline across the row —
+  // bottom-anchoring let varying label lengths drift the numerals apart and
+  // left the hairline floating in empty space above the content.
   return (
-    <Stack align="start" className="min-h-0 flex-1" gap="sm" justify="end">
+    <Stack align="start" className="min-h-0 flex-1" gap="sm" justify="start">
       <Display color="default" size="md" weight="light">
         {value}
       </Display>
-      <Body color="muted" size="sm">
-        {label}
-      </Body>
+      <Label>{label}</Label>
     </Stack>
   )
 }
@@ -1152,8 +1162,13 @@ Collage.Image = CollageImage
 
 function QuoteWithMediaQuote({ text, attribution }: { text: string; attribution?: string }) {
   return (
+    // Quote sits in the left column with `overflow: hidden`, so the decorative
+    // open-quote glyph (negative-left offset) would clip. Use the undecorated
+    // Swiss editorial treatment — rules + attribution carry the "quote" signal.
     <div className="flex h-full items-center">
-      <Quote attribution={attribution}>{text}</Quote>
+      <Quote attribution={attribution} decorated={false}>
+        {text}
+      </Quote>
     </div>
   )
 }
@@ -1375,13 +1390,14 @@ TextLead.Media = TextLeadMedia
 // Text intro + chronological row of 3 steps. Every cell shares the same
 // architecture: a leading glyph at Display sm (72px) — a step numeral
 // on phases, an em-dash on the intro — then the title and body below
-// it. All four cells center their content vertically within the cell,
-// so short and tall stacks both sit on the same mid-line while the
-// leading glyphs line up as the dominant visual rhythm across the slide.
+// it. All four cells top-align their content so the leading glyphs share a
+// single baseline across the row (the dominant visual rhythm); titles and
+// bodies hang below at their natural length. Centering was tried but a tall
+// (multi-line) body pushed its glyph above a short sibling's, breaking the row.
 
 function TimelineBentoIntro({ title: cellTitle, body }: { title: string; body?: ReactNode }) {
   return (
-    <Stack className="min-h-0 flex-1" gap="md" justify="center">
+    <Stack className="min-h-0 flex-1" gap="md" justify="start">
       <span
         aria-hidden="true"
         className="font-light text-[calc(72px*var(--slide-type-scale,1))] text-foreground/30 leading-[0.85]"
@@ -1404,7 +1420,7 @@ function TimelineBentoStep({
   body?: ReactNode
 }) {
   return (
-    <Stack className="min-h-0 flex-1" gap="md" justify="center">
+    <Stack className="min-h-0 flex-1" gap="md" justify="start">
       {step && (
         <Display color="default" size="sm" weight="light">
           {step}
@@ -1551,13 +1567,7 @@ FullBleedGallery.Image = FullBleedGalleryImage
 // =============================================================================
 
 function ImageCaption({ text }: { text: string }) {
-  return (
-    <div className="absolute right-0 bottom-0 left-0 bg-black/60 px-10 py-5 backdrop-blur-lh">
-      <Label color="inherit">
-        <span className="text-white/80">{text}</span>
-      </Label>
-    </div>
-  )
+  return <MediaCaptionBar>{text}</MediaCaptionBar>
 }
 
 function ImageCell({ src, alt }: { src: string; alt: string }) {
@@ -1607,7 +1617,7 @@ export function ImageDuoSlide({
 }: {
   left: { src: string; alt?: string }
   right: { src: string; alt?: string }
-  /** Short descriptor — renders as a translucent bottom bar spanning both images. */
+  /** Short descriptor — renders as an inset caption plate over the images. */
   caption?: string
 }) {
   const mode = useSlideRenderMode()
