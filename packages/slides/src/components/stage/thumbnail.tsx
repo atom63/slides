@@ -88,19 +88,67 @@ function captureFrame(
 }
 
 /**
+ * Live media isn't decoded yet (e.g. a still-downloading GIF): show a gently
+ * pulsing neutral block now, then swap in the captured frame the moment the media
+ * fires `load`. Returns a cleanup that stops the pulse and detaches the listeners
+ * if the thumbnail is torn down (slide change / unmount) before the frame lands.
+ */
+function deferThumbnailFrame(
+  live: HTMLImageElement | HTMLVideoElement,
+  clone: HTMLElement,
+  cacheKey: string
+): () => void {
+  const placeholder = neutralPlaceholder(clone)
+  clone.replaceWith(placeholder)
+  // Web Animations API so the pulse needs no Tailwind class on injected DOM and
+  // is trivially cancelable. Bounded: it only runs until the frame arrives.
+  const pulse = placeholder.animate?.([{ opacity: 0.55 }, { opacity: 1 }, { opacity: 0.55 }], {
+    duration: 1100,
+    easing: 'ease-in-out',
+    iterations: Number.POSITIVE_INFINITY,
+  })
+
+  const settle = () => {
+    pulse?.cancel()
+    live.removeEventListener('load', settle)
+    live.removeEventListener('loadeddata', settle)
+    live.removeEventListener('error', settle)
+    const width = 'naturalWidth' in live ? live.naturalWidth : live.videoWidth
+    const height = 'naturalWidth' in live ? live.naturalHeight : live.videoHeight
+    const url = width > 0 ? captureFrame(live, width, height, cacheKey) : null
+    if (url) {
+      placeholder.replaceWith(staticImage(url, clone.className))
+    }
+    // No frame (decode failed / tainted): leave the now-static neutral block.
+  }
+
+  live.addEventListener('load', settle)
+  live.addEventListener('loadeddata', settle)
+  live.addEventListener('error', settle)
+
+  return () => {
+    pulse?.cancel()
+    live.removeEventListener('load', settle)
+    live.removeEventListener('loadeddata', settle)
+    live.removeEventListener('error', settle)
+  }
+}
+
+/**
  * Replace a cloned media node with a STATIC representation so thumbnails are
  * accurate without autoplay:
  *  - static <img>: leave as-is (the live deck already decoded the src — cache hit)
  *  - animated GIF: freeze to a captured first/current frame
  *  - <video>: poster if set, else a captured current frame, else neutral block
  * `live` is the on-stage element (which has loaded pixels); `clone` is the node
- * in the thumbnail subtree being rendered.
+ * in the thumbnail subtree being rendered. Returns a cleanup when the frame had to
+ * be deferred (media still loading), otherwise nothing.
  */
 function replaceThumbnailMedia(
   live: HTMLElement | undefined,
   clone: HTMLElement,
   generation: number
-): void {
+): (() => void) | undefined {
   if (!live) {
     clone.replaceWith(neutralPlaceholder(clone))
     return
@@ -111,16 +159,14 @@ function replaceThumbnailMedia(
     const src = liveImg.currentSrc || liveImg.src
     const isAnimated = /\.gif(\?|#|$)/i.test(src)
     if (isAnimated) {
-      const url =
-        liveImg.complete && liveImg.naturalWidth > 0
-          ? captureFrame(
-              liveImg,
-              liveImg.naturalWidth,
-              liveImg.naturalHeight,
-              `${generation}:gif:${src}`
-            )
-          : null
-      clone.replaceWith(url ? staticImage(url, clone.className) : neutralPlaceholder(clone))
+      const cacheKey = `${generation}:gif:${src}`
+      if (liveImg.complete && liveImg.naturalWidth > 0) {
+        const url = captureFrame(liveImg, liveImg.naturalWidth, liveImg.naturalHeight, cacheKey)
+        clone.replaceWith(url ? staticImage(url, clone.className) : neutralPlaceholder(clone))
+        return
+      }
+      // Still downloading: pulse now, capture the frame once it loads.
+      return deferThumbnailFrame(liveImg, clone, cacheKey)
     }
     // Static image: leave the cloned <img> as-is — same src is already cached.
     return
@@ -132,17 +178,14 @@ function replaceThumbnailMedia(
     clone.replaceWith(staticImage(liveVideo.poster, clone.className))
     return
   }
+  const cacheKey = `${generation}:vid:${liveVideo.currentSrc || liveVideo.src}`
   if (liveVideo.readyState >= 2 && liveVideo.videoWidth > 0) {
-    const url = captureFrame(
-      liveVideo,
-      liveVideo.videoWidth,
-      liveVideo.videoHeight,
-      `${generation}:vid:${liveVideo.currentSrc || liveVideo.src}`
-    )
+    const url = captureFrame(liveVideo, liveVideo.videoWidth, liveVideo.videoHeight, cacheKey)
     clone.replaceWith(url ? staticImage(url, clone.className) : neutralPlaceholder(clone))
     return
   }
-  clone.replaceWith(neutralPlaceholder(clone))
+  // Not buffered yet: pulse now, capture the frame once it has data.
+  return deferThumbnailFrame(liveVideo, clone, cacheKey)
 }
 
 export const SlideThumbnail = memo(
@@ -199,8 +242,12 @@ export const SlideThumbnail = memo(
       // gif/video collapse to a captured frame (cached) or a neutral block.
       const liveMedia = slideEl.querySelectorAll<HTMLElement>('img, video')
       const cloneMedia = slideClone.querySelectorAll<HTMLElement>('img, video')
+      const mediaCleanups: Array<() => void> = []
       for (let i = 0; i < cloneMedia.length; i++) {
-        replaceThumbnailMedia(liveMedia[i], cloneMedia[i], generation)
+        const cleanup = replaceThumbnailMedia(liveMedia[i], cloneMedia[i], generation)
+        if (cleanup) {
+          mediaCleanups.push(cleanup)
+        }
       }
 
       // Replace Shiki-highlighted code blocks with placeholder divs. A single
@@ -216,6 +263,15 @@ export const SlideThumbnail = memo(
 
       wrapper.appendChild(slideClone)
       container.replaceChildren(wrapper)
+
+      // Detach any pending media-load listeners when the slide/generation changes
+      // or the thumbnail unmounts, so a deferred capture can't fire into a stale
+      // (already-replaced) clone.
+      return () => {
+        for (const cleanup of mediaCleanups) {
+          cleanup()
+        }
+      }
     }, [slideIndex, sourceRef, generation])
 
     return (
