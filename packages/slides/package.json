@@ -116,7 +116,7 @@
     "clsx": "^2.1.1",
     "gray-matter": "^4.0.3",
     "js-yaml": "^4.1.0",
-    "lucide-react": "^1.23.0",
+    "lucide-react": "^1.24.0",
     "motion": "^12.42.2",
     "remark-gfm": "^4.0.1",
     "shiki": "^3.23.0",
@@ -137,7 +137,7 @@
   "devDependencies": {
     "@atom63/biome-config": "workspace:*",
     "@atom63/tsconfig": "workspace:*",
-    "@biomejs/biome": "2.5.2",
+    "@biomejs/biome": "2.5.3",
     "@testing-library/dom": "10.4.1",
     "@testing-library/jest-dom": "6.9.1",
     "@testing-library/react": "16.3.2",
