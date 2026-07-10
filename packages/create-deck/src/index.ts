@@ -151,7 +151,7 @@ async function promptForOptions(options: CliOptions): Promise<Required<CliOption
       message: 'Project name',
       placeholder: 'my-deck',
       validate(value) {
-        return value.trim() ? undefined : 'Project name is required.'
+        return value?.trim() ? undefined : 'Project name is required.'
       },
     }))
 
