@@ -242,13 +242,13 @@ export function DesktopPresentationLayout({
       </div>
 
       {showInlineTalkTrack && showChrome && (
-        <div className="border-border/50 border-t bg-secondary/30 px-6 py-4">
-          <div className="mb-1 font-medium font-mono text-[10px] text-muted-foreground uppercase tracking-wider">
+        <div className="border-border/50 bg-secondary/30 border-t px-6 py-4">
+          <div className="text-muted-foreground mb-1 font-mono text-[10px] font-medium tracking-wider uppercase">
             Talk track
           </div>
           <div className="scrollbar-reveal max-h-32 overflow-y-auto" key={currentTalkTrack}>
             {currentTalkTrack ? (
-              <p className="whitespace-pre-line text-base text-foreground/80 leading-relaxed">
+              <p className="text-foreground/80 text-base leading-relaxed whitespace-pre-line">
                 {currentTalkTrack}
               </p>
             ) : (

@@ -14,7 +14,7 @@ interface SlidePresenterPipProps {
 
 // Thumbnails inside the PiP are read-only — clicking does nothing.
 const handleNoopSelect = () => {
-  // intentionally empty
+  // Intentionally empty: the observer exists only to trigger a re-render.
 }
 
 function useThumbnailScale(containerRef: RefObject<HTMLDivElement | null>): number {
@@ -52,16 +52,16 @@ export function SlidePresenterPip({
   const scale = useThumbnailScale(measureRef)
 
   return (
-    <div className="flex h-full flex-col gap-4 bg-background p-4 text-foreground">
+    <div className="bg-background text-foreground flex h-full flex-col gap-4 p-4">
       <div className="flex items-center justify-end">
-        <span className="font-medium font-mono text-[10px] text-muted-foreground uppercase tracking-wider">
+        <span className="text-muted-foreground font-mono text-[10px] font-medium tracking-wider uppercase">
           {currentSlideIndex + 1} / {slideCount}
         </span>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1.5">
-          <div className="font-medium font-mono text-[10px] text-muted-foreground uppercase tracking-wider">
+          <div className="text-muted-foreground font-mono text-[10px] font-medium tracking-wider uppercase">
             Current
           </div>
           <div ref={measureRef}>
@@ -76,12 +76,12 @@ export function SlidePresenterPip({
           </div>
         </div>
         <div className="flex flex-col gap-1.5">
-          <div className="font-medium font-mono text-[10px] text-muted-foreground uppercase tracking-wider">
+          <div className="text-muted-foreground font-mono text-[10px] font-medium tracking-wider uppercase">
             {nextSlideIndex === null ? 'End of deck' : `Next · ${nextSlideIndex + 1}`}
           </div>
           {nextSlideIndex === null ? (
             <div
-              className="flex w-full items-center justify-center rounded-lg border border-border/40 border-dashed text-muted-foreground/60 text-xs"
+              className="border-border/40 text-muted-foreground/60 flex w-full items-center justify-center rounded-lg border border-dashed text-xs"
               style={{ aspectRatio: '16 / 9' }}
             >
               End
@@ -99,12 +99,12 @@ export function SlidePresenterPip({
         </div>
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-hidden">
-        <div className="font-medium font-mono text-[10px] text-muted-foreground uppercase tracking-wider">
+        <div className="text-muted-foreground font-mono text-[10px] font-medium tracking-wider uppercase">
           Talk track
         </div>
-        <div className="scrollbar-reveal min-h-0 flex-1 overflow-y-auto rounded-lg border border-border/40 bg-card/30 p-3">
+        <div className="scrollbar-reveal border-border/40 bg-card/30 min-h-0 flex-1 overflow-y-auto rounded-lg border p-3">
           {currentTalkTrack ? (
-            <p className="whitespace-pre-line text-foreground text-sm leading-relaxed">
+            <p className="text-foreground text-sm leading-relaxed whitespace-pre-line">
               {currentTalkTrack}
             </p>
           ) : (

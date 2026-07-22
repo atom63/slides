@@ -69,12 +69,12 @@ test('value with both quote types uses &quot; in double-quoted attribute', () =>
  * in `attr.value.value`, so this directly tests what a JSX runtime would see.
  */
 function readAttrViaAcorn(block: string, attrName: string): string | null {
-  // biome-ignore lint/suspicious/noExplicitAny: acorn AST nodes are untyped
+  // acorn AST nodes are untyped
   const element: any = findTemplateElement(block)
   if (element === null) return null
-  // biome-ignore lint/suspicious/noExplicitAny: acorn AST nodes are untyped
+  // acorn AST nodes are untyped
   const attr = (element.openingElement.attributes ?? []).find(
-    // biome-ignore lint/suspicious/noExplicitAny: acorn AST nodes are untyped
+    // acorn AST nodes are untyped
     (a: any) => a.type === 'JSXAttribute' && a.name?.name === attrName
   )
   if (!attr || attr.value?.type !== 'Literal') return null

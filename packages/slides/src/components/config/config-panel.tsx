@@ -46,7 +46,7 @@ function SwitchRow({
 }) {
   return (
     <div className="flex items-center justify-between gap-3 py-0.5">
-      <Label className="cursor-pointer font-medium text-foreground text-sm">{label}</Label>
+      <Label className="text-foreground cursor-pointer text-sm font-medium">{label}</Label>
       <Switch aria-label={label} checked={checked} onCheckedChange={onChange} />
     </div>
   )
@@ -131,7 +131,7 @@ export function SlideConfigPanel({ anchorRef, isOpen, onClose }: SlideConfigPane
       {isOpen && (
         <motion.div
           animate={PANEL_VISIBLE}
-          className="fixed z-50 overflow-hidden rounded-xl border border-border bg-background/95 shadow-lg backdrop-blur-xl"
+          className="border-border bg-background/95 fixed z-50 overflow-hidden rounded-xl border shadow-lg backdrop-blur-xl"
           exit={reducedMotion ? { opacity: 0 } : PANEL_HIDDEN}
           initial={reducedMotion ? { opacity: 0 } : PANEL_HIDDEN}
           key="slide-config-panel"
@@ -141,23 +141,23 @@ export function SlideConfigPanel({ anchorRef, isOpen, onClose }: SlideConfigPane
           transition={reducedMotion ? { duration: 0 } : PANEL_TRANSITION}
         >
           {/* Header */}
-          <div className="flex items-center justify-between border-border/60 border-b px-4 py-2.5">
+          <div className="border-border/60 flex items-center justify-between border-b px-4 py-2.5">
             <div className="flex items-center gap-2">
               <span
                 aria-hidden="true"
-                className="block size-3 shrink-0 rounded-full ring-1 ring-border ring-inset"
+                className="ring-border block size-3 shrink-0 rounded-full ring-1 ring-inset"
                 style={{ backgroundColor: 'var(--primary)' }}
               />
-              <span className="font-semibold text-foreground text-sm">Slide settings</span>
+              <span className="text-foreground text-sm font-semibold">Slide settings</span>
             </div>
             <Kbd>C</Kbd>
           </div>
 
           <div className="space-y-3 p-3">
             {/* Layout card */}
-            <section className="space-y-3 rounded-lg border border-border/60 bg-card p-3 shadow-none">
+            <section className="border-border/60 bg-card space-y-3 rounded-lg border p-3 shadow-none">
               <div className="space-y-1.5">
-                <Label className="font-medium text-foreground text-xs">Padding</Label>
+                <Label className="text-foreground text-xs font-medium">Padding</Label>
                 <SegmentControl
                   className="w-full"
                   items={PADDING_OPTIONS.map(opt => ({ label: opt.label, value: opt.value }))}
@@ -172,7 +172,7 @@ export function SlideConfigPanel({ anchorRef, isOpen, onClose }: SlideConfigPane
               <Separator />
 
               <div className="space-y-1.5">
-                <Label className="font-medium text-foreground text-xs">Type scale</Label>
+                <Label className="text-foreground text-xs font-medium">Type scale</Label>
                 <SegmentControl
                   className="w-full"
                   items={TYPE_SCALE_OPTIONS.map(opt => ({ label: opt.label, value: opt.value }))}
@@ -188,7 +188,7 @@ export function SlideConfigPanel({ anchorRef, isOpen, onClose }: SlideConfigPane
             </section>
 
             {/* Chrome card */}
-            <section className="space-y-2.5 rounded-lg border border-border/60 bg-card p-3 shadow-none">
+            <section className="border-border/60 bg-card space-y-2.5 rounded-lg border p-3 shadow-none">
               <SwitchRow
                 checked={showPagination}
                 label="Pagination overlay"

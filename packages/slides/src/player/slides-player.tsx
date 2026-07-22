@@ -40,7 +40,7 @@ export function SlidesPlayer({
 
   if (isLocked && !deckUnlocked) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="bg-background flex min-h-screen items-center justify-center px-4">
         <SlidePasswordGate
           deckTitle={deck.meta.title}
           gateProvider={gateProvider!}
@@ -109,7 +109,7 @@ function SlidesPlayerMounted({
   // When the layout switches (mobile ↔ desktop), the div holding ref={contentRef}
   // remounts. useSlidesDom's effects don't see the new node because contentRef is
   // a plain ref — bumping contentVersion forces a re-scan before the browser paints.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: isMobile is the change trigger, not a value consumed in the body
+  // isMobile is the change trigger, not a value consumed in the body
   useLayoutEffect(() => {
     setContentVersion(v => v + 1)
   }, [isMobile])
@@ -211,7 +211,9 @@ function SlidesPlayerMounted({
     } else if (key === 'f' || key === 'F') {
       toggleFullscreenRef.current()
     } else if (key === 'p' || key === 'P') {
-      togglePresenterRef.current()
+      // usePresenterPip.toggle() try/catches the requestWindow rejection
+      // internally, so it never rejects — void is safe.
+      void togglePresenterRef.current()
     } else {
       handled = false
     }
@@ -331,7 +333,11 @@ function SlidesPlayerMounted({
           onToggleFullscreen={toggleFullscreen}
           onToggleGrid={() => setShowGrid(prev => !prev)}
           onToggleOverview={() => setShowOverview(prev => !prev)}
-          onTogglePresenter={presenterPip.toggle}
+          onTogglePresenter={() => {
+            // toggle() handles its own failure (see usePresenterPip); the prop
+            // contract is `() => void`, so hand it a void-returning wrapper.
+            void presenterPip.toggle()
+          }}
           onToggleSidebar={() => setIsSidebarVisible(prev => !prev)}
           onToggleSource={onToggleSource}
           onToggleSyllabus={toggleSyllabus}

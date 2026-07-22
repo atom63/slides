@@ -205,7 +205,7 @@ export function Grid({
     <div className={`flex min-h-0 flex-1 flex-col ${gapClasses.md}`}>
       {hasHeader && (
         <div
-          className={`shrink-0 ${ruled ? 'border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-4' : ''}`}
+          className={`shrink-0 ${ruled ? 'border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-4' : ''}`}
         >
           <Stack gap="xs">
             {label && <Label>{label}</Label>}
@@ -535,7 +535,7 @@ export function Display({
 }) {
   return (
     <div
-      className={`text-balance break-words tabular-nums leading-[0.85] tracking-[-0.035em] ${displayWeightClasses[weight]} ${displaySizeClasses[size]} ${textAlignClasses[align]} ${textColorClasses[color]}`}
+      className={`leading-[0.85] tracking-[-0.035em] text-balance break-words tabular-nums ${displayWeightClasses[weight]} ${displaySizeClasses[size]} ${textAlignClasses[align]} ${textColorClasses[color]}`}
     >
       {children}
     </div>
@@ -559,7 +559,7 @@ export function Headline({
 }) {
   return (
     <div
-      className={`text-balance break-words text-[calc(128px*var(--slide-type-scale,1))] leading-[0.95] tracking-[-0.025em] ${textWeightClasses[weight]} ${textAlignClasses[align]} ${textColorClasses[color]}`}
+      className={`text-[calc(128px*var(--slide-type-scale,1))] leading-[0.95] tracking-[-0.025em] text-balance break-words ${textWeightClasses[weight]} ${textAlignClasses[align]} ${textColorClasses[color]}`}
     >
       {children}
     </div>
@@ -583,7 +583,7 @@ export function Title({
 }) {
   return (
     <div
-      className={`text-balance break-words text-[calc(72px*var(--slide-type-scale,1))] leading-[1.05] tracking-[-0.02em] ${textWeightClasses[weight]} ${textAlignClasses[align]} ${textColorClasses[color]}`}
+      className={`text-[calc(72px*var(--slide-type-scale,1))] leading-[1.05] tracking-[-0.02em] text-balance break-words ${textWeightClasses[weight]} ${textAlignClasses[align]} ${textColorClasses[color]}`}
     >
       {children}
     </div>
@@ -608,7 +608,7 @@ export function Subtitle({
 }) {
   return (
     <div
-      className={`text-balance break-words text-[calc(44px*var(--slide-type-scale,1))] leading-[1.15] tracking-[-0.015em] ${textWeightClasses[weight]} ${textAlignClasses[align]} ${textColorClasses[color]}`}
+      className={`text-[calc(44px*var(--slide-type-scale,1))] leading-[1.15] tracking-[-0.015em] text-balance break-words ${textWeightClasses[weight]} ${textAlignClasses[align]} ${textColorClasses[color]}`}
     >
       {children}
     </div>
@@ -712,7 +712,7 @@ export function Label({
     orientation === 'vertical' ? '[writing-mode:vertical-rl] [transform:rotate(180deg)]' : ''
   return (
     <span
-      className={`font-medium text-[calc(18px*var(--slide-type-scale,1))] uppercase tabular-nums tracking-[0.18em] ${reveal ? 'reveal' : ''} ${fontClass} ${orientClass} ${textAlignClasses[align]} ${textColorClasses[color]}`}
+      className={`text-[calc(18px*var(--slide-type-scale,1))] font-medium tracking-[0.18em] uppercase tabular-nums ${reveal ? 'reveal' : ''} ${fontClass} ${orientClass} ${textAlignClasses[align]} ${textColorClasses[color]}`}
       style={
         reveal && index !== undefined
           ? ({ '--stagger-index': String(index) } as CSSProperties)
@@ -761,7 +761,7 @@ export function Mono({
  */
 export function InlineCode({ children }: { children: ReactNode }) {
   return (
-    <code className="rounded bg-foreground/10 px-[0.3em] py-[0.1em] font-mono text-[0.85em] text-foreground/90">
+    <code className="bg-foreground/10 text-foreground/90 rounded px-[0.3em] py-[0.1em] font-mono text-[0.85em]">
       {children}
     </code>
   )
@@ -799,7 +799,7 @@ export function Quote({
   decorated?: boolean
 }) {
   return (
-    <blockquote className="wrap-break-word relative max-w-[1200px]">
+    <blockquote className="relative max-w-[1200px] wrap-break-word">
       {decorated && (
         <span
           aria-hidden="true"
@@ -809,17 +809,17 @@ export function Quote({
         </span>
       )}
       <div
-        className={`relative text-pretty font-instrument-serif text-[var(--theme-slide-quote-color,color-mix(in_oklch,var(--foreground)_90%,transparent))] italic ${quoteTextClasses[size]}`}
+        className={`font-instrument-serif relative text-pretty text-[var(--theme-slide-quote-color,color-mix(in_oklch,var(--foreground)_90%,transparent))] italic ${quoteTextClasses[size]}`}
       >
         {children}
       </div>
       {attribution && (
         // Matches QuoteSlide's attribution chrome (em-dash under a full hairline)
         // so the two quote treatments read as one system.
-        <footer className="mt-10 flex items-baseline gap-6 border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-4">
+        <footer className="mt-10 flex items-baseline gap-6 border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-4">
           <span
             aria-hidden="true"
-            className="font-medium font-mono text-[calc(18px*var(--slide-type-scale,1))] text-foreground/40 uppercase tracking-[0.18em]"
+            className="text-foreground/40 font-mono text-[calc(18px*var(--slide-type-scale,1))] font-medium tracking-[0.18em] uppercase"
           >
             —
           </span>
@@ -864,14 +864,14 @@ function SlideCodeBlockRuntime({ code, language }: { code: string; language: str
   if (!html) {
     return (
       <pre className="overflow-x-auto p-6">
-        <code className="font-mono text-foreground/40">{code}</code>
+        <code className="text-foreground/40 font-mono">{code}</code>
       </pre>
     )
   }
   return (
     <div
       className="[&_pre]:overflow-x-auto [&_pre]:bg-transparent! [&_pre]:p-6"
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: trusted Shiki output
+      // Safe: this HTML is Shiki's own syntax-highlighter output, not user input.
       dangerouslySetInnerHTML={{ __html: html }}
     />
   )
@@ -903,10 +903,10 @@ export function SlideCodeBlock({
   dataTheme?: string
 }) {
   return (
-    <div className="overflow-hidden rounded-lg border border-[color:var(--theme-slide-code-border,color-mix(in_oklch,var(--foreground)_10%,transparent))] bg-[var(--theme-slide-code-bg,var(--card))] font-mono leading-[1.65] [--code-size:calc(20px*var(--slide-type-scale,1))] [font-size:var(--code-size)]">
+    <div className="overflow-hidden rounded-lg border border-[color:var(--theme-slide-code-border,color-mix(in_oklch,var(--foreground)_10%,transparent))] bg-[var(--theme-slide-code-bg,var(--card))] font-mono [font-size:var(--code-size)] leading-[1.65] [--code-size:calc(20px*var(--slide-type-scale,1))]">
       {language && (
-        <div className="border-[color:var(--theme-slide-code-border,color-mix(in_oklch,var(--foreground)_10%,transparent))] border-b px-5 py-2.5">
-          <span className="font-mono text-[calc(11px*var(--slide-type-scale,1))] text-muted-foreground uppercase tracking-[0.12em]">
+        <div className="border-b border-[color:var(--theme-slide-code-border,color-mix(in_oklch,var(--foreground)_10%,transparent))] px-5 py-2.5">
+          <span className="text-muted-foreground font-mono text-[calc(11px*var(--slide-type-scale,1))] tracking-[0.12em] uppercase">
             {language}
           </span>
         </div>
@@ -972,7 +972,7 @@ export function Image({
   return (
     <figure className="flex min-h-0 flex-col gap-3">
       {media}
-      <figcaption className="font-medium font-mono text-[calc(18px*var(--slide-type-scale,1))] text-muted-foreground uppercase tabular-nums tracking-[0.18em]">
+      <figcaption className="text-muted-foreground font-mono text-[calc(18px*var(--slide-type-scale,1))] font-medium tracking-[0.18em] uppercase tabular-nums">
         {caption}
       </figcaption>
     </figure>
@@ -1069,7 +1069,7 @@ export function Video({
   return (
     <figure className="flex min-h-0 flex-col gap-3">
       {media}
-      <figcaption className="font-medium font-mono text-[calc(18px*var(--slide-type-scale,1))] text-muted-foreground uppercase tabular-nums tracking-[0.18em]">
+      <figcaption className="text-muted-foreground font-mono text-[calc(18px*var(--slide-type-scale,1))] font-medium tracking-[0.18em] uppercase tabular-nums">
         {caption}
       </figcaption>
     </figure>
@@ -1232,7 +1232,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center px-3 py-1 font-medium font-mono text-[calc(18px*var(--slide-type-scale,1))] uppercase tabular-nums tracking-[0.18em] ${badgeVariantClasses[variant]}`}
+      className={`inline-flex items-center px-3 py-1 font-mono text-[calc(18px*var(--slide-type-scale,1))] font-medium tracking-[0.18em] uppercase tabular-nums ${badgeVariantClasses[variant]}`}
     >
       {children}
     </span>
@@ -1304,7 +1304,7 @@ export function FigureMark({
 }) {
   return (
     <span
-      className={`inline-flex items-baseline gap-2 font-medium font-mono text-[calc(14px*var(--slide-type-scale,1))] text-foreground/70 uppercase tabular-nums tracking-[0.2em] ${className}`}
+      className={`text-foreground/70 inline-flex items-baseline gap-2 font-mono text-[calc(14px*var(--slide-type-scale,1))] font-medium tracking-[0.2em] uppercase tabular-nums ${className}`}
     >
       <span>{prefix}</span>
       <span>{padFigure(register)}</span>
@@ -1341,7 +1341,7 @@ export function SectionMarker({
       <Label color="muted" orientation="vertical">
         {caption ?? '■'}
       </Label>
-      <span className="font-light text-[calc(280px*var(--slide-type-scale,1))] text-foreground tabular-nums leading-[0.8] tracking-[-0.05em]">
+      <span className="text-foreground text-[calc(280px*var(--slide-type-scale,1))] leading-[0.8] font-light tracking-[-0.05em] tabular-nums">
         {number}
       </span>
     </div>
@@ -1394,7 +1394,7 @@ export function Item({
 }) {
   return (
     <li
-      className={`text-pretty text-[calc(28px*var(--slide-type-scale,1))] text-foreground/70 leading-[1.45] ${reveal ? 'reveal' : ''}`}
+      className={`text-foreground/70 text-[calc(28px*var(--slide-type-scale,1))] leading-[1.45] text-pretty ${reveal ? 'reveal' : ''}`}
       style={
         reveal && index !== undefined
           ? ({ '--stagger-index': String(index) } as CSSProperties)

@@ -27,14 +27,7 @@ export interface SlotGroupDef {
 }
 
 export type TemplateCategory =
-  | 'cover'
-  | 'statement'
-  | 'quote'
-  | 'media'
-  | 'gallery'
-  | 'data'
-  | 'split'
-  | 'closing'
+  'cover' | 'statement' | 'quote' | 'media' | 'gallery' | 'data' | 'split' | 'closing'
 
 /** Full machine-readable description of one author-facing template. */
 export interface TemplateDef {

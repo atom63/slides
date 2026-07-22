@@ -23,7 +23,6 @@
     "gen": "node scripts/gen-templates.mjs"
   },
   "devDependencies": {
-    "@atom63/biome-config": "workspace:*",
     "@atom63/slides": "workspace:*"
   }
 }

@@ -4,6 +4,12 @@ export { slideMdxComponents } from './content/mdx-components'
 export * from './content/primitives'
 export { Syllabus } from './content/syllabus'
 export { syllabusMdxComponents } from './content/syllabus-mdx-components'
+export {
+  getTemplate,
+  listTemplates,
+  templateNames,
+  templateRegistry,
+} from './content/template-registry'
 export type {
   SlotDef,
   SlotGroupDef,
@@ -12,18 +18,11 @@ export type {
   TemplateDef,
   TemplateName,
 } from './content/template-registry'
-export {
-  getTemplate,
-  listTemplates,
-  templateNames,
-  templateRegistry,
-} from './content/template-registry'
 export * from './content/templates'
-export type { BuiltinTheme } from './content/themes'
 export { BUILTIN_THEMES, resolveTheme } from './content/themes'
+export type { BuiltinTheme } from './content/themes'
 export { SlidesPlayer } from './player/slides-player'
 export type { SlidesPlayerProps } from './player/slides-player-types'
-export type { SlideConfigPadding, SlideConfigTypographyScale } from './stores/config-store'
 export {
   CONFIG_GAP_PX,
   FRAME_PADDING_PX,
@@ -33,10 +32,11 @@ export {
   useSlideConfig,
   useSlidePadding,
 } from './stores/config-store'
-export type { SlideRenderMode } from './stores/render-mode'
+export type { SlideConfigPadding, SlideConfigTypographyScale } from './stores/config-store'
 export {
   SlideRenderModeContext,
   SyllabusDetectContext,
   useSlideRenderMode,
 } from './stores/render-mode'
+export type { SlideRenderMode } from './stores/render-mode'
 export type { ParsedSlide, SlideDeckItem, SlideDeckMeta, SlideLayout } from './types'

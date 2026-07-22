@@ -39,7 +39,7 @@ export function MobileBottomBar({
   slideCount,
 }: MobileBottomBarProps) {
   return (
-    <div className="shrink-0 border-border/40 border-t bg-background">
+    <div className="border-border/40 bg-background shrink-0 border-t">
       {/* Row 1 — secondary actions */}
       <div className="flex items-center justify-end gap-1.5 px-3 pt-1.5">
         <TooltipProvider>
@@ -117,7 +117,7 @@ export function MobileBottomBar({
             <ChevronLeft aria-hidden />
           </Button>
         </ButtonGroup>
-        <span className="flex-1 text-center font-mono text-muted-foreground text-xs tabular-nums">
+        <span className="text-muted-foreground flex-1 text-center font-mono text-xs tabular-nums">
           {currentSlide + 1} / {slideCount}
         </span>
         <ButtonGroup size="icon-sm">

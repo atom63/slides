@@ -213,7 +213,7 @@ function Hr({ className, ...props }: ComponentProps<'hr'>) {
 // ---------------------------------------------------------------------------
 
 function Img({ className, alt = '', ...props }: ComponentProps<'img'>) {
-  // biome-ignore lint/correctness/useImageSize: MDX often omits dimensions; max-w-full preserves layout
+  // MDX often omits dimensions; max-w-full preserves layout
   return <img alt={alt} className={cn(mdxStyles.content.img, className)} {...props} />
 }
 

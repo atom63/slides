@@ -256,7 +256,7 @@ export function SlideToolbar({
   const isPresentationView = view === 'presentation'
 
   const breadcrumb = !isPresentationView ? (
-    <span className="font-medium text-foreground text-xs">Slides</span>
+    <span className="text-foreground text-xs font-medium">Slides</span>
   ) : undefined
 
   const left = isPresentationView ? (

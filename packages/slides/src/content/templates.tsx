@@ -67,8 +67,8 @@ function isVideo(src: string): boolean {
  */
 function MediaCaptionBar({ children }: { children: ReactNode }) {
   return (
-    <div className="absolute right-4 bottom-4 left-4 border-white/50 border-t bg-black/50 px-4 pt-3 pb-2 backdrop-blur-sm">
-      <span className="font-medium font-mono text-[calc(14px*var(--slide-type-scale,1))] text-white/90 uppercase tracking-[0.15em]">
+    <div className="absolute right-4 bottom-4 left-4 border-t border-white/50 bg-black/50 px-4 pt-3 pb-2 backdrop-blur-sm">
+      <span className="font-mono text-[calc(14px*var(--slide-type-scale,1))] font-medium tracking-[0.15em] text-white/90 uppercase">
         {children}
       </span>
     </div>
@@ -101,7 +101,7 @@ const BentoMedia = memo(
     caption?: string
   }) => {
     return (
-      <div className="relative min-h-0 flex-1 self-stretch overflow-hidden bg-muted/20">
+      <div className="bg-muted/20 relative min-h-0 flex-1 self-stretch overflow-hidden">
         {isVideo(src) ? (
           <video
             autoPlay
@@ -123,7 +123,7 @@ const BentoMedia = memo(
           />
         )}
         {figure && (
-          <div className="absolute top-4 left-4 bg-background/80 px-2 py-1 backdrop-blur-sm">
+          <div className="bg-background/80 absolute top-4 left-4 px-2 py-1 backdrop-blur-sm">
             <FigureMark prefix={figure.prefix} register={figure.register} total={figure.total} />
           </div>
         )}
@@ -187,7 +187,7 @@ export function CoverSlide({
   if (mode === 'web-syllabus') return null
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
-      <div className="flex items-baseline justify-between gap-8 border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-6">
+      <div className="flex items-baseline justify-between gap-8 border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-6">
         <Label>▲ Cover</Label>
         {eyebrow && <Label>{eyebrow}</Label>}
       </div>
@@ -201,7 +201,7 @@ export function CoverSlide({
         </>
       )}
 
-      <h1 className="min-w-0 max-w-3/4 text-balance break-words font-semibold text-[calc(160px*var(--slide-type-scale,1))] text-foreground leading-[0.85] tracking-[-0.04em]">
+      <h1 className="text-foreground max-w-3/4 min-w-0 text-[calc(160px*var(--slide-type-scale,1))] leading-[0.85] font-semibold tracking-[-0.04em] text-balance break-words">
         {title}
       </h1>
 
@@ -217,7 +217,7 @@ export function CoverSlide({
       {credit && (
         <>
           <Spacer size="lg" />
-          <div className="border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-4">
+          <div className="border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-4">
             <Label color="muted">{credit}</Label>
           </div>
         </>
@@ -345,7 +345,7 @@ export function FullBleedCoverSlide({
       </div>
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
-        <div className="flex shrink-0 items-baseline justify-between gap-6 border-white/20 border-b bg-black px-12 py-5">
+        <div className="flex shrink-0 items-baseline justify-between gap-6 border-b border-white/20 bg-black px-12 py-5">
           <Label>
             <span className="text-white/85">{mastheadLabel}</span>
           </Label>
@@ -360,17 +360,17 @@ export function FullBleedCoverSlide({
 
         <div className="min-h-0 flex-1" />
 
-        <div className="shrink-0 border-white/20 border-t bg-black px-12 pt-10 pb-8">
-          <h1 className="max-w-[95%] text-balance font-semibold text-[calc(160px*var(--slide-type-scale,1))] text-white leading-[0.85] tracking-[-0.04em]">
+        <div className="shrink-0 border-t border-white/20 bg-black px-12 pt-10 pb-8">
+          <h1 className="max-w-[95%] text-[calc(160px*var(--slide-type-scale,1))] leading-[0.85] font-semibold tracking-[-0.04em] text-balance text-white">
             {title}
           </h1>
           {subtitle && (
-            <p className="mt-6 max-w-[960px] text-pretty text-[calc(36px*var(--slide-type-scale,1))] text-white/72 leading-[1.35]">
+            <p className="mt-6 max-w-[960px] text-[calc(36px*var(--slide-type-scale,1))] leading-[1.35] text-pretty text-white/72">
               {subtitle}
             </p>
           )}
           {credit && (
-            <div className="mt-8 border-white/20 border-t pt-6">
+            <div className="mt-8 border-t border-white/20 pt-6">
               <Label>
                 <span className="text-white/45">{credit}</span>
               </Label>
@@ -398,15 +398,15 @@ export function QuoteSlide({ quote, attribution }: { quote: string; attribution?
     <div className="flex h-full min-h-0 flex-1 items-center">
       <div className="w-full max-w-[1700px]">
         <Stack gap="xl">
-          <div className="border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-6">
+          <div className="border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-6">
             <Label font="mono">◆ Quote</Label>
           </div>
-          <p className="max-w-[1600px] text-balance break-words font-instrument-serif text-[calc(96px*var(--slide-type-scale,1))] text-[var(--theme-slide-quote-color,color-mix(in_oklch,var(--foreground)_90%,transparent))] italic leading-[1.1] tracking-[-0.015em]">
+          <p className="font-instrument-serif max-w-[1600px] text-[calc(96px*var(--slide-type-scale,1))] leading-[1.1] tracking-[-0.015em] text-balance break-words text-[var(--theme-slide-quote-color,color-mix(in_oklch,var(--foreground)_90%,transparent))] italic">
             {quote}
           </p>
           {attribution && (
-            <div className="flex items-baseline gap-6 border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-4">
-              <span className="font-medium font-mono text-[calc(18px*var(--slide-type-scale,1))] text-foreground/40 uppercase tracking-[0.18em]">
+            <div className="flex items-baseline gap-6 border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-4">
+              <span className="text-foreground/40 font-mono text-[calc(18px*var(--slide-type-scale,1))] font-medium tracking-[0.18em] uppercase">
                 —
               </span>
               <Label color="muted">{attribution}</Label>
@@ -498,7 +498,7 @@ export function SectionSlide({
         </Cell>
         <Cell colSpan={8} colStart={5} padding="none" rowSpan={1} rowStart={1}>
           <div className="flex h-full flex-col justify-end">
-            <div className="border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-6">
+            <div className="border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-6">
               <Stack gap="md">
                 <Label font="mono">{`Chapter · ${number}`}</Label>
                 <Headline>{title}</Headline>
@@ -543,7 +543,7 @@ export function SectionSlide({
 
   return (
     <div className="flex h-full flex-col justify-end">
-      <div className="border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-6">
+      <div className="border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-6">
         <Stack gap="md">
           {number && <Label font="mono">■ {number}</Label>}
           <Headline>{title}</Headline>
@@ -606,7 +606,7 @@ export function StatementSlide({
 
   return (
     <div className="flex h-full min-h-0 flex-1 items-center">
-      <div className="w-full max-w-[1600px] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-8">
+      <div className="w-full max-w-[1600px] border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-8">
         <Stack gap="xl">
           {kicker && <Label font="mono">{kicker}</Label>}
           <Headline>{title}</Headline>
@@ -671,7 +671,7 @@ export function SplitHalf({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-10">
       {(label ?? title) && (
-        <div className="shrink-0 border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-4">
+        <div className="shrink-0 border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-4">
           <Stack gap="xs">
             {label && <Label>{label}</Label>}
             {title && <Title>{title}</Title>}
@@ -724,7 +724,7 @@ function ColophonItem({ label, value, href }: { label: string; value: string; hr
       </Label>
       {href ? (
         <a
-          className={`${valueClasses} self-start text-foreground decoration-1 underline-offset-[6px] outline-none transition-colors hover:text-[var(--theme-slide-accent,var(--primary))] hover:underline focus-visible:text-[var(--theme-slide-accent,var(--primary))] focus-visible:underline`}
+          className={`${valueClasses} text-foreground self-start decoration-1 underline-offset-[6px] transition-colors outline-none hover:text-[var(--theme-slide-accent,var(--primary))] hover:underline focus-visible:text-[var(--theme-slide-accent,var(--primary))] focus-visible:underline`}
           href={href}
           rel={isExternalHref(href) ? 'noopener' : undefined}
           target={isExternalHref(href) ? '_blank' : undefined}
@@ -774,7 +774,7 @@ export function ClosingSlide({
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
       {/* Masthead band */}
-      <div className="flex items-baseline justify-between gap-8 border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-6">
+      <div className="flex items-baseline justify-between gap-8 border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-6">
         <Label>▼</Label>
         {eyebrow && <Label>{eyebrow}</Label>}
       </div>
@@ -784,12 +784,12 @@ export function ClosingSlide({
           reads as unambiguously terminal — the primitive-shape tombstone
           of the deck. */}
       <div className="flex min-h-0 flex-1 items-center gap-12">
-        <h1 className="min-w-0 flex-1 text-balance break-words font-semibold text-[calc(160px*var(--slide-type-scale,1))] text-foreground leading-[0.85] tracking-[-0.04em]">
+        <h1 className="text-foreground min-w-0 flex-1 text-[calc(160px*var(--slide-type-scale,1))] leading-[0.85] font-semibold tracking-[-0.04em] text-balance break-words">
           {title}
         </h1>
         <span
           aria-hidden="true"
-          className="shrink-0 self-end pb-10 font-light text-[calc(260px*var(--slide-type-scale,1))] text-foreground/15 leading-[0.8]"
+          className="text-foreground/15 shrink-0 self-end pb-10 text-[calc(260px*var(--slide-type-scale,1))] leading-[0.8] font-light"
         >
           ▼
         </span>
@@ -800,7 +800,7 @@ export function ClosingSlide({
           single editorial row instead of "two columns plus a tag list."
           Hierarchy comes from order (primary first), not weight. */}
       {hasContact && (
-        <div className="border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-6">
+        <div className="border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-6">
           <div className="grid grid-cols-12 gap-x-6 gap-y-6">
             {website && (
               <ColophonItem href={resolveContactHref(website)} label="Web" value={website} />
@@ -1400,7 +1400,7 @@ function TimelineBentoIntro({ title: cellTitle, body }: { title: string; body?: 
     <Stack className="min-h-0 flex-1" gap="md" justify="start">
       <span
         aria-hidden="true"
-        className="font-light text-[calc(72px*var(--slide-type-scale,1))] text-foreground/30 leading-[0.85]"
+        className="text-foreground/30 text-[calc(72px*var(--slide-type-scale,1))] leading-[0.85] font-light"
       >
         —
       </span>
@@ -1533,7 +1533,7 @@ export function FullBleedGallery({
       <div className="grid size-full gap-1 p-1" style={gridStyle}>
         {imageSlots.map((image, i) => (
           <div
-            className="relative overflow-hidden bg-muted/20"
+            className="bg-muted/20 relative overflow-hidden"
             key={`full-bleed-gallery-${String(i)}`}
           >
             {image}

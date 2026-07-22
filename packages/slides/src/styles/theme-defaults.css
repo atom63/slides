@@ -53,10 +53,10 @@
 
 :root {
   /* ── Fonts ──────────────────────────────────────────────────────────── */
-  --font-serif: "Brawler", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-serif: 'Brawler', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
   --font-mono:
-    "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-    "Courier New", monospace;
+    'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    'Courier New', monospace;
 
   /* ── Z-layers (subset the slide player uses) ────────────────────────── */
   --z-layer-below: -1;

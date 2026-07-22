@@ -16,7 +16,7 @@
 
    Palette adapted from zarazhangrui/frontend-slides (MIT).
    ============================================================================= */
-@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&display=swap');
 :root {
   /* ── Base palette (bold) ─────────────────────────────────────────────── */
   --background: #1a1a1a;
@@ -38,7 +38,7 @@
   --destructive: #ff5722;
 
   /* ── Fonts — strong sans headlines; serif & mono stay default ────────── */
-  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
 
   /* ── Slide surfaces tuned for the high-impact look ───────────────────── */
   --theme-slide-stage-bg: #0e0e0e;

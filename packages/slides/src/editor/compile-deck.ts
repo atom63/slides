@@ -52,8 +52,7 @@ export function parseFrontmatter(source: string): { meta: Record<string, unknown
  * `error` string (compile + frontmatter parsing both throw on bad input).
  */
 export type CompileDeckResult =
-  | { ok: true; meta: SlideDeckMeta; Content: ComponentType }
-  | { ok: false; error: string }
+  { ok: true; meta: SlideDeckMeta; Content: ComponentType } | { ok: false; error: string }
 
 /**
  * Matches bare ES `import` statements at the start of a line. A deck's MDX body

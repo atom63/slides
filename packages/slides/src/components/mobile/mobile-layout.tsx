@@ -82,9 +82,9 @@ export function MobilePresentationLayout({
   useSwipeNav(stageRef, { onNext: goNext, onPrev: goPrev })
 
   return (
-    <div className="flex h-full flex-col bg-background" data-slide-app>
+    <div className="bg-background flex h-full flex-col" data-slide-app>
       {/* Slim top bar */}
-      <div className="flex h-11 shrink-0 items-center gap-2 border-border/40 border-b px-3">
+      <div className="border-border/40 flex h-11 shrink-0 items-center gap-2 border-b px-3">
         <TooltipProvider>
           <ButtonGroup size="icon-sm">
             <Tooltip>
@@ -99,7 +99,7 @@ export function MobilePresentationLayout({
             </Tooltip>
           </ButtonGroup>
         </TooltipProvider>
-        <span className="min-w-0 flex-1 truncate font-medium text-foreground/80 text-sm">
+        <span className="text-foreground/80 min-w-0 flex-1 truncate text-sm font-medium">
           {deck.meta.title}
         </span>
       </div>

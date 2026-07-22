@@ -92,7 +92,7 @@ function SlideOverviewComponent({
 
   return (
     <div
-      className="scrollbar-reveal absolute inset-0 z-30 overflow-auto bg-background/95 backdrop-blur-sm"
+      className="scrollbar-reveal bg-background/95 absolute inset-0 z-30 overflow-auto backdrop-blur-sm"
       ref={scrollRef}
     >
       <div className="relative" style={{ height: `${String(virtualizer.getTotalSize())}px` }}>

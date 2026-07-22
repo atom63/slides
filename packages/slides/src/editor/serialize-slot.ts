@@ -2,7 +2,7 @@ import { findTemplateElement } from './parse-slide'
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
-// biome-ignore lint/suspicious/noExplicitAny: acorn AST nodes are untyped
+// `any` is deliberate: acorn ships no types for its AST nodes.
 type AnyNode = any
 
 // ── Helpers ────────────────────────────────────────────────────────────────

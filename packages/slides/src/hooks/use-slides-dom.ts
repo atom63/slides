@@ -97,7 +97,7 @@ function showElement(el: HTMLElement, animate: boolean) {
     for (const reveal of reveals) {
       reveal.style.animation = 'none'
     }
-    // biome-ignore lint/complexity/noVoid: single reflow to commit all animation resets before re-enabling
+    // single reflow to commit all animation resets before re-enabling
     void el.offsetHeight
     for (const reveal of reveals) {
       reveal.style.animation = ''
@@ -279,7 +279,7 @@ export function useSlidesDom(currentSlide: number, contentGeneration = 0, isActi
   // domGeneration bumps when the DOM mutates (HMR, dynamic structural changes).
   // isActive flips when a gate (e.g. password lock) clears and the container
   // mounts. Any of these should trigger a rescan.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: intentional invalidation when deck DOM is replaced
+  // intentional invalidation when deck DOM is replaced
   useLayoutEffect(() => {
     if (!isActive) {
       return

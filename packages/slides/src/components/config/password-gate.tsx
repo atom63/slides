@@ -38,9 +38,18 @@ export function SlidePasswordGate({
 
   useEffect(() => {
     let cancelled = false
-    gateProvider.fetchConfigured(slug).then(v => {
-      if (!cancelled) setConfigured(v)
-    })
+    // Fail CLOSED: if the configured-check request rejects (offline, 5xx) we must
+    // not leave `configured` at null forever ("Checking access…" hangs) nor assume
+    // the deck is unlocked — false renders the locked state.
+    gateProvider.fetchConfigured(slug).then(
+      v => {
+        if (!cancelled) setConfigured(v)
+      },
+      (error: unknown) => {
+        console.error('Failed to check deck gate configuration:', error)
+        if (!cancelled) setConfigured(false)
+      }
+    )
     return () => {
       cancelled = true
     }
@@ -69,13 +78,13 @@ export function SlidePasswordGate({
   if (!configured) {
     return (
       <div className="flex size-full flex-col items-center justify-center gap-6 px-8">
-        <div className="flex size-16 items-center justify-center rounded-full bg-warning/15 text-warning">
+        <div className="bg-warning/15 text-warning flex size-16 items-center justify-center rounded-full">
           <Lock aria-hidden className="size-8" />
         </div>
         <div className="max-w-sm text-center">
-          <h2 className="mb-2 font-semibold text-foreground text-lg">{deckTitle} is locked</h2>
-          <p className="text-base text-muted-foreground">
-            Set <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{envName}</code>{' '}
+          <h2 className="text-foreground mb-2 text-lg font-semibold">{deckTitle} is locked</h2>
+          <p className="text-muted-foreground text-base">
+            Set <code className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">{envName}</code>{' '}
             in your server environment to enable the passcode.
           </p>
         </div>
@@ -104,11 +113,11 @@ export function SlidePasswordGate({
   // Fallback: simple locked message (no CodeGate dependency)
   return (
     <div className="flex size-full flex-col items-center justify-center gap-6 px-8">
-      <div className="flex size-16 items-center justify-center rounded-full bg-warning/15 text-warning">
+      <div className="bg-warning/15 text-warning flex size-16 items-center justify-center rounded-full">
         <Lock aria-hidden className="size-8" />
       </div>
       <div className="text-center">
-        <h2 className="mb-2 font-semibold text-foreground text-lg">{deckTitle} is locked</h2>
+        <h2 className="text-foreground mb-2 text-lg font-semibold">{deckTitle} is locked</h2>
         <p className="text-muted-foreground text-sm">Enter the passcode to continue.</p>
       </div>
       <Button onClick={onBack} variant="outline">

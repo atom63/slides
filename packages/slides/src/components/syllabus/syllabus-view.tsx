@@ -188,26 +188,26 @@ export function SyllabusView({
 
   return (
     <div
-      className="scrollbar-reveal size-full overflow-y-auto bg-muted/25 text-foreground print:bg-white"
+      className="scrollbar-reveal bg-muted/25 text-foreground size-full overflow-y-auto print:bg-white"
       data-syllabus-root
     >
       <article
-        className="syllabus-document mx-auto max-w-[40rem] bg-background px-6 py-10 shadow-sm sm:px-8 sm:py-12 print:max-w-none print:bg-white print:px-0 print:py-0 print:shadow-none"
+        className="syllabus-document bg-background mx-auto max-w-[40rem] px-6 py-10 shadow-sm sm:px-8 sm:py-12 print:max-w-none print:bg-white print:px-0 print:py-0 print:shadow-none"
         ref={articleRef}
       >
-        <header className="mb-10 border-border/60 border-t-[3px] pt-8 print:mb-8 print:border-t-2 print:pt-6">
-          <p className="mb-3 font-medium font-mono text-[10px] text-muted-foreground uppercase tracking-[0.22em]">
+        <header className="border-border/60 mb-10 border-t-[3px] pt-8 print:mb-8 print:border-t-2 print:pt-6">
+          <p className="text-muted-foreground mb-3 font-mono text-[10px] font-medium tracking-[0.22em] uppercase">
             Syllabus
           </p>
-          <h1 className="text-balance font-medium text-[1.75rem] text-foreground leading-[1.2] tracking-tight print:text-[1.65rem]">
+          <h1 className="text-foreground text-[1.75rem] leading-[1.2] font-medium tracking-tight text-balance print:text-[1.65rem]">
             {deckTitle}
           </h1>
           {deckDescription && (
-            <p className="mt-4 max-w-prose text-pretty text-[0.9375rem] text-muted-foreground leading-[1.65] print:text-[0.9rem]">
+            <p className="text-muted-foreground mt-4 max-w-prose text-[0.9375rem] leading-[1.65] text-pretty print:text-[0.9rem]">
               {deckDescription}
             </p>
           )}
-          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-muted-foreground/80 uppercase tracking-wider">
+          <div className="text-muted-foreground/80 mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tracking-wider uppercase">
             <span>{formattedDate}</span>
             {outline.totalSlides > 0 && (
               <>
@@ -221,7 +221,16 @@ export function SyllabusView({
 
           <div className="mt-7 flex flex-wrap gap-2 print:hidden" data-syllabus-actions>
             {shareUrl && (
-              <Button onClick={handleCopyLink} size="lg" type="button" variant="outline">
+              <Button
+                onClick={() => {
+                  // handleCopyLink try/catches the clipboard write and toasts either
+                  // way, so it never rejects — void is safe here.
+                  void handleCopyLink()
+                }}
+                size="lg"
+                type="button"
+                variant="outline"
+              >
                 <Link aria-hidden className="size-3.5" />
                 Copy link
               </Button>
@@ -241,7 +250,7 @@ export function SyllabusView({
           </SlideRenderModeContext.Provider>
         </div>
 
-        <footer className="mt-14 border-border/40 border-t pt-6 text-center text-[11px] text-muted-foreground/55 print:mt-8">
+        <footer className="border-border/40 text-muted-foreground/55 mt-14 border-t pt-6 text-center text-[11px] print:mt-8">
           Designed in Code by You Zhang &copy; ATOM63
         </footer>
       </article>

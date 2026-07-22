@@ -280,7 +280,7 @@ export const SlideThumbnail = memo(
         aria-current={isCurrent ? 'true' : undefined}
         className={`group relative w-full cursor-pointer overflow-hidden rounded-lg text-left transition-colors ${
           isCurrent
-            ? 'border-primary ring-1 ring-primary/30'
+            ? 'border-primary ring-primary/30 ring-1'
             : 'border-border/40 hover:border-border'
         }`}
         onClick={() => onSelect(slideIndex)}
@@ -288,7 +288,7 @@ export const SlideThumbnail = memo(
         type="button"
       >
         <div
-          className="pointer-events-none relative origin-top-left bg-background text-left"
+          className="bg-background pointer-events-none relative origin-top-left text-left"
           style={{
             width: DESIGN_WIDTH,
             height: DESIGN_HEIGHT,
@@ -298,7 +298,7 @@ export const SlideThumbnail = memo(
           <div className="absolute inset-0 text-left" ref={cloneRef} />
         </div>
 
-        <span className="absolute right-2 bottom-1.5 z-10 rounded bg-foreground/60 px-1.5 py-0.5 font-mono text-[10px] text-background/80">
+        <span className="bg-foreground/60 text-background/80 absolute right-2 bottom-1.5 z-10 rounded px-1.5 py-0.5 font-mono text-[10px]">
           {slideIndex + 1}
         </span>
       </button>
