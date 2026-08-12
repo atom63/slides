@@ -48,6 +48,7 @@ export function MobileBottomBar({
               <TooltipTrigger
                 render={
                   <Button
+                    aria-label={showOverview ? 'Hide overview' : 'Slide overview'}
                     onClick={onToggleOverview}
                     size="icon-sm"
                     type="button"
@@ -67,6 +68,7 @@ export function MobileBottomBar({
                 <TooltipTrigger
                   render={
                     <Button
+                      aria-label={isSyllabusActive ? 'Back to slides' : 'View syllabus'}
                       onClick={onToggleSyllabus}
                       size="icon-sm"
                       type="button"
@@ -86,6 +88,7 @@ export function MobileBottomBar({
               <TooltipTrigger
                 render={
                   <Button
+                    aria-label={isConfigOpen ? 'Close settings' : 'Slide settings'}
                     onClick={onToggleConfig}
                     ref={configButtonRef}
                     size="icon-sm"

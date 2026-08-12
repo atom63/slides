@@ -76,16 +76,6 @@ export function SlideConfigPanel({ anchorRef, isOpen, onClose }: SlideConfigPane
     setPos({ top: rect.bottom + 6, left: Math.max(8, left) })
   }, [anchorRef, isOpen])
 
-  // Close on Escape
-  useEffect(() => {
-    if (!isOpen) return
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
-
   // Close on outside click
   useEffect(() => {
     if (!isOpen) return
@@ -124,19 +114,25 @@ export function SlideConfigPanel({ anchorRef, isOpen, onClose }: SlideConfigPane
     [updateConfig]
   )
 
-  // Portal renders outside the presentation surface transform context so that
-  // position:fixed resolves against the viewport, matching getBoundingClientRect().
+  // Portal to document.body so position:fixed matches getBoundingClientRect()
+  // viewport coords (OS windows may apply transforms). z-index must clear
+  // --z-layer-window (≈300); fall back to 970 when Atom63 tokens aren't loaded.
   return createPortal(
     <AnimatePresence>
       {isOpen && (
         <motion.div
           animate={PANEL_VISIBLE}
-          className="border-border bg-background/95 fixed z-50 overflow-hidden rounded-xl border shadow-lg backdrop-blur-xl"
+          className="border-border bg-background/98 fixed overflow-hidden rounded-xl border shadow-lg backdrop-blur-sm"
           exit={reducedMotion ? { opacity: 0 } : PANEL_HIDDEN}
           initial={reducedMotion ? { opacity: 0 } : PANEL_HIDDEN}
           key="slide-config-panel"
           ref={panelRef}
-          style={{ top: pos.top, left: pos.left, width: PANEL_WIDTH }}
+          style={{
+            top: pos.top,
+            left: pos.left,
+            width: PANEL_WIDTH,
+            zIndex: 'var(--z-layer-popover, 970)',
+          }}
           tabIndex={-1}
           transition={reducedMotion ? { duration: 0 } : PANEL_TRANSITION}
         >

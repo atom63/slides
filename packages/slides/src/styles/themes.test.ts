@@ -15,10 +15,8 @@ test('bundle does not theme via :root (attribute-scoped only)', () => {
   expect(bundle).not.toMatch(/(^|\n)\s*:root\s*\{/)
 })
 
-test('any @import url lines precede the first rule block', () => {
-  const firstImport = bundle.indexOf('@import')
-  const firstBrace = bundle.indexOf('{')
-  if (firstImport !== -1) expect(firstImport).toBeLessThan(firstBrace)
+test('runtime theme bundle is token-only', () => {
+  expect(bundle).not.toContain('@import')
 })
 
 test('themes.css matches regenerated output (drift guard)', async () => {

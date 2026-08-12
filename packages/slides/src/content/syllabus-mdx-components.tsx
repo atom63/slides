@@ -225,6 +225,9 @@ export const syllabusMdxComponents = {
     <img
       alt={alt ?? ''}
       className={cn('border-border/40 my-4 h-auto max-w-full rounded-md border', className)}
+      decoding="async"
+      fetchPriority="low"
+      loading="lazy"
       {...props}
     />
   ),

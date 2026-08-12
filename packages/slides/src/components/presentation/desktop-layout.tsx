@@ -2,10 +2,11 @@ import { MDXProvider } from '@mdx-js/react'
 import type { CSSProperties, Dispatch, Ref, RefObject, SetStateAction } from 'react'
 import { createPortal } from 'react-dom'
 import { slideMdxComponents } from '../../content/mdx-components'
+import { resolveTheme } from '../../content/themes'
 import type { DeckOutline } from '../../hooks/use-deck-outline'
 import type { usePresenterPip } from '../../hooks/use-presenter-pip'
 import { SlidePaddingContext, useSlideConfig } from '../../stores/config-store'
-import type { SlideDeckItem } from '../../types'
+import { resolveCanvasTheme, type SlideDeckItem } from '../../types'
 import { SlideConfigPanel } from '../config/config-panel'
 import { SlideFrame } from '../stage/frame'
 import { SlideLayoutGrid } from '../stage/layout-grid'
@@ -58,6 +59,7 @@ export interface DesktopPresentationLayoutProps {
   setCurrentSlideIndex: Dispatch<SetStateAction<number>>
   shareUrl: string | undefined
   showGrid: boolean
+  showBackButton: boolean
   showInlineTalkTrack: boolean
   showOverview: boolean
   showPagination: boolean
@@ -108,6 +110,7 @@ export function DesktopPresentationLayout({
   setCurrentSlideIndex,
   shareUrl,
   showGrid,
+  showBackButton,
   showInlineTalkTrack,
   showOverview,
   showPagination,
@@ -119,14 +122,17 @@ export function DesktopPresentationLayout({
   const padding = useSlideConfig(state => state.padding)
 
   const Content = deck.content ?? (() => null)
-  const theme = deck.meta.theme ?? 'auto'
+  const canvasTheme = resolveCanvasTheme(deck.meta.theme)
+  const slidesTheme = resolveTheme(deck.meta)
   const preset = deck.meta.preset
 
   return (
     <div
-      className={`flex h-full flex-col ${isFullscreen ? 'bg-background' : ''}`}
+      className={`flex h-full flex-col outline-none ${isFullscreen ? 'bg-background' : ''}`}
       data-slide-app
+      data-slides-theme={slidesTheme}
       ref={containerRef}
+      tabIndex={-1}
     >
       {showChrome && (
         <SlideToolbar
@@ -148,6 +154,7 @@ export function DesktopPresentationLayout({
           onToggleSidebar={onToggleSidebar}
           onToggleSource={onToggleSource}
           onToggleSyllabus={onToggleSyllabus}
+          showBackButton={showBackButton}
           showGrid={showGrid}
           showOverview={showOverview}
           view="presentation"
@@ -172,7 +179,7 @@ export function DesktopPresentationLayout({
         {/* Stage + syllabus side panel share a flex row so the slide
             rescales automatically when the panel opens/closes. */}
         <div className="flex min-h-0 flex-1">
-          <SlideStage preset={preset} theme={theme}>
+          <SlideStage preset={preset} theme={canvasTheme}>
             {showGrid && <SlideLayoutGrid />}
             {showPagination && (
               <SlideFrame
@@ -183,9 +190,9 @@ export function DesktopPresentationLayout({
               />
             )}
             <div
-              className="scrollbar-reveal flex size-full min-h-0 flex-col justify-center overflow-y-auto transition-[padding] duration-300 ease-out"
+              className="scrollbar-reveal flex size-full min-h-0 flex-col justify-center overflow-y-auto"
               data-slide-content
-              data-slide-theme={theme}
+              data-slide-theme={canvasTheme}
               ref={contentRef}
               style={
                 {

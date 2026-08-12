@@ -1,3 +1,4 @@
+@import '@atom63/slides/theme-fonts';
 @import 'tailwindcss';
 @import '@atom63/slides/theme-defaults';
 @import '@atom63/slides/themes'; /* runtime presets — `theme:` frontmatter drives data-slides-theme */

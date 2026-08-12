@@ -1,6 +1,6 @@
 import { useVirtualizer } from '@tanstack/react-virtual'
 import type { RefObject } from 'react'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { DESIGN_WIDTH } from '../stage/dimensions'
 import { SlideThumbnail } from '../stage/thumbnail'
 import { PresentationSidebar } from './chrome'
@@ -80,16 +80,19 @@ export function SlideSidebar({
     count: slideCount,
     estimateSize: () => 120,
     getScrollElement: () => containerRef.current,
-    overscan: 5,
+    overscan: 2,
     paddingEnd: 8,
     paddingStart: 8,
   })
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (slideCount === 0 || scale <= 0) {
       return
     }
-    virtualizer.scrollToIndex(currentSlide, { align: 'center' })
+    const frame = requestAnimationFrame(() => {
+      virtualizer.scrollToIndex(currentSlide, { align: 'center' })
+    })
+    return () => cancelAnimationFrame(frame)
   }, [currentSlide, scale, slideCount, virtualizer])
 
   return (

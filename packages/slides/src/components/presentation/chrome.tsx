@@ -49,7 +49,7 @@ export function PresentationSidebar({
 
   const handleResizeKeyDown = (event: React.KeyboardEvent) => {
     if (isOverlay) return
-    let nextWidth: number | null = null
+    let nextWidth: number
     // For a left sidebar, ArrowRight grows it; for a right sidebar the
     // directions invert so the key matches the visual edge being dragged.
     const grow = side === 'right' ? -RESIZE_STEP : RESIZE_STEP
@@ -76,25 +76,42 @@ export function PresentationSidebar({
   useEffect(() => {
     if (!isResizing) return
 
+    let resizeFrame = 0
+    let pendingWidth = startWidth
     const handleMouseMove = (event: MouseEvent) => {
       const delta = event.clientX - startX
       const adjustedDelta = side === 'right' ? -delta : delta
-      const nextWidth = Math.max(minWidth, Math.min(maxWidth, startWidth + adjustedDelta))
-      onWidthChange?.(nextWidth)
+      pendingWidth = Math.max(minWidth, Math.min(maxWidth, startWidth + adjustedDelta))
+      if (resizeFrame !== 0) return
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0
+        onWidthChange?.(pendingWidth)
+      })
     }
 
-    const handleMouseUp = () => setIsResizing(false)
+    const handleMouseUp = () => {
+      if (resizeFrame !== 0) {
+        cancelAnimationFrame(resizeFrame)
+        resizeFrame = 0
+        onWidthChange?.(pendingWidth)
+      }
+      setIsResizing(false)
+    }
 
     document.addEventListener('mousemove', handleMouseMove)
     document.addEventListener('mouseup', handleMouseUp)
 
     return () => {
+      if (resizeFrame !== 0) {
+        cancelAnimationFrame(resizeFrame)
+      }
       document.removeEventListener('mousemove', handleMouseMove)
       document.removeEventListener('mouseup', handleMouseUp)
     }
   }, [isResizing, maxWidth, minWidth, onWidthChange, side, startWidth, startX])
 
   const effectiveWidth = isOverlay ? Math.min(width, overlayMaxWidth) : width
+  const hiddenTransform = side === 'right' ? 'translate3d(100%, 0, 0)' : 'translate3d(-100%, 0, 0)'
 
   return (
     <>
@@ -112,7 +129,10 @@ export function PresentationSidebar({
       </AnimatePresence>
 
       <motion.div
-        animate={{ width: isVisible ? effectiveWidth : 0 }}
+        animate={{
+          opacity: isOverlay && !isVisible ? 0 : 1,
+          transform: isOverlay && !isVisible ? hiddenTransform : 'translate3d(0, 0, 0)',
+        }}
         className={cn(
           'relative flex flex-shrink-0 flex-col overflow-hidden border-[color:var(--theme-slide-sidebar-border,var(--border))] bg-[var(--theme-slide-sidebar-bg)]',
           // Only draw the divider when the panel is open — a collapsed panel
@@ -123,21 +143,22 @@ export function PresentationSidebar({
           isOverlay && side === 'right' && 'absolute top-0 right-0 bottom-0 z-50 shadow-xl',
           className
         )}
-        initial={{ width: 0 }}
-        style={{ pointerEvents: isVisible ? 'auto' : 'none' }}
-        transition={
-          isResizing || reducedMotion
-            ? { duration: 0 }
-            : { type: 'spring', damping: 30, stiffness: 300 }
-        }
+        initial={false}
+        style={{
+          pointerEvents: isVisible ? 'auto' : 'none',
+          width: isOverlay ? effectiveWidth : isVisible ? effectiveWidth : 0,
+        }}
+        transition={{
+          duration: isOverlay && !reducedMotion ? 0.18 : 0,
+          ease: [0.16, 1, 0.3, 1],
+        }}
       >
         <div className="flex flex-1 flex-col overflow-hidden" style={{ minWidth: effectiveWidth }}>
           {children}
         </div>
 
         {!isOverlay && (
-          // a focusable, keyboard-resizable splitter handle must be a <button> with role="separator"; <hr> cannot be interactive
-          <button
+          <div
             aria-label="Resize sidebar"
             aria-orientation="vertical"
             aria-valuemax={maxWidth}
@@ -150,9 +171,8 @@ export function PresentationSidebar({
             )}
             onKeyDown={handleResizeKeyDown}
             onMouseDown={handleMouseDown}
-            role="separator"
+            role="slider"
             tabIndex={0}
-            type="button"
           />
         )}
       </motion.div>
@@ -192,12 +212,13 @@ interface PresentationSidebarToggleProps {
 export function PresentationSidebarToggle({ isVisible, onToggle }: PresentationSidebarToggleProps) {
   return (
     <Button
+      aria-label={isVisible ? 'Hide sidebar' : 'Show sidebar'}
+      aria-pressed={isVisible}
       onClick={onToggle}
-      size="icon"
+      size="icon-sm"
       title={isVisible ? 'Hide sidebar' : 'Show sidebar'}
       type="button"
       variant="ghost"
-      withMotion={false}
     >
       <PanelLeft aria-hidden />
     </Button>

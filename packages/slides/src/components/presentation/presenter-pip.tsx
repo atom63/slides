@@ -12,9 +12,9 @@ interface SlidePresenterPipProps {
   sourceRef: RefObject<HTMLDivElement | null>
 }
 
-// Thumbnails inside the PiP are read-only — clicking does nothing.
+// Thumbnails inside the PiP are read-only — not interactive buttons.
 const handleNoopSelect = () => {
-  // Intentionally empty: the observer exists only to trigger a re-render.
+  // Intentionally empty: required by SlideThumbnail's prop contract.
 }
 
 function useThumbnailScale(containerRef: RefObject<HTMLDivElement | null>): number {
@@ -67,6 +67,7 @@ export function SlidePresenterPip({
           <div ref={measureRef}>
             <SlideThumbnail
               generation={generation}
+              interactive={false}
               isCurrent
               onSelect={handleNoopSelect}
               scale={scale}
@@ -89,6 +90,7 @@ export function SlidePresenterPip({
           ) : (
             <SlideThumbnail
               generation={generation}
+              interactive={false}
               isCurrent={false}
               onSelect={handleNoopSelect}
               scale={scale}

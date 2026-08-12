@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { useSlideRenderMode } from '../stores/render-mode'
 import type { SlideLayout } from '../types'
+import { DeferredImage } from './deferred-image'
 
 const layoutClasses: Record<SlideLayout, string> = {
   cover:
@@ -114,7 +115,13 @@ export function SlideImage({
     ? 'size-full object-cover'
     : 'max-h-[700px] max-w-full rounded-lg object-contain'
   return (
-    <img alt={alt} className={`${base} ${className ?? ''}`} height={700} src={src} width={1200} />
+    <DeferredImage
+      alt={alt}
+      className={`${base} ${className ?? ''}`}
+      height={700}
+      src={src}
+      width={1200}
+    />
   )
 }
 SlideImage.displayName = 'SlideImage'
@@ -134,8 +141,8 @@ export function SlideVideo({
     ? 'size-full object-cover'
     : 'max-h-[700px] max-w-full rounded-lg object-contain'
   return (
-    <video autoPlay className={`${base} ${className ?? ''}`} loop muted playsInline>
-      <source src={src} />
+    <video autoPlay className={`${base} ${className ?? ''}`} loop muted playsInline preload="none">
+      <source data-deferred-src={src} />
       <track kind="captions" label={alt} />
     </video>
   )

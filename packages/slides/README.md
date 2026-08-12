@@ -91,6 +91,11 @@ export function App() {
 }
 ```
 
+When a host supplies its own dialog, drawer, or window chrome, pass
+`showBackButton={false}` to avoid rendering a second route-level back control.
+Hosts that also provide the mobile title row can pass
+`showMobileTitleBar={false}`.
+
 **`deck.mdx`** — frontmatter, then `---`-separated slides:
 
 ```mdx
@@ -141,6 +146,7 @@ Everything is driven by CSS custom properties, so you restyle a deck without tou
 **Swap to a built-in theme** — one extra `@import`, *after* `theme-defaults`, in your Tailwind entry CSS:
 
 ```css
+@import "@atom63/slides/theme-fonts";      /* optional, before all other imports */
 @import "tailwindcss";
 @import "@atom63/slides/theme-defaults";
 @import "@atom63/slides/themes/dark";   /* flips the whole deck to dark */
@@ -161,7 +167,9 @@ Five themes ship in the box — each is one line, swapped for the `dark` line ab
 
 ### Theme contract
 
-A theme is **only** a `:root` override of documented CSS custom properties — a palette, the three font tokens (`--font-sans` for headings/body, `--font-mono` for labels/code, `--font-serif` for quotes), and a few `--theme-slide-*` polish tokens — plus an optional `@import url(...)` for a webfont. **There is no per-theme component code.** This is the controllable surface: to restyle a deck you set or override these tokens, you do **not** write freeform CSS or bespoke components. The complete token set lives in [`src/styles/theme-defaults.css`](./src/styles/theme-defaults.css) — that file is the contract; every built-in theme is just a subset of it overridden. Model a new theme on any of the shipped files in [`src/styles/themes/`](./src/styles/themes/).
+A theme is **only** a `:root` override of documented CSS custom properties — a palette, the three font tokens (`--font-sans` for headings/body, `--font-mono` for labels/code, `--font-serif` for quotes), and a few `--theme-slide-*` polish tokens. **There is no per-theme component code.** This is the controllable surface: to restyle a deck you set or override these tokens, you do **not** write freeform CSS or bespoke components. The complete token set lives in [`src/styles/theme-defaults.css`](./src/styles/theme-defaults.css) — that file is the contract; every built-in theme is just a subset of it overridden. Model a new theme on any of the shipped files in [`src/styles/themes/`](./src/styles/themes/).
+
+Themes that name Google Fonts expect those fonts to be loaded by the consuming app. For the built-in presets, import `@atom63/slides/theme-fonts` before Tailwind and the slide token files, or load equivalent font files yourself.
 
 **Write your own theme** — override the tokens in your CSS. Most surfaces derive from the base palette via `color-mix`, so a handful of overrides restyle the whole deck:
 
@@ -199,6 +207,7 @@ theme: terminal
 Load the runtime presets once, with a CSS **`@import`** in your Tailwind entry (the same place you import `theme-defaults` and `styles` — a JS import will **not** deliver it):
 
 ```css
+@import "@atom63/slides/theme-fonts";      /* optional, before all other imports */
 @import "tailwindcss";
 @import "@atom63/slides/theme-defaults";
 @import "@atom63/slides/themes";          /* all presets, switched at runtime */

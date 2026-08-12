@@ -47,6 +47,7 @@ import {
   // List
   List,
   Live,
+  MastheadTitle,
   Mono,
   Position,
   Quote,
@@ -226,6 +227,7 @@ export const slideMdxComponents = {
   // Typography primitives
   Display,
   Headline,
+  MastheadTitle,
   Title,
   Subtitle,
   Body,

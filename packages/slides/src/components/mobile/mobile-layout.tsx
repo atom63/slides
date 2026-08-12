@@ -3,10 +3,11 @@ import { ArrowLeft } from 'lucide-react'
 import type { CSSProperties, Ref, RefObject } from 'react'
 import { useRef } from 'react'
 import { slideMdxComponents } from '../../content/mdx-components'
+import { resolveTheme } from '../../content/themes'
 import type { DeckOutline } from '../../hooks/use-deck-outline'
 import { useSwipeNav } from '../../hooks/use-swipe-nav'
 import { SlidePaddingContext, useSlideConfig } from '../../stores/config-store'
-import type { SlideDeckItem } from '../../types'
+import { resolveCanvasTheme, type SlideDeckItem } from '../../types'
 import { SlideConfigPanel } from '../config/config-panel'
 import {
   Button,
@@ -42,7 +43,9 @@ export interface MobilePresentationLayoutProps {
   onToggleSyllabus: () => void
   outline: DeckOutline
   shareUrl: string | undefined
+  showBackButton: boolean
   showOverview: boolean
+  showTitleBar: boolean
   slideCount: number
   typographyScaleValue: number
 }
@@ -68,12 +71,15 @@ export function MobilePresentationLayout({
   onToggleSyllabus,
   outline,
   shareUrl,
+  showBackButton,
   showOverview,
+  showTitleBar,
   slideCount,
   typographyScaleValue,
 }: MobilePresentationLayoutProps) {
   const Content = deck.content ?? (() => null)
-  const theme = deck.meta.theme ?? 'auto'
+  const canvasTheme = resolveCanvasTheme(deck.meta.theme)
+  const slidesTheme = resolveTheme(deck.meta)
   const preset = deck.meta.preset
   const padding = useSlideConfig(state => state.padding)
 
@@ -82,27 +88,41 @@ export function MobilePresentationLayout({
   useSwipeNav(stageRef, { onNext: goNext, onPrev: goPrev })
 
   return (
-    <div className="bg-background flex h-full flex-col" data-slide-app>
-      {/* Slim top bar */}
-      <div className="border-border/40 flex h-11 shrink-0 items-center gap-2 border-b px-3">
-        <TooltipProvider>
-          <ButtonGroup size="icon-sm">
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button onClick={onBack} size="icon-sm" type="button" variant="ghost">
-                    <ArrowLeft aria-hidden />
-                  </Button>
-                }
-              />
-              <TooltipContent>Back to decks</TooltipContent>
-            </Tooltip>
-          </ButtonGroup>
-        </TooltipProvider>
-        <span className="text-foreground/80 min-w-0 flex-1 truncate text-sm font-medium">
-          {deck.meta.title}
-        </span>
-      </div>
+    <div
+      className="bg-background flex h-full flex-col"
+      data-slide-app
+      data-slides-theme={slidesTheme}
+    >
+      {showTitleBar ? (
+        /* Slim top bar */
+        <div className="border-border/40 flex h-11 shrink-0 items-center gap-2 border-b px-3">
+          <TooltipProvider>
+            {showBackButton ? (
+              <ButtonGroup size="icon-sm">
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        aria-label="Back to decks"
+                        onClick={onBack}
+                        size="icon-sm"
+                        type="button"
+                        variant="ghost"
+                      >
+                        <ArrowLeft aria-hidden />
+                      </Button>
+                    }
+                  />
+                  <TooltipContent>Back to decks</TooltipContent>
+                </Tooltip>
+              </ButtonGroup>
+            ) : null}
+          </TooltipProvider>
+          <span className="text-foreground/80 min-w-0 flex-1 truncate text-sm font-medium">
+            {deck.meta.title}
+          </span>
+        </div>
+      ) : null}
 
       {/* Main area: slide stage or syllabus.
           IMPORTANT: The SlideStage + content div are always rendered (never
@@ -110,13 +130,16 @@ export function MobilePresentationLayout({
           holds a MutationObserver on contentRef.current — if it goes null the
           observer detaches and slide visibility won't recover when switching
           back from syllabus. We use `hidden` to visually hide it instead. */}
-      <div className="relative min-h-0 flex-1" ref={stageRef}>
+      <div
+        className="relative min-h-0 flex-1 bg-[linear-gradient(to_bottom,var(--theme-slide-stage-bg,transparent)_0%,var(--theme-slide-stage-bg,transparent)_58%,var(--background)_58%,var(--background)_100%)]"
+        ref={stageRef}
+      >
         <div className={isSyllabusActive ? 'hidden' : 'flex size-full flex-col'}>
-          <SlideStage preset={preset} theme={theme}>
+          <SlideStage placement="mobile" preset={preset} theme={canvasTheme}>
             <div
               className="scrollbar-reveal flex size-full min-h-0 flex-col justify-center overflow-y-auto"
               data-slide-content
-              data-slide-theme={theme}
+              data-slide-theme={canvasTheme}
               ref={contentRef}
               style={
                 {

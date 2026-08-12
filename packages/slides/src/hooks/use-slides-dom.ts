@@ -1,9 +1,20 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { hasImageSrcLoaded, markImageSrcLoaded } from '../lib/media-cache'
 
 // Tracks the currently-running entrance animation per slide element so we
 // can cancel it before starting a new one when navigating rapidly. WeakMap
 // lets the element (and animation) be GC'd once the slide is removed from DOM.
 const slideEntranceAnims = new WeakMap<HTMLElement, Animation>()
+const hiddenMediaCleanupTimers = new WeakMap<HTMLElement, number>()
+const autoplayVideoRestoreTimers = new WeakMap<HTMLElement, number>()
+const imageRestoreFrames = new WeakMap<HTMLElement, number[]>()
+const warmedImageSrcs = new Set<string>()
+const NEXT_IMAGE_WARM_LIMIT = 4
+const NEXT_IMAGE_WARM_DELAY_MS = 600
+const HIDDEN_MEDIA_CLEANUP_DELAY_MS = 180
+const AUTOPLAY_VIDEO_RESTORE_DELAY_MS = 140
+const IMMEDIATE_IMAGE_RESTORE_LIMIT = 8
+const IMAGE_RESTORE_BATCH_SIZE = 8
 
 function isBreak(el: HTMLElement): boolean {
   return el.hasAttribute('data-slide-break')
@@ -35,6 +46,21 @@ function isSyllabus(el: HTMLElement): boolean {
 }
 
 function hideElement(el: HTMLElement) {
+  if (el.style.display === 'none') {
+    return
+  }
+  const restoreFrames = imageRestoreFrames.get(el)
+  if (restoreFrames) {
+    for (const frame of restoreFrames) {
+      window.cancelAnimationFrame(frame)
+    }
+    imageRestoreFrames.delete(el)
+  }
+  const videoRestoreTimer = autoplayVideoRestoreTimers.get(el)
+  if (videoRestoreTimer !== undefined) {
+    window.clearTimeout(videoRestoreTimer)
+    autoplayVideoRestoreTimers.delete(el)
+  }
   el.style.display = 'none'
   // Cancel any in-flight entrance animation so it doesn't run as a ghost on a
   // display:none element. Animation.cancel() fires oncancel (not onfinish), so
@@ -46,144 +72,300 @@ function hideElement(el: HTMLElement) {
   }
   for (const video of el.querySelectorAll<HTMLVideoElement>('video')) {
     video.pause()
-    // Remove <source> srcs to release the WebMediaPlayer. Chrome creates one
-    // WebMediaPlayer per <video> element in the document; with many slides in
-    // the tree the count exceeds Chrome's limit (~75) and floods the console
-    // with "too many WebMediaPlayers" warnings. Storing the src in a data
-    // attribute lets showElement restore it without a React re-render.
-    for (const source of video.querySelectorAll<HTMLSourceElement>('source')) {
-      const src = source.getAttribute('src')
+  }
+  for (const reveal of el.querySelectorAll<HTMLElement>('.reveal')) {
+    for (const animation of reveal.getAnimations()) animation.cancel()
+  }
+
+  const previousTimer = hiddenMediaCleanupTimers.get(el)
+  if (previousTimer !== undefined) {
+    window.clearTimeout(previousTimer)
+  }
+  const timer = window.setTimeout(() => {
+    hiddenMediaCleanupTimers.delete(el)
+    if (el.style.display !== 'none') {
+      return
+    }
+    for (const image of el.querySelectorAll<HTMLImageElement>('img')) {
+      const src = image.getAttribute('src')
       if (src !== null) {
-        source.dataset.deferredSrc = src
-        source.removeAttribute('src')
+        if (image.complete && image.naturalWidth > 0) {
+          markImageSrcLoaded(src)
+        }
+        image.dataset.deferredSrc = src
+        image.removeAttribute('src')
       }
     }
-    video.load()
+    for (const video of el.querySelectorAll<HTMLVideoElement>('video')) {
+      // Remove <source> srcs to release the WebMediaPlayer. Chrome creates one
+      // WebMediaPlayer per <video> element in the document; with many slides in
+      // the tree the count exceeds Chrome's limit (~75) and floods the console
+      // with "too many WebMediaPlayers" warnings. Storing the src in a data
+      // attribute lets showElement restore it without a React re-render.
+      for (const source of video.querySelectorAll<HTMLSourceElement>('source')) {
+        const src = source.getAttribute('src')
+        if (src !== null) {
+          source.dataset.deferredSrc = src
+          source.removeAttribute('src')
+        }
+      }
+      video.load()
+    }
+  }, HIDDEN_MEDIA_CLEANUP_DELAY_MS)
+  hiddenMediaCleanupTimers.set(el, timer)
+}
+
+function restoreDeferredImage(image: HTMLImageElement, deferred: string, priority: 'high' | 'low') {
+  const markLoaded = () => {
+    markImageSrcLoaded(deferred)
+    image.dataset.loaded = 'true'
+    image.parentElement?.setAttribute('data-slide-media-loaded', 'true')
   }
+  if (image.complete && image.naturalWidth > 0) {
+    markLoaded()
+  } else {
+    image.addEventListener('load', markLoaded, { once: true })
+  }
+  image.setAttribute('fetchpriority', priority)
+  image.setAttribute('src', deferred)
+  image.removeAttribute('data-deferred-src')
+}
+
+function restoreVisibleImages(el: HTMLElement) {
+  const images = Array.from(el.querySelectorAll<HTMLImageElement>('img[data-deferred-src]'))
+  if (images.length === 0) {
+    return
+  }
+
+  const restoreBatch = (start: number, batchSize: number) => {
+    if (el.style.display === 'none') {
+      return
+    }
+    const end = Math.min(start + batchSize, images.length)
+    for (let i = start; i < end; i++) {
+      const image = images[i]
+      const deferred = image?.dataset.deferredSrc
+      if (image && deferred !== undefined) {
+        restoreDeferredImage(image, deferred, start === 0 ? 'high' : 'low')
+      }
+    }
+    if (end < images.length) {
+      const frame = window.requestAnimationFrame(() => restoreBatch(end, IMAGE_RESTORE_BATCH_SIZE))
+      const frames = imageRestoreFrames.get(el) ?? []
+      frames.push(frame)
+      imageRestoreFrames.set(el, frames)
+    }
+  }
+
+  restoreBatch(0, IMMEDIATE_IMAGE_RESTORE_LIMIT)
+}
+
+function restoreVideoSources(video: HTMLVideoElement): void {
+  let restored = false
+  for (const source of video.querySelectorAll<HTMLSourceElement>('source')) {
+    const deferred = source.dataset.deferredSrc
+    if (deferred !== undefined) {
+      source.setAttribute('src', deferred)
+      source.removeAttribute('data-deferred-src')
+      restored = true
+    }
+  }
+  if (restored) video.load()
 }
 
 function showElement(el: HTMLElement, animate: boolean) {
+  const pendingCleanup = hiddenMediaCleanupTimers.get(el)
+  if (pendingCleanup !== undefined) {
+    window.clearTimeout(pendingCleanup)
+    hiddenMediaCleanupTimers.delete(el)
+  }
   el.style.display = ''
 
-  // Restore <source> srcs that were deferred by hideElement, then resume play.
-  for (const video of el.querySelectorAll<HTMLVideoElement>('video')) {
-    let restored = false
-    for (const source of video.querySelectorAll<HTMLSourceElement>('source')) {
-      const deferred = source.dataset.deferredSrc
-      if (deferred !== undefined) {
-        source.setAttribute('src', deferred)
-        source.removeAttribute('data-deferred-src')
-        restored = true
+  // Restore image srcs only for the visible slide. Dense slides restore in
+  // small batches so one arrow-key navigation does not set dozens of `src`s
+  // in the same layout pass.
+  restoreVisibleImages(el)
+
+  // Manual videos need their source immediately. Autoplay media waits until
+  // after the slide's first paint so decoder setup cannot delay navigation.
+  for (const video of el.querySelectorAll<HTMLVideoElement>('video:not([autoplay])')) {
+    restoreVideoSources(video)
+  }
+  if (el.querySelector('video[autoplay]')) {
+    const timer = window.setTimeout(() => {
+      autoplayVideoRestoreTimers.delete(el)
+      if (el.style.display === 'none') return
+      for (const video of el.querySelectorAll<HTMLVideoElement>('video[autoplay]')) {
+        restoreVideoSources(video)
+        video.play().catch(() => {
+          // autoplay blocked by browser policy — ignore
+        })
       }
-    }
-    if (restored) {
-      video.load()
-    }
+    }, AUTOPLAY_VIDEO_RESTORE_DELAY_MS)
+    autoplayVideoRestoreTimers.set(el, timer)
   }
 
-  // Resume autoplay videos that were paused when the slide was hidden.
-  for (const video of el.querySelectorAll<HTMLVideoElement>('video[autoplay]')) {
-    video.play().catch(() => {
-      // autoplay blocked by browser policy — ignore
-    })
-  }
-
-  // Reset CSS reveal animations so they replay on every slide entry.
-  // Batch: write animation:none for all reveals → one reflow on the container
-  // → write animation:'' for all reveals. N elements = 1 layout recalculation
-  // instead of 1 per element.
+  // Replay reveals through WAAPI so navigation never forces a synchronous
+  // layout read just to reset CSS animations.
   const reveals = el.querySelectorAll<HTMLElement>('.reveal')
   if (reveals.length > 0) {
-    for (const reveal of reveals) {
-      reveal.style.animation = 'none'
-    }
-    // single reflow to commit all animation resets before re-enabling
-    void el.offsetHeight
-    for (const reveal of reveals) {
-      reveal.style.animation = ''
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    for (let index = 0; index < reveals.length; index++) {
+      const reveal = reveals[index]
+      if (!reveal) continue
+      for (const animation of reveal.getAnimations()) animation.cancel()
+      if (prefersReducedMotion) continue
+      const stagger = Number.parseFloat(reveal.style.getPropertyValue('--stagger-index'))
+      reveal.animate(
+        [
+          { opacity: 0, transform: 'translate3d(0, 18px, 0)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+        ],
+        {
+          delay: (Number.isFinite(stagger) ? stagger : index) * 80,
+          duration: 420,
+          easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          fill: 'both',
+        }
+      )
     }
   }
 
   if (animate) {
-    // Cancel any still-running entrance animation so rapid navigation doesn't
-    // stack multiple Animation objects on the same element.
-    slideEntranceAnims.get(el)?.cancel()
-    const anim = el.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: 180,
-      easing: 'ease-out',
-    })
-    slideEntranceAnims.set(el, anim)
-    anim.onfinish = () => {
-      slideEntranceAnims.delete(el)
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!prefersReducedMotion) {
+      // Cancel any still-running entrance animation so rapid navigation doesn't
+      // stack multiple Animation objects on the same element.
+      slideEntranceAnims.get(el)?.cancel()
+      const anim = el.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 180,
+        easing: 'ease-out',
+      })
+      slideEntranceAnims.set(el, anim)
+      anim.onfinish = () => {
+        slideEntranceAnims.delete(el)
+      }
     }
   }
 }
 
-interface ProcessResult {
-  section: string | null
-  slideCount: number
-  talkTrack: string | null
+interface NetworkInformationLike {
+  effectiveType?: string
+  saveData?: boolean
 }
 
-// Sections "carry forward" — the most recent section heading at-or-before the
-// current slide wins, so that subsequent slides inherit the section label.
-function handleMetaElement(
-  el: HTMLElement,
-  slideIdx: number,
-  currentSlide: number,
-  meta: { talkTrack: string | null; section: string | null }
-) {
-  if (isSection(el)) {
-    hideElement(el)
-    const text = el.textContent
-    if (slideIdx <= currentSlide) {
-      meta.section = text
-    }
-    return true
-  }
-  if (isTalkTrack(el)) {
-    hideElement(el)
-    if (slideIdx === currentSlide) {
-      meta.talkTrack = extractBlockText(el)
-    }
-    return true
-  }
-  if (isSyllabus(el)) {
-    hideElement(el)
-    return true
-  }
-  return false
+function shouldWarmImages(): boolean {
+  const connection = (navigator as Navigator & { connection?: NetworkInformationLike }).connection
+  if (connection?.saveData) return false
+  return connection?.effectiveType !== 'slow-2g' && connection?.effectiveType !== '2g'
 }
 
-function processChildren(
-  children: HTMLCollection,
-  currentSlide: number,
-  shouldAnimate: boolean
-): ProcessResult {
+function warmNextImages(slides: HTMLElement[][], currentSlide: number): () => void {
+  const timeout = window.setTimeout(() => {
+    if (!shouldWarmImages()) return
+
+    const urls: string[] = []
+    for (const el of slides[currentSlide + 1] ?? []) {
+      for (const image of el.querySelectorAll<HTMLImageElement>('img[data-deferred-src]')) {
+        const src = image.dataset.deferredSrc
+        if (src && !hasImageSrcLoaded(src) && !warmedImageSrcs.has(src)) {
+          urls.push(src)
+        }
+        if (urls.length >= NEXT_IMAGE_WARM_LIMIT) {
+          break
+        }
+      }
+      if (urls.length >= NEXT_IMAGE_WARM_LIMIT) {
+        break
+      }
+    }
+
+    for (const src of urls) {
+      warmedImageSrcs.add(src)
+      const image = new Image()
+      image.onload = () => {
+        markImageSrcLoaded(src)
+        void image.decode().catch(() => {
+          // Some animated or cross-origin formats do not support decode().
+        })
+      }
+      image.onerror = () => warmedImageSrcs.delete(src)
+      image.decoding = 'async'
+      image.setAttribute('fetchpriority', 'low')
+      image.src = src
+    }
+  }, NEXT_IMAGE_WARM_DELAY_MS)
+
+  return () => window.clearTimeout(timeout)
+}
+
+interface DeckDomIndex {
+  metadata: HTMLElement[]
+  sections: Array<string | null>
+  slides: HTMLElement[][]
+  talkTracks: Array<string | null>
+}
+
+function buildDeckDomIndex(children: HTMLCollection): DeckDomIndex {
+  const metadata: HTMLElement[] = []
+  const slides: HTMLElement[][] = [[]]
+  const talkTracks: Array<string | null> = [null]
+  const sections: Array<string | null> = [null]
   let slideIdx = 0
-  const meta = { talkTrack: null as string | null, section: null as string | null }
+  let currentSection: string | null = null
 
   for (const child of children) {
     const el = child as HTMLElement
-
     if (isBreak(el)) {
-      hideElement(el)
+      metadata.push(el)
       slideIdx++
+      slides[slideIdx] = []
+      talkTracks[slideIdx] = null
+      sections[slideIdx] = currentSection
       continue
     }
-
-    if (handleMetaElement(el, slideIdx, currentSlide, meta)) {
+    if (isSection(el)) {
+      metadata.push(el)
+      currentSection = el.textContent?.trim() || null
+      sections[slideIdx] = currentSection
       continue
     }
-
-    if (slideIdx === currentSlide) {
-      showElement(el, shouldAnimate)
-    } else {
-      hideElement(el)
+    if (isTalkTrack(el)) {
+      metadata.push(el)
+      talkTracks[slideIdx] = extractBlockText(el)
+      continue
     }
+    if (isSyllabus(el)) {
+      metadata.push(el)
+      continue
+    }
+    slides[slideIdx]?.push(el)
   }
 
-  return { slideCount: slideIdx + 1, talkTrack: meta.talkTrack, section: meta.section }
+  return { metadata, sections, slides, talkTracks }
+}
+
+function initializeDeckVisibility(
+  index: DeckDomIndex,
+  currentSlide: number,
+  shouldAnimate: boolean
+): void {
+  for (const el of index.metadata) hideElement(el)
+  for (let slideIdx = 0; slideIdx < index.slides.length; slideIdx++) {
+    for (const el of index.slides[slideIdx] ?? []) {
+      if (slideIdx === currentSlide) showElement(el, shouldAnimate)
+      else hideElement(el)
+    }
+  }
+}
+
+function switchVisibleSlide(
+  index: DeckDomIndex,
+  previousSlide: number,
+  currentSlide: number
+): void {
+  for (const el of index.slides[previousSlide] ?? []) hideElement(el)
+  for (const el of index.slides[currentSlide] ?? []) showElement(el, true)
 }
 
 /**
@@ -204,6 +386,12 @@ export function useSlidesDom(currentSlide: number, contentGeneration = 0, isActi
   const [domGeneration, setDomGeneration] = useState(0)
   const prevSlideRef = useRef(-1)
   const prevIsActiveRef = useRef(false)
+  const domIndexRef = useRef<{
+    container: HTMLElement
+    contentGeneration: number
+    domGeneration: number
+    index: DeckDomIndex
+  } | null>(null)
 
   // When content transitions from inactive → active (e.g. password gate
   // dismissed), bump domGeneration so useSyllabus / useDeckOutline re-scan
@@ -289,16 +477,37 @@ export function useSlidesDom(currentSlide: number, contentGeneration = 0, isActi
       return
     }
 
-    const isFirstRender = prevSlideRef.current === -1
+    const cached = domIndexRef.current
+    const shouldRebuildIndex =
+      !cached ||
+      cached.container !== container ||
+      cached.contentGeneration !== contentGeneration ||
+      cached.domGeneration !== domGeneration
+    const index = shouldRebuildIndex ? buildDeckDomIndex(container.children) : cached.index
+    if (shouldRebuildIndex) {
+      domIndexRef.current = { container, contentGeneration, domGeneration, index }
+    }
+
+    const previousSlide = prevSlideRef.current
+    const isFirstRender = previousSlide === -1
     const slideChanged = prevSlideRef.current !== currentSlide
     const shouldAnimate = slideChanged && !isFirstRender
 
-    const result = processChildren(container.children, currentSlide, shouldAnimate)
+    if (shouldRebuildIndex) initializeDeckVisibility(index, currentSlide, shouldAnimate)
+    else if (slideChanged) switchVisibleSlide(index, previousSlide, currentSlide)
+
+    const cancelWarmNextImages = slideChanged
+      ? warmNextImages(index.slides, currentSlide)
+      : undefined
 
     prevSlideRef.current = currentSlide
-    setSlideCount(c => (c === result.slideCount ? c : result.slideCount))
-    setCurrentTalkTrack(t => (t === result.talkTrack ? t : result.talkTrack))
-    setCurrentSection(s => (s === result.section ? s : result.section))
+    setSlideCount(c => (c === index.slides.length ? c : index.slides.length))
+    const talkTrack = index.talkTracks[currentSlide] ?? null
+    const section = index.sections[currentSlide] ?? null
+    setCurrentTalkTrack(t => (t === talkTrack ? t : talkTrack))
+    setCurrentSection(s => (s === section ? s : section))
+
+    return cancelWarmNextImages
   }, [currentSlide, contentGeneration, domGeneration, isActive])
 
   return useMemo(

@@ -177,15 +177,15 @@ function Summary({ className, ...props }: ComponentProps<'summary'>) {
 // ---------------------------------------------------------------------------
 
 function Iframe({ className, ...props }: ComponentProps<'iframe'>) {
-  return <iframe className={cn(mdxStyles.content.iframe, className)} {...props} />
+  return <iframe className={cn(mdxStyles.content.iframe, className)} loading="lazy" {...props} />
 }
 
 function Video({ className, ...props }: ComponentProps<'video'>) {
-  return <video className={cn(mdxStyles.content.video, className)} {...props} />
+  return <video className={cn(mdxStyles.content.video, className)} preload="none" {...props} />
 }
 
 function Audio({ className, ...props }: ComponentProps<'audio'>) {
-  return <audio className={cn(mdxStyles.content.audio, className)} {...props} />
+  return <audio className={cn(mdxStyles.content.audio, className)} preload="none" {...props} />
 }
 
 // ---------------------------------------------------------------------------
@@ -214,7 +214,16 @@ function Hr({ className, ...props }: ComponentProps<'hr'>) {
 
 function Img({ className, alt = '', ...props }: ComponentProps<'img'>) {
   // MDX often omits dimensions; max-w-full preserves layout
-  return <img alt={alt} className={cn(mdxStyles.content.img, className)} {...props} />
+  return (
+    <img
+      alt={alt}
+      className={cn(mdxStyles.content.img, className)}
+      decoding="async"
+      fetchPriority="low"
+      loading="lazy"
+      {...props}
+    />
+  )
 }
 
 // ---------------------------------------------------------------------------

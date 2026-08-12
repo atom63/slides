@@ -49,6 +49,7 @@ const ToolbarButton = memo(
     variant = 'ghost',
     disabled,
     buttonRef,
+    pressed,
   }: {
     label: string
     children: React.ReactNode
@@ -56,12 +57,14 @@ const ToolbarButton = memo(
     variant?: 'ghost' | 'secondary'
     disabled?: boolean
     buttonRef?: Ref<HTMLButtonElement>
+    pressed?: boolean
   }) => (
     <Tooltip>
       <TooltipTrigger
         render={
           <Button
             aria-label={label}
+            aria-pressed={pressed}
             disabled={disabled}
             onClick={onClick}
             ref={buttonRef}
@@ -119,6 +122,7 @@ const PresentationToolbarButtons = memo(
             <ToolbarButton
               label={isSyllabusActive ? 'Back to slides' : 'View syllabus'}
               onClick={onToggleSyllabus}
+              pressed={isSyllabusActive}
               variant={isSyllabusActive ? 'secondary' : 'ghost'}
             >
               <BookOpen aria-hidden />
@@ -130,7 +134,8 @@ const PresentationToolbarButtons = memo(
             <TooltipTrigger
               render={
                 <Button
-                  aria-label={showOverview ? 'Hide overview' : 'Slide overview'}
+                  aria-label={showOverview ? 'Hide overview (O)' : 'Slide overview (O)'}
+                  aria-pressed={showOverview}
                   onClick={onToggleOverview}
                   size="icon-sm"
                   type="button"
@@ -141,14 +146,15 @@ const PresentationToolbarButtons = memo(
               }
             />
             <TooltipContent side="bottom">
-              {showOverview ? 'Hide overview' : 'Slide overview'}
+              {showOverview ? 'Hide overview (O)' : 'Slide overview (O)'}
             </TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger
               render={
                 <Button
-                  aria-label={showGrid ? 'Hide layout grid' : 'Layout grid'}
+                  aria-label={showGrid ? 'Hide layout grid (G)' : 'Layout grid (G)'}
+                  aria-pressed={showGrid}
                   onClick={onToggleGrid}
                   size="icon-sm"
                   type="button"
@@ -159,14 +165,15 @@ const PresentationToolbarButtons = memo(
               }
             />
             <TooltipContent side="bottom">
-              {showGrid ? 'Hide layout grid' : 'Layout grid'}
+              {showGrid ? 'Hide layout grid (G)' : 'Layout grid (G)'}
             </TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger
               render={
                 <Button
-                  aria-label={isConfigOpen ? 'Close settings' : 'Slide settings'}
+                  aria-label={isConfigOpen ? 'Close settings (C)' : 'Slide settings (C)'}
+                  aria-pressed={isConfigOpen}
                   ref={configButtonRef}
                   onClick={onToggleConfig}
                   size="icon-sm"
@@ -178,7 +185,7 @@ const PresentationToolbarButtons = memo(
               }
             />
             <TooltipContent side="bottom">
-              {isConfigOpen ? 'Close settings' : 'Slide settings'}
+              {isConfigOpen ? 'Close settings (C)' : 'Slide settings (C)'}
             </TooltipContent>
           </Tooltip>
           <Tooltip>
@@ -186,6 +193,7 @@ const PresentationToolbarButtons = memo(
               render={
                 <Button
                   aria-label={presenterLabel}
+                  aria-pressed={isPresenterMode}
                   disabled={!isPresenterSupported}
                   onClick={onTogglePresenter}
                   size="icon-sm"
@@ -235,6 +243,7 @@ interface SlideToolbarProps extends Partial<PresentationToolbarProps> {
   isSidebarVisible?: boolean
   onBack: () => void
   onToggleSidebar?: () => void
+  showBackButton?: boolean
   view: 'picker' | 'presentation'
 }
 
@@ -250,6 +259,7 @@ export function SlideToolbar({
   isPresenterMode = false,
   isPresenterSupported = true,
   showGrid = false,
+  showBackButton = true,
   showOverview = false,
   ...toggleProps
 }: SlideToolbarProps) {
@@ -261,24 +271,26 @@ export function SlideToolbar({
 
   const left = isPresentationView ? (
     <div className="flex items-center gap-1.5">
-      <ButtonGroup size="icon-sm">
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                aria-label="Back to decks"
-                onClick={onBack}
-                size="icon-sm"
-                type="button"
-                variant="ghost"
-              >
-                <ArrowLeft aria-hidden />
-              </Button>
-            }
-          />
-          <TooltipContent side="bottom">Back to decks</TooltipContent>
-        </Tooltip>
-      </ButtonGroup>
+      {showBackButton ? (
+        <ButtonGroup size="icon-sm">
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  aria-label="Back to decks"
+                  onClick={onBack}
+                  size="icon-sm"
+                  type="button"
+                  variant="ghost"
+                >
+                  <ArrowLeft aria-hidden />
+                </Button>
+              }
+            />
+            <TooltipContent side="bottom">Back to decks</TooltipContent>
+          </Tooltip>
+        </ButtonGroup>
+      ) : null}
       {onToggleSidebar && (
         <ButtonGroup size="icon-sm">
           <PresentationSidebarToggle isVisible={isSidebarVisible} onToggle={onToggleSidebar} />

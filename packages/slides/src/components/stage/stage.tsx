@@ -5,10 +5,12 @@ import { DESIGN_HEIGHT, DESIGN_WIDTH } from './dimensions'
 
 export function SlideStage({
   children,
+  placement = 'center',
   theme = 'auto',
   preset,
 }: {
   children: ReactNode
+  placement?: 'center' | 'mobile'
   /**
    * Deck theme from frontmatter. `'auto'` inherits the site theme; `'dark'`
    * and `'light'` force the canvas regardless of the site setting.
@@ -63,20 +65,24 @@ export function SlideStage({
   // (`light` / `dark`) the site theme system has placed on <html>. 'light' and
   // 'dark' force the canvas regardless of the surrounding theme.
   const themeClass = theme === 'auto' ? '' : theme
+  const placementClass = 'top-1/2 left-1/2 origin-center'
+  const transform = `translate(-50%, -50%) scale(${scale})`
 
   return (
     <div
       className="relative flex-1 overflow-hidden bg-[var(--theme-slide-stage-bg,transparent)]"
+      data-slide-placement={placement}
       ref={containerRef}
     >
       <div
-        className={`absolute top-1/2 left-1/2 overflow-hidden bg-[var(--theme-slide-bg,var(--background))] ring-1 ring-[color:var(--theme-slide-stage-slide-ring,rgba(0,0,0,0.08))] ${themeClass}`}
+        className={`absolute ${placementClass} overflow-hidden bg-[var(--theme-slide-bg,var(--background))] ring-1 ring-[color:var(--theme-slide-stage-slide-ring,rgba(0,0,0,0.08))] ${themeClass}`}
         data-slide-preset={preset}
         style={
           {
+            contain: 'layout paint style',
             width: DESIGN_WIDTH,
             height: DESIGN_HEIGHT,
-            transform: `translate(-50%, -50%) scale(${scale})`,
+            transform,
             '--slide-stage-scale': String(scale),
             '--slide-stage-zoom': String(1 / scale),
           } as React.CSSProperties
