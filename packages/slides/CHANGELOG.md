@@ -1,5 +1,17 @@
 # @atom63/slides
 
+## 0.5.0
+
+### Minor Changes
+
+- [#308](https://github.com/atom63/atom63-vite/pull/308) [`b0f4a28`](https://github.com/atom63/atom63-vite/commit/b0f4a285854a92799673d0518799e49998d36fa0) Thanks [@atom63](https://github.com/atom63)! - Restore package-local chrome primitives and add `SlidesUIProvider` / `ui` prop so hosts can inject `@atom63/ui-react` without a hard dependency. Standalone/create-deck keeps working with `theme-defaults` alone.
+
+### Patch Changes
+
+- [#308](https://github.com/atom63/atom63-vite/pull/308) [`b0f4a28`](https://github.com/atom63/atom63-vite/commit/b0f4a285854a92799673d0518799e49998d36fa0) Thanks [@atom63](https://github.com/atom63)! - Polish slide canvas type and media: add `MastheadTitle`, solid bento figure plates, square code blocks, relaxed body leading, antialiased/`font-synthesis: none` on `[data-slide-app]`, route QuoteSlide/captions/timeline through the type scale, and tighten Body/Quote measure.
+
+- [#277](https://github.com/atom63/atom63-vite/pull/277) [`28dc06b`](https://github.com/atom63/atom63-vite/commit/28dc06ba57916dd8a3f18d7a44bc0c638445549c) Thanks [@atom63](https://github.com/atom63)! - Fall back to the host semantic border color for presentation chrome when slide-specific border tokens are not provided.
+
 ## 0.4.6
 
 ### Patch Changes
