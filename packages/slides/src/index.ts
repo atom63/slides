@@ -22,7 +22,7 @@ export * from './content/templates'
 export { BUILTIN_THEMES, resolveTheme } from './content/themes'
 export type { BuiltinTheme } from './content/themes'
 export { SlidesUIProvider, useSlidesChrome } from './chrome-ui'
-export type { SlidesChromeComponents } from './chrome-ui'
+export type { SlidesChromeComponents, SlidesChromeProps } from './chrome-ui'
 export { SlidesPlayer } from './player/slides-player'
 export type { SlidesPlayerProps } from './player/slides-player-types'
 export {
