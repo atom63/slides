@@ -1,5 +1,21 @@
 # @atom63/slides
 
+## 0.6.0
+
+### Minor Changes
+
+- [#338](https://github.com/atom63/atom63-vite/pull/338) [`e5a00f6`](https://github.com/atom63/atom63-vite/commit/e5a00f65e6b53dbe9e265916ecfa40c83b062807) Thanks [@atom63](https://github.com/atom63)! - Lay the player's mobile bar out as a single toolbar.
+  
+  It previously stacked two rows: secondary actions right-aligned above,
+  navigation below with the page counter floated between edge-pinned arrows. That
+  reads as two strips rather than one control surface, and it spends twice the
+  height on the viewport with the least to give.
+  
+  Position now sits on the left as a status label, actions cluster on the right,
+  and navigation stays its own paired group. Previous and next gain the tooltips
+  their neighbours already had. No props change; hosts that restyle the bar
+  through `SlidesChromeComponents` keep the same substitution points.
+
 ## 0.5.0
 
 ### Minor Changes
