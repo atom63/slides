@@ -1,5 +1,12 @@
 # @atom63/deck-starter
 
+## 0.1.3
+
+### Patch Changes
+
+- Updated dependencies [[`edbeaa3`](https://github.com/atom63/atom63-vite/commit/edbeaa33b9c73483b776a995b5a6b0d6571589d2)]:
+  - @atom63/slides@0.6.1
+
 ## 0.1.2
 
 ### Patch Changes
