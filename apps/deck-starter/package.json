@@ -12,8 +12,8 @@
   "dependencies": {
     "@atom63/slides": "workspace:*",
     "@mdx-js/react": "^3.1.1",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "sonner": "^2.0.7"
   },
   "devDependencies": {
