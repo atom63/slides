@@ -70,7 +70,12 @@ jobs:
         run: |
           set -euo pipefail
           for pkg in @atom63/slides @atom63/create-deck; do
-            echo "::group::publish $pkg"
+            version=$(pnpm --filter "$pkg" exec node -p "require('./package.json').version")
+            if npm view "$pkg@$version" version >/dev/null 2>&1; then
+              echo "$pkg@$version is already on npm; skipping"
+              continue
+            fi
+            echo "::group::publish $pkg@$version"
             pnpm --filter "$pkg" publish --access public --no-git-checks
             echo "::endgroup::"
           done
