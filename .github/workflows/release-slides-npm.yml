@@ -6,9 +6,9 @@ name: Release slides toolchain (public npm)
 #
 # Manual trigger only — publishing is irreversible. Run from the Actions tab.
 #
-# REQUIRES a repo secret `NPM_TOKEN`: an npm automation token for an account that
-# is a member of the (free) @atom63 npm org with publish rights. Create the org +
-# token at npmjs.com first.
+# Publishes with npm trusted publishing (OIDC), like the design-system release:
+# each package's settings on npmjs.com must list this repository and this
+# workflow file (release-slides-npm.yml) as a trusted publisher. No token.
 
 on:
   workflow_dispatch:
@@ -20,6 +20,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: release-slides-npm
@@ -65,8 +66,6 @@ jobs:
       # versions; each package's publishConfig already sets access:public.
       - name: Publish to npm
         if: ${{ !inputs.dry-run }}
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           set -euo pipefail
           for pkg in @atom63/slides @atom63/create-deck; do
