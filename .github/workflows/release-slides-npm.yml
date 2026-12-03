@@ -35,10 +35,11 @@ jobs:
 
       - uses: pnpm/action-setup@v6
 
+      # No registry-url: it would write an .npmrc with an _authToken line, and
+      # trusted publishing has to authenticate through OIDC alone.
       - uses: actions/setup-node@v6
         with:
           node-version: 22
-          registry-url: https://registry.npmjs.org
 
       - run: pnpm install --frozen-lockfile
 
@@ -64,10 +65,22 @@ jobs:
 
       # Publish in dependency order. pnpm rewrites workspace: refs to real
       # versions; each package's publishConfig already sets access:public.
+      # Trusted publishing needs npm 11.5.1 or later, and moving `latest` over
+      # OIDC needs 11.21.0 (same pin as the design-system release).
+      - name: Upgrade npm for OIDC publishing
+        if: ${{ !inputs.dry-run }}
+        run: npm install -g npm@11.21.1
+
+      # pnpm pack rewrites workspace: and catalog: ranges; npm publishes the
+      # tarball through OIDC with provenance.
       - name: Publish to npm
         if: ${{ !inputs.dry-run }}
+        env:
+          NPM_CONFIG_LOGLEVEL: verbose
         run: |
           set -euo pipefail
+          out="$RUNNER_TEMP/packages"
+          mkdir -p "$out"
           for pkg in @atom63/slides @atom63/create-deck; do
             version=$(pnpm --filter "$pkg" exec node -p "require('./package.json').version")
             if npm view "$pkg@$version" version >/dev/null 2>&1; then
@@ -75,6 +88,8 @@ jobs:
               continue
             fi
             echo "::group::publish $pkg@$version"
-            pnpm --filter "$pkg" publish --access public --no-git-checks
+            rm -f "$out"/*.tgz
+            pnpm --filter "$pkg" pack --pack-destination "$out"
+            npm publish "$out"/*.tgz --access public --provenance
             echo "::endgroup::"
           done
