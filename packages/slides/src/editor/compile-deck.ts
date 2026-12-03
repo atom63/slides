@@ -1,5 +1,5 @@
 import { evaluate } from '@mdx-js/mdx'
-import yaml from 'js-yaml'
+import { load as loadYaml } from 'js-yaml'
 import type { ComponentType } from 'react'
 import * as runtime from 'react/jsx-runtime'
 import remarkGfm from 'remark-gfm'
@@ -39,7 +39,7 @@ export function parseFrontmatter(source: string): { meta: Record<string, unknown
 
   const yamlBlock = lines.slice(1, end).join('\n')
   const body = lines.slice(end + 1).join('\n')
-  const loaded = yaml.load(yamlBlock)
+  const loaded = loadYaml(yamlBlock)
   const meta = loaded && typeof loaded === 'object' ? (loaded as Record<string, unknown>) : {}
   return { meta, body }
 }
@@ -52,8 +52,7 @@ export function parseFrontmatter(source: string): { meta: Record<string, unknown
  * `error` string (compile + frontmatter parsing both throw on bad input).
  */
 export type CompileDeckResult =
-  | { ok: true; meta: SlideDeckMeta; Content: ComponentType }
-  | { ok: false; error: string }
+  { ok: true; meta: SlideDeckMeta; Content: ComponentType } | { ok: false; error: string }
 
 /**
  * Matches bare ES `import` statements at the start of a line. A deck's MDX body

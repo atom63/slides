@@ -78,15 +78,24 @@ export function DeckSurface({
   // Debounced runtime compile. Keeps the last good preview on error.
   useEffect(() => {
     let cancelled = false
-    const h = setTimeout(async () => {
-      const r = await compileDeck(source)
-      if (cancelled) return
-      if (r.ok) {
-        setPreview({ Content: r.Content, meta: r.meta })
-        setError(null)
-      } else {
-        setError(r.error)
-      }
+    const h = setTimeout(() => {
+      // setTimeout discards the returned promise, so an async callback here would
+      // turn any rejection into an unhandled rejection. Handle both settlements.
+      void compileDeck(source).then(
+        r => {
+          if (cancelled) return
+          if (r.ok) {
+            setPreview({ Content: r.Content, meta: r.meta })
+            setError(null)
+          } else {
+            setError(r.error)
+          }
+        },
+        (err: unknown) => {
+          if (cancelled) return
+          setError(err instanceof Error ? err.message : String(err))
+        }
+      )
     }, debounceMs)
     return () => {
       cancelled = true

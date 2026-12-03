@@ -1,6 +1,6 @@
+import matter from 'gray-matter'
 import fs from 'node:fs'
 import path from 'node:path'
-import matter from 'gray-matter'
 import type { Plugin } from 'vite'
 
 export interface ManifestConfig {

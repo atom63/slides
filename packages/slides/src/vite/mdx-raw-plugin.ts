@@ -32,6 +32,9 @@ export function mdxRawPlugin(): Plugin {
         return null
       }
       const filePath = id.slice(VIRTUAL_PREFIX.length, id.length - VIRTUAL_SUFFIX.length)
+      // Watch the real MDX so edits invalidate this virtual module (otherwise
+      // Vite keeps the first `load()` result forever across HMR).
+      this.addWatchFile(filePath)
       const code = await fs.readFile(filePath, 'utf-8')
       return { code: `export default ${JSON.stringify(code)}`, map: null }
     },

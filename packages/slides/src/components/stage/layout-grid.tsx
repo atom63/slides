@@ -27,7 +27,7 @@ export function SlideLayoutGrid() {
     <div className="pointer-events-none absolute inset-0 z-20">
       {/* Margin boundary */}
       <div
-        className="absolute border border-info/15 border-dashed"
+        className="border-info/15 absolute border border-dashed"
         style={{
           top: marginY,
           left: marginX,
@@ -54,24 +54,24 @@ export function SlideLayoutGrid() {
       </div>
 
       {/* Horizontal center line */}
-      <div className="absolute top-1/2 left-0 h-px w-full bg-destructive/15" />
+      <div className="bg-destructive/15 absolute top-1/2 left-0 h-px w-full" />
 
       {/* Vertical center line */}
-      <div className="absolute top-0 left-1/2 h-full w-px bg-destructive/15" />
+      <div className="bg-destructive/15 absolute top-0 left-1/2 h-full w-px" />
 
       {/* Horizontal thirds */}
       <div
-        className="absolute left-0 h-px w-full bg-destructive/[0.07]"
+        className="bg-destructive/[0.07] absolute left-0 h-px w-full"
         style={{ top: '33.333%' }}
       />
       <div
-        className="absolute left-0 h-px w-full bg-destructive/[0.07]"
+        className="bg-destructive/[0.07] absolute left-0 h-px w-full"
         style={{ top: '66.666%' }}
       />
 
       {/* Grid label — reflects current config */}
       <div className="absolute top-2 left-3">
-        <span className="font-mono text-info/30 text-sm uppercase tracking-widest">
+        <span className="text-info/30 font-mono text-sm tracking-widest uppercase">
           {`${String(COLUMNS)}×${String(ROWS)} · ${String(gutter)}px gutter · ${String(marginX)}/${String(marginY)}px frame`}
         </span>
       </div>

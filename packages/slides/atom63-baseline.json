@@ -1,0 +1,92 @@
+{
+  "focus-ring-outline": {
+    "src/components/primitives/button-group.tsx": 1,
+    "src/components/primitives/button.tsx": 4,
+    "src/components/primitives/segment-control.tsx": 4,
+    "src/components/primitives/switch.tsx": 4
+  },
+  "mode-branch": {
+    "src/components/primitives/button.tsx": 3,
+    "src/components/primitives/kbd.tsx": 1,
+    "src/components/primitives/tooltip.tsx": 1,
+    "src/content/mdx-styles.ts": 13
+  },
+  "no-inline-style": {
+    "src/components/config/config-panel.tsx": 2,
+    "src/components/mobile/mobile-layout.tsx": 1,
+    "src/components/presentation/chrome.tsx": 2,
+    "src/components/presentation/desktop-layout.tsx": 1,
+    "src/components/presentation/presenter-pip.tsx": 1,
+    "src/components/presentation/sidebar.tsx": 3,
+    "src/components/stage/frame.tsx": 7,
+    "src/components/stage/layout-grid.tsx": 4,
+    "src/components/stage/overview.tsx": 2,
+    "src/components/stage/stage.tsx": 1,
+    "src/components/stage/thumbnail.tsx": 3,
+    "src/content/components.tsx": 1,
+    "src/content/primitives.tsx": 17,
+    "src/content/templates.tsx": 3
+  },
+  "no-raw-control": {
+    "src/components/primitives/label.tsx": 1,
+    "src/components/stage/thumbnail.tsx": 1,
+    "src/content/templates.tsx": 1,
+    "src/content/vendored-mdx-components.tsx": 3,
+    "src/editor/deck-surface.tsx": 1,
+    "src/editor/edit-pane.tsx": 9,
+    "src/editor/slot-form.tsx": 3,
+    "src/editor/template-picker.tsx": 4,
+    "src/editor/theme-picker.tsx": 4
+  },
+  "no-raw-value": {
+    "src/components/presentation/desktop-layout.tsx": 1,
+    "src/components/presentation/presenter-pip.tsx": 4,
+    "src/components/primitives/segment-control.tsx": 3,
+    "src/components/primitives/switch.tsx": 1,
+    "src/components/primitives/tooltip.tsx": 1,
+    "src/components/stage/frame.tsx": 4,
+    "src/components/stage/layout-grid.tsx": 3,
+    "src/components/stage/thumbnail.tsx": 1,
+    "src/components/syllabus/syllabus-view.tsx": 12,
+    "src/content/components.tsx": 1,
+    "src/content/mdx-components.tsx": 5,
+    "src/content/primitives.tsx": 28,
+    "src/content/syllabus-mdx-components.tsx": 4,
+    "src/content/syllabus.tsx": 3,
+    "src/content/templates.tsx": 16
+  },
+  "no-reach-in-selector": {
+    "src/components/primitives/button-group.tsx": 4,
+    "src/components/primitives/kbd.tsx": 4,
+    "src/components/primitives/label.tsx": 2,
+    "src/components/primitives/segment-control.tsx": 6,
+    "src/components/primitives/switch.tsx": 1,
+    "src/content/components.tsx": 2,
+    "src/content/mdx-components.tsx": 2,
+    "src/content/primitives.tsx": 15,
+    "src/content/syllabus-mdx-components.tsx": 4,
+    "src/content/templates.tsx": 1
+  },
+  "physical-properties": {
+    "src/components/presentation/chrome.tsx": 2,
+    "src/components/primitives/button-group.tsx": 8,
+    "src/components/stage/thumbnail.tsx": 3,
+    "src/content/components.tsx": 1,
+    "src/content/mdx-styles.ts": 7,
+    "src/content/primitives.tsx": 5,
+    "src/content/syllabus-mdx-components.tsx": 9
+  },
+  "raw-color": {
+    "src/components/syllabus/syllabus-view.tsx": 2,
+    "src/content/mdx-styles.ts": 27
+  },
+  "token-role": {
+    "src/components/primitives/kbd.tsx": 1,
+    "src/components/stage/frame.tsx": 1,
+    "src/components/stage/thumbnail.tsx": 2,
+    "src/content/components.tsx": 1,
+    "src/content/mdx-components.tsx": 1,
+    "src/content/primitives.tsx": 11,
+    "src/content/syllabus-mdx-components.tsx": 1
+  }
+}

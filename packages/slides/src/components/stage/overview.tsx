@@ -1,6 +1,6 @@
 import { useVirtualizer } from '@tanstack/react-virtual'
 import type { RefObject } from 'react'
-import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { DESIGN_WIDTH } from './dimensions'
 import { SlideThumbnail } from './thumbnail'
 
@@ -82,17 +82,20 @@ function SlideOverviewComponent({
     paddingStart: 32,
   })
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (slideCount === 0 || scale <= 0) {
       return
     }
     const row = Math.floor(currentSlide / GRID_COLS)
-    virtualizer.scrollToIndex(row, { align: 'center' })
+    const frame = requestAnimationFrame(() => {
+      virtualizer.scrollToIndex(row, { align: 'center' })
+    })
+    return () => cancelAnimationFrame(frame)
   }, [currentSlide, scale, slideCount, virtualizer])
 
   return (
     <div
-      className="scrollbar-reveal absolute inset-0 z-30 overflow-auto bg-background/95 backdrop-blur-sm"
+      className="scrollbar-reveal bg-background/98 absolute inset-0 z-30 overflow-auto"
       ref={scrollRef}
     >
       <div className="relative" style={{ height: `${String(virtualizer.getTotalSize())}px` }}>

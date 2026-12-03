@@ -1,5 +1,3 @@
-import { mdxComponents } from './vendored-mdx-components'
-import { mdxStyles } from './mdx-styles'
 import type { ReactNode } from 'react'
 import { useContext } from 'react'
 import {
@@ -14,6 +12,7 @@ import {
   SlideVideo,
   TalkTrack,
 } from './components'
+import { mdxStyles } from './mdx-styles'
 import {
   Accent,
   Avatar,
@@ -48,6 +47,7 @@ import {
   // List
   List,
   Live,
+  MastheadTitle,
   Mono,
   Position,
   Quote,
@@ -82,6 +82,7 @@ import {
   TextLead,
   TimelineBento,
 } from './templates'
+import { mdxComponents } from './vendored-mdx-components'
 
 function SlideBreak() {
   return <hr data-slide-break />
@@ -149,21 +150,21 @@ const MarkdownListItem = ({ children }: { children?: ReactNode }) => {
   return inSyllabus ? <li className={mdxStyles.content.li}>{children}</li> : <Item>{children}</Item>
 }
 const MarkdownStrong = ({ children }: { children?: ReactNode }) => (
-  <strong className="font-semibold text-foreground">{children}</strong>
+  <strong className="text-foreground font-semibold">{children}</strong>
 )
 const MarkdownInlineCode = ({ children }: { children?: ReactNode }) => (
-  <code className="rounded bg-foreground/8 px-[0.35em] py-[0.1em] font-mono text-[0.85em] text-foreground/90">
+  <code className="bg-foreground/8 text-foreground/90 rounded px-[0.35em] py-[0.1em] font-mono text-[0.85em]">
     {children}
   </code>
 )
 const MarkdownBlockquote = ({ children }: { children?: ReactNode }) => {
   const inSyllabus = useContext(SyllabusContentContext)
   return inSyllabus ? (
-    <blockquote className="my-4 rounded-sm bg-muted/40 px-4 py-3 text-base text-secondary-foreground italic leading-relaxed [&_p:first-child]:mt-0 [&_p]:mt-2">
+    <blockquote className="bg-muted/40 text-secondary-foreground my-4 rounded-sm px-4 py-3 text-base leading-relaxed italic [&_p]:mt-2 [&_p:first-child]:mt-0">
       {children}
     </blockquote>
   ) : (
-    <blockquote className="relative max-w-[900px] text-pretty font-instrument-serif text-3xl text-foreground/80 italic leading-normal">
+    <blockquote className="font-instrument-serif text-foreground/80 relative max-w-[900px] text-3xl leading-normal text-pretty italic">
       {children}
     </blockquote>
   )
@@ -226,6 +227,7 @@ export const slideMdxComponents = {
   // Typography primitives
   Display,
   Headline,
+  MastheadTitle,
   Title,
   Subtitle,
   Body,

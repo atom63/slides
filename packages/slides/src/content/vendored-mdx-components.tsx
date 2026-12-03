@@ -108,7 +108,12 @@ function Ins({ className, ...props }: ComponentProps<'ins'>) {
 
 function Code({ className, ...props }: ComponentProps<'code'>) {
   const isBlock = className?.includes('language-')
-  return <code className={cn(isBlock ? mdxStyles.content.code : mdxStyles.content.inlineCode, className)} {...props} />
+  return (
+    <code
+      className={cn(isBlock ? mdxStyles.content.code : mdxStyles.content.inlineCode, className)}
+      {...props}
+    />
+  )
 }
 
 function Kbd({ className, ...props }: ComponentProps<'kbd'>) {
@@ -172,15 +177,15 @@ function Summary({ className, ...props }: ComponentProps<'summary'>) {
 // ---------------------------------------------------------------------------
 
 function Iframe({ className, ...props }: ComponentProps<'iframe'>) {
-  return <iframe className={cn(mdxStyles.content.iframe, className)} {...props} />
+  return <iframe className={cn(mdxStyles.content.iframe, className)} loading="lazy" {...props} />
 }
 
 function Video({ className, ...props }: ComponentProps<'video'>) {
-  return <video className={cn(mdxStyles.content.video, className)} {...props} />
+  return <video className={cn(mdxStyles.content.video, className)} preload="none" {...props} />
 }
 
 function Audio({ className, ...props }: ComponentProps<'audio'>) {
-  return <audio className={cn(mdxStyles.content.audio, className)} {...props} />
+  return <audio className={cn(mdxStyles.content.audio, className)} preload="none" {...props} />
 }
 
 // ---------------------------------------------------------------------------
@@ -208,8 +213,17 @@ function Hr({ className, ...props }: ComponentProps<'hr'>) {
 // ---------------------------------------------------------------------------
 
 function Img({ className, alt = '', ...props }: ComponentProps<'img'>) {
-  // biome-ignore lint/correctness/useImageSize: MDX often omits dimensions; max-w-full preserves layout
-  return <img alt={alt} className={cn(mdxStyles.content.img, className)} {...props} />
+  // MDX often omits dimensions; max-w-full preserves layout
+  return (
+    <img
+      alt={alt}
+      className={cn(mdxStyles.content.img, className)}
+      decoding="async"
+      fetchPriority="low"
+      loading="lazy"
+      {...props}
+    />
+  )
 }
 
 // ---------------------------------------------------------------------------

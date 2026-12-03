@@ -18,6 +18,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useSlideRenderMode } from '../stores/render-mode'
+import { DeferredImage } from './deferred-image'
 import {
   Body,
   Cell,
@@ -29,6 +30,7 @@ import {
   Item,
   Label,
   List,
+  MastheadTitle,
   Quote,
   SectionMarker,
   Spacer,
@@ -61,6 +63,19 @@ function isVideo(src: string): boolean {
 }
 
 /**
+ * Single caption treatment shared by every media surface (bento media and the
+ * full-bleed Image* family) so captions read as one system: an inset plate with
+ * a hairline above mono-uppercase text.
+ */
+function MediaCaptionBar({ children }: { children: ReactNode }) {
+  return (
+    <div className="absolute right-4 bottom-4 left-4 border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_28%,transparent))] bg-[color-mix(in_oklch,var(--theme-slide-surface,var(--card))_92%,transparent)] px-4 pt-3 pb-2">
+      <Label color="muted">{children}</Label>
+    </div>
+  )
+}
+
+/**
  * Renders an image or video that completely fills its parent cell.
  *
  * Bento templates need media to stretch into the full cell bounds (cropping
@@ -86,7 +101,7 @@ const BentoMedia = memo(
     caption?: string
   }) => {
     return (
-      <div className="relative min-h-0 flex-1 self-stretch overflow-hidden">
+      <div className="bg-muted/20 relative min-h-0 flex-1 self-stretch overflow-hidden">
         {isVideo(src) ? (
           <video
             autoPlay
@@ -94,12 +109,13 @@ const BentoMedia = memo(
             loop
             muted
             playsInline
+            preload="none"
           >
-            <source src={src} />
+            <source data-deferred-src={src} />
             <track kind="captions" label={alt || 'Slide media'} />
           </video>
         ) : (
-          <img
+          <DeferredImage
             alt={alt}
             className="absolute inset-0 size-full object-cover"
             height={1080}
@@ -108,17 +124,11 @@ const BentoMedia = memo(
           />
         )}
         {figure && (
-          <div className="absolute top-4 left-4 bg-background/80 px-2 py-1 backdrop-blur-sm">
+          <div className="bg-background absolute top-4 left-4 px-2 py-1">
             <FigureMark prefix={figure.prefix} register={figure.register} total={figure.total} />
           </div>
         )}
-        {caption && (
-          <div className="absolute right-4 bottom-4 left-4 border-white/50 border-t bg-black/50 px-4 pt-3 pb-2 backdrop-blur-sm">
-            <span className="font-medium font-mono text-[calc(14px*var(--slide-type-scale,1))] text-white/90 uppercase tracking-[0.15em]">
-              {caption}
-            </span>
-          </div>
-        )}
+        {caption && <MediaCaptionBar>{caption}</MediaCaptionBar>}
       </div>
     )
   }
@@ -126,20 +136,27 @@ const BentoMedia = memo(
 BentoMedia.displayName = 'BentoMedia'
 
 /**
- * Gallery-style media for Collage — preserves the full image aspect ratio with
- * object-contain so nothing is cropped. Relies on the parent Cell having a
- * muted variant so the empty padding reads as intentional framing.
+ * Gallery-style media for Collage — fills the cell so the template reads as a
+ * true bento collage instead of framed specimens floating in deadspace.
  */
 const CollageMedia = memo(({ src, alt = '' }: { src: string; alt?: string }) => {
   if (isVideo(src)) {
     return (
-      <video autoPlay className="size-full object-contain" loop muted playsInline>
-        <source src={src} />
+      <video autoPlay className="size-full object-cover" loop muted playsInline preload="none">
+        <source data-deferred-src={src} />
         <track kind="captions" label={alt || 'Slide media'} />
       </video>
     )
   }
-  return <img alt={alt} className="size-full object-contain" height={1080} src={src} width={1920} />
+  return (
+    <DeferredImage
+      alt={alt}
+      className="size-full object-cover"
+      height={1080}
+      src={src}
+      width={1920}
+    />
+  )
 })
 CollageMedia.displayName = 'CollageMedia'
 
@@ -152,8 +169,8 @@ CollageMedia.displayName = 'CollageMedia'
  * (typically a year or date) top-right, optional credit bottom-left.
  * No subtitle, no badges, no image. Designed to feel like a magazine cover.
  *
- * The title uses the same pixel size as `Display lg` (160px) but semibold
- * weight — Display is decorative/light, the cover is authored.
+ * Title uses `MastheadTitle` (160px semibold) — between `Headline` (128) and
+ * decorative `Display lg` (180 light). Authored bookend type, not a numeral.
  *
  * A full-width hairline above the title turns the cover into a masthead.
  */
@@ -178,7 +195,7 @@ export function CoverSlide({
   if (mode === 'web-syllabus') return null
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
-      <div className="flex items-baseline justify-between gap-8 border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-6">
+      <div className="flex items-baseline justify-between gap-8 border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-6">
         <Label>▲ Cover</Label>
         {eyebrow && <Label>{eyebrow}</Label>}
       </div>
@@ -192,9 +209,7 @@ export function CoverSlide({
         </>
       )}
 
-      <h1 className="min-w-0 max-w-3/4 text-balance break-words font-semibold text-[calc(160px*var(--slide-type-scale,1))] text-foreground leading-[0.85] tracking-[-0.04em]">
-        {title}
-      </h1>
+      <MastheadTitle className="max-w-3/4">{title}</MastheadTitle>
 
       {subtitle && (
         <>
@@ -208,7 +223,7 @@ export function CoverSlide({
       {credit && (
         <>
           <Spacer size="lg" />
-          <div className="border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-4">
+          <div className="border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-4">
             <Label color="muted">{credit}</Label>
           </div>
         </>
@@ -224,9 +239,8 @@ export function CoverSlide({
 /** Full-bleed media slide — image/video fills the entire canvas.
  *  Optional label+title render in a solid bottom-left block.
  *
- *  The overlay uses a hard-edged black block with white type — no blur,
- *  no transparency, no rounded corners. Swiss posters don't wash titles
- *  over photos; they cut a plate and set them flat. */
+ *  The overlay uses the deck surface token instead of app-specific chrome, so
+ *  the slide package stays independent while inheriting host themes. */
 export function FullBleedSlide({
   mediaSrc,
   mediaAlt = 'Visual',
@@ -247,12 +261,12 @@ export function FullBleedSlide({
   return (
     <div className="absolute inset-0">
       {showVideo ? (
-        <video autoPlay className="size-full object-cover" loop muted playsInline>
-          <source src={mediaSrc} />
+        <video autoPlay className="size-full object-cover" loop muted playsInline preload="none">
+          <source data-deferred-src={mediaSrc} />
           <track kind="captions" label={mediaAlt} />
         </video>
       ) : (
-        <img
+        <DeferredImage
           alt={mediaAlt}
           className="size-full object-cover"
           height={800}
@@ -261,18 +275,10 @@ export function FullBleedSlide({
         />
       )}
       {(label ?? title) && (
-        <div className="absolute bottom-12 left-12 max-w-[70%] bg-black px-10 py-8 text-white">
+        <div className="absolute bottom-12 left-12 max-w-[70%] border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_28%,transparent))] bg-[color-mix(in_oklch,var(--theme-slide-surface,var(--card))_92%,transparent)] px-10 py-8">
           <Stack gap="xs">
-            {label && (
-              <Label color="inherit">
-                <span className="text-white/70">{label}</span>
-              </Label>
-            )}
-            {title && (
-              <Title color="inherit">
-                <span className="text-white">{title}</span>
-              </Title>
-            )}
+            {label && <Label color="muted">{label}</Label>}
+            {title && <Title>{title}</Title>}
           </Stack>
         </div>
       )}
@@ -282,8 +288,8 @@ export function FullBleedSlide({
 
 /**
  * Full-bleed image or video with **cover-style** typography — top masthead band
- * + bottom title plate, both solid black with white type (no blur, no tinted
- * washes). Use for workshop openers, chapter covers, and hero beats where
+ * + bottom title plate, both driven by the slide surface token. Use for
+ * workshop openers, chapter covers, and hero beats where
  * `CoverSlide` (type-only) is too empty but `FullBleedSlide` (small bottom-left
  * caption only) is too little structure.
  *
@@ -320,12 +326,12 @@ export function FullBleedCoverSlide({
     <div className="relative flex h-full min-h-0 flex-1 flex-col">
       <div aria-hidden className="absolute inset-0 z-0">
         {showVideo ? (
-          <video autoPlay className="size-full object-cover" loop muted playsInline>
-            <source src={mediaSrc} />
+          <video autoPlay className="size-full object-cover" loop muted playsInline preload="none">
+            <source data-deferred-src={mediaSrc} />
             <track kind="captions" label={mediaAlt} />
           </video>
         ) : (
-          <img
+          <DeferredImage
             alt={mediaAlt}
             className="size-full object-cover"
             height={1080}
@@ -336,35 +342,25 @@ export function FullBleedCoverSlide({
       </div>
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
-        <div className="flex shrink-0 items-baseline justify-between gap-6 border-white/20 border-b bg-black px-12 py-5">
-          <Label>
-            <span className="text-white/85">{mastheadLabel}</span>
-          </Label>
-          {eyebrow ? (
-            <Label>
-              <span className="text-white/60">{eyebrow}</span>
-            </Label>
-          ) : (
-            <span className="min-w-0" />
-          )}
+        <div className="flex shrink-0 items-baseline justify-between gap-6 border-b-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] bg-[color-mix(in_oklch,var(--theme-slide-surface,var(--card))_94%,transparent)] px-12 py-5">
+          <Label>{mastheadLabel}</Label>
+          {eyebrow ? <Label color="muted">{eyebrow}</Label> : <span className="min-w-0" />}
         </div>
 
         <div className="min-h-0 flex-1" />
 
-        <div className="shrink-0 border-white/20 border-t bg-black px-12 pt-10 pb-8">
-          <h1 className="max-w-[95%] text-balance font-semibold text-[calc(160px*var(--slide-type-scale,1))] text-white leading-[0.88] tracking-[-0.04em]">
-            {title}
-          </h1>
+        <div className="shrink-0 border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] bg-[color-mix(in_oklch,var(--theme-slide-surface,var(--card))_94%,transparent)] px-12 pt-10 pb-8">
+          <MastheadTitle className="max-w-[95%]">{title}</MastheadTitle>
           {subtitle && (
-            <p className="mt-6 max-w-[960px] text-pretty text-[calc(36px*var(--slide-type-scale,1))] text-white/72 leading-[1.35]">
-              {subtitle}
-            </p>
+            <div className="mt-6 max-w-[65ch]">
+              <Body color="muted" size="lg">
+                {subtitle}
+              </Body>
+            </div>
           )}
           {credit && (
-            <div className="mt-8 border-white/20 border-t pt-6">
-              <Label>
-                <span className="text-white/45">{credit}</span>
-              </Label>
+            <div className="mt-8 border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-6">
+              <Label color="muted">{credit}</Label>
             </div>
           )}
         </div>
@@ -387,22 +383,14 @@ export function QuoteSlide({ quote, attribution }: { quote: string; attribution?
   if (mode === 'web-syllabus') return null
   return (
     <div className="flex h-full min-h-0 flex-1 items-center">
-      <div className="w-full max-w-[1700px]">
+      <div className="w-full max-w-[1560px]">
         <Stack gap="xl">
-          <div className="border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-6">
+          <div className="border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-6">
             <Label font="mono">◆ Quote</Label>
           </div>
-          <p className="max-w-[1600px] text-balance break-words font-instrument-serif text-[calc(96px*var(--slide-type-scale,1))] text-[var(--theme-slide-quote-color,color-mix(in_oklch,var(--foreground)_90%,transparent))] italic leading-[1.1] tracking-[-0.015em]">
+          <Quote attribution={attribution} decorated={false} size="lg">
             {quote}
-          </p>
-          {attribution && (
-            <div className="flex items-baseline gap-6 border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-4">
-              <span className="font-medium font-mono text-[calc(18px*var(--slide-type-scale,1))] text-foreground/40 uppercase tracking-[0.18em]">
-                —
-              </span>
-              <Label color="muted">{attribution}</Label>
-            </div>
-          )}
+          </Quote>
         </Stack>
       </div>
     </div>
@@ -469,7 +457,7 @@ export function SectionSlide({
           </Stack>
         </div>
         <div className="min-h-0 overflow-hidden">
-          <img
+          <DeferredImage
             alt={imageAlt}
             className="size-full object-cover"
             height={600}
@@ -489,7 +477,7 @@ export function SectionSlide({
         </Cell>
         <Cell colSpan={8} colStart={5} padding="none" rowSpan={1} rowStart={1}>
           <div className="flex h-full flex-col justify-end">
-            <div className="border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-6">
+            <div className="border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-6">
               <Stack gap="md">
                 <Label font="mono">{`Chapter · ${number}`}</Label>
                 <Headline>{title}</Headline>
@@ -534,7 +522,7 @@ export function SectionSlide({
 
   return (
     <div className="flex h-full flex-col justify-end">
-      <div className="border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-6">
+      <div className="border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-6">
         <Stack gap="md">
           {number && <Label font="mono">■ {number}</Label>}
           <Headline>{title}</Headline>
@@ -597,16 +585,14 @@ export function StatementSlide({
 
   return (
     <div className="flex h-full min-h-0 flex-1 items-center">
-      <div className="w-full max-w-[1600px] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-8">
+      <div className="w-full max-w-[1600px] border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-8">
         <Stack gap="xl">
           {kicker && <Label font="mono">{kicker}</Label>}
           <Headline>{title}</Headline>
           {subtitle && (
-            <div className="max-w-[1100px]">
-              <Body color="muted" size="lg">
-                {subtitle}
-              </Body>
-            </div>
+            <Body color="muted" size="lg">
+              {subtitle}
+            </Body>
           )}
         </Stack>
       </div>
@@ -662,7 +648,7 @@ export function SplitHalf({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-10">
       {(label ?? title) && (
-        <div className="shrink-0 border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-4">
+        <div className="shrink-0 border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-4">
           <Stack gap="xs">
             {label && <Label>{label}</Label>}
             {title && <Title>{title}</Title>}
@@ -707,7 +693,7 @@ const isExternalHref = (href: string) => EXTERNAL_URL.test(href)
  *  3-col footprint so the footer reads as a uniform editorial row. */
 function ColophonItem({ label, value, href }: { label: string; value: string; href?: string }) {
   const valueClasses =
-    'text-pretty break-words font-normal text-[calc(28px*var(--slide-type-scale,1))] leading-[1.45] tabular-nums'
+    'text-pretty break-words font-normal text-[calc(28px*var(--slide-type-scale,1))] leading-[1.5] tabular-nums'
   return (
     <div className="col-span-3 flex flex-col gap-2">
       <Label color="muted" font="sans">
@@ -715,7 +701,7 @@ function ColophonItem({ label, value, href }: { label: string; value: string; hr
       </Label>
       {href ? (
         <a
-          className={`${valueClasses} self-start text-foreground decoration-1 underline-offset-[6px] outline-none transition-colors hover:text-[var(--theme-slide-accent,var(--primary))] hover:underline focus-visible:text-[var(--theme-slide-accent,var(--primary))] focus-visible:underline`}
+          className={`${valueClasses} text-foreground self-start decoration-1 underline-offset-[6px] transition-colors outline-none hover:text-[var(--theme-slide-accent,var(--primary))] hover:underline focus-visible:text-[var(--theme-slide-accent,var(--primary))] focus-visible:underline`}
           href={href}
           rel={isExternalHref(href) ? 'noopener' : undefined}
           target={isExternalHref(href) ? '_blank' : undefined}
@@ -765,7 +751,7 @@ export function ClosingSlide({
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
       {/* Masthead band */}
-      <div className="flex items-baseline justify-between gap-8 border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-6">
+      <div className="flex items-baseline justify-between gap-8 border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-6">
         <Label>▼</Label>
         {eyebrow && <Label>{eyebrow}</Label>}
       </div>
@@ -775,12 +761,10 @@ export function ClosingSlide({
           reads as unambiguously terminal — the primitive-shape tombstone
           of the deck. */}
       <div className="flex min-h-0 flex-1 items-center gap-12">
-        <h1 className="min-w-0 flex-1 text-balance break-words font-semibold text-[calc(160px*var(--slide-type-scale,1))] text-foreground leading-[0.85] tracking-[-0.04em]">
-          {title}
-        </h1>
+        <MastheadTitle className="flex-1">{title}</MastheadTitle>
         <span
           aria-hidden="true"
-          className="shrink-0 self-end pb-10 font-light text-[calc(260px*var(--slide-type-scale,1))] text-foreground/15 leading-[0.8]"
+          className="text-foreground/15 shrink-0 self-end pb-10 text-[calc(260px*var(--slide-type-scale,1))] leading-[0.8] font-light"
         >
           ▼
         </span>
@@ -791,7 +775,7 @@ export function ClosingSlide({
           single editorial row instead of "two columns plus a tag list."
           Hierarchy comes from order (primary first), not weight. */}
       {hasContact && (
-        <div className="border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-6">
+        <div className="border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-6">
           <div className="grid grid-cols-12 gap-x-6 gap-y-6">
             {website && (
               <ColophonItem href={resolveContactHref(website)} label="Web" value={website} />
@@ -815,9 +799,20 @@ export function ClosingSlide({
 // 1 hero media (left 2/3) + 3 stacked supporting cards (right 1/3).
 // Supporting cards use the `rule` variant (top hairline, no backplate) so
 // the slide reads as aligned editorial columns rather than a filled
-// dashboard grid.
+// dashboard grid. Uses the standard 12 × 8 master grid; the supporting
+// cards occupy three deliberate bands with breathing rows between them.
 
-function HeroBentoHero({ src, alt = '' }: { src: string; alt?: string }) {
+function HeroBentoHero({
+  src,
+  alt = '',
+  children,
+}: {
+  src?: string
+  alt?: string
+  children?: ReactNode
+}) {
+  if (children) return <>{children}</>
+  if (!src) return null
   return <BentoMedia alt={alt} src={src} />
 }
 
@@ -845,8 +840,8 @@ export function HeroBento({
   const cardSlots = findSlots(children, HeroBentoCard).slice(0, 3)
 
   return (
-    <Grid cols={12} gap="md" label={label} rows={6} title={title}>
-      <Cell colSpan={8} colStart={1} overflow="hidden" padding="none" rowSpan={6} rowStart={1}>
+    <Grid cols={12} label={label} rows={8} title={title}>
+      <Cell colSpan={8} colStart={1} overflow="hidden" padding="none" rowSpan={8} rowStart={1}>
         {heroSlot}
       </Cell>
       {cardSlots.map((card, i) => (
@@ -856,7 +851,7 @@ export function HeroBento({
           key={`hero-bento-card-${String(i)}`}
           padding="sm"
           rowSpan={2}
-          rowStart={i * 2 + 1}
+          rowStart={i * 3 + 1}
           variant="rule"
         >
           {card}
@@ -870,7 +865,8 @@ HeroBento.Card = HeroBentoCard
 
 // ── MediaTrio ──────────────────────────────────────────────────────────────
 // 1 hero media + 2 stacked supporting media. For showcasing variants.
-// Grid: 12 cols × 2 rows. Hero = col 1-7 rows 1-2. Media = col 8-12 row 1 / row 2.
+// Grid: 12 cols × 8 rows. Hero = col 1-7 full height. Media = col 8-12,
+// two equal 4-row bands.
 
 function MediaTrioHero({ src, alt = '' }: { src: string; alt?: string }) {
   return <BentoMedia alt={alt} src={src} />
@@ -895,8 +891,8 @@ export function MediaTrio({
   const mediaSlots = findSlots(children, MediaTrioMedia).slice(0, 2)
 
   return (
-    <Grid cols={12} gap="md" label={label} rows={2} title={title}>
-      <Cell colSpan={7} colStart={1} overflow="hidden" padding="none" rowSpan={2} rowStart={1}>
+    <Grid cols={12} label={label} rows={8} title={title}>
+      <Cell colSpan={7} colStart={1} overflow="hidden" padding="none" rowSpan={8} rowStart={1}>
         {heroSlot}
       </Cell>
       {mediaSlots.map((media, i) => (
@@ -906,8 +902,8 @@ export function MediaTrio({
           key={`media-trio-${String(i)}`}
           overflow="hidden"
           padding="none"
-          rowSpan={1}
-          rowStart={i + 1}
+          rowSpan={4}
+          rowStart={i * 4 + 1}
         >
           {media}
         </Cell>
@@ -919,13 +915,12 @@ MediaTrio.Hero = MediaTrioHero
 MediaTrio.Media = MediaTrioMedia
 
 // ── StatBento ──────────────────────────────────────────────────────────────
-// Narrative body (optional) + up to 6 flat stats in a 3-column grid.
-// Stats are chrome-less — numeral + label with a top hairline per cell so
-// the row reads as a tabular form, not a dashboard of cards.
+// Narrative body (optional) + up to 6 stats. Stats keep their own cells, with
+// value + label vertically centered so the data feels placed, not floating.
 
 function StatBentoBody({ children }: { children: ReactNode }) {
   return (
-    <Stack className="max-w-[960px]" gap="md" justify="center">
+    <Stack className="max-w-[900px]" gap="md" justify="center">
       <Body color="default" size="lg">
         {children}
       </Body>
@@ -934,16 +929,12 @@ function StatBentoBody({ children }: { children: ReactNode }) {
 }
 
 function StatBentoStat({ value, label }: { value: string; label: string }) {
-  // Stack fills the cell and anchors to the bottom edge — Swiss stat
-  // tables read as "numerals rising from a floor" rather than floating.
   return (
-    <Stack align="start" className="min-h-0 flex-1" gap="sm" justify="end">
+    <Stack align="start" className="min-h-0 flex-1" gap="xs" justify="center">
       <Display color="default" size="md" weight="light">
         {value}
       </Display>
-      <Body color="muted" size="sm">
-        {label}
-      </Body>
+      <Label>{label}</Label>
     </Stack>
   )
 }
@@ -965,37 +956,60 @@ export function StatBento({
   const bodySlot = findSlots(children, StatBentoBody).at(0)
   const statSlots = findSlots(children, StatBentoStat).slice(0, MAX_STATS)
 
-  // Four stats naturally read as a single tabular row across the slide
-  // (12 / 4 = 3 cols each), so we widen the layout instead of wrapping
-  // 3 + 1. Three or fewer also fits a single row; five or six wrap to
-  // two rows on the default 3-up rhythm.
   const count = statSlots.length
-  const columns = count === 4 ? 4 : DEFAULT_STATS_PER_ROW
+  const columns = count === 4 ? 2 : count <= 2 ? count || 1 : DEFAULT_STATS_PER_ROW
   const colSpanPer = 12 / columns
-  const singleRow = count <= columns
+
+  if (!bodySlot) {
+    const rows = count <= 4 ? 4 : 8
+    const rowSpan = count <= 4 ? 2 : 3
+    const rowStart = count <= 4 ? 1 : 2
+    return (
+      <Grid cols={12} label={label} rows={rows} title={title}>
+        {statSlots.map((stat, i) => {
+          const row = Math.floor(i / columns)
+          const col = i % columns
+          return (
+            <Cell
+              colSpan={colSpanPer}
+              colStart={col * colSpanPer + 1}
+              key={`stat-bento-${String(i)}`}
+              padding="lg"
+              rowSpan={rowSpan}
+              rowStart={rowStart + row * rowSpan}
+              variant="muted"
+            >
+              {stat}
+            </Cell>
+          )
+        })}
+      </Grid>
+    )
+  }
+
   const rows = 8
-  const statRowOffsetBase = bodySlot ? 5 : 1
-  const statRowSpan = bodySlot ? (singleRow ? 4 : 2) : singleRow ? 8 : 4
+  const statColumns = count === 4 ? 2 : DEFAULT_STATS_PER_ROW
+  const statColSpan = 12 / statColumns
+  const statRowSpan = count <= statColumns ? 3 : 2
+  const statRowStart = count <= statColumns ? 6 : 5
 
   return (
     <Grid cols={12} label={label} rows={rows} title={title}>
-      {bodySlot && (
-        <Cell colSpan={8} colStart={1} padding="none" rowSpan={4} rowStart={1}>
-          {bodySlot}
-        </Cell>
-      )}
+      <Cell colSpan={8} colStart={1} padding="none" rowSpan={3} rowStart={1}>
+        {bodySlot}
+      </Cell>
       {statSlots.map((stat, i) => {
-        const row = Math.floor(i / columns)
-        const col = i % columns
+        const row = Math.floor(i / statColumns)
+        const col = i % statColumns
         return (
           <Cell
-            colSpan={colSpanPer}
-            colStart={col * colSpanPer + 1}
+            colSpan={statColSpan}
+            colStart={col * statColSpan + 1}
             key={`stat-bento-${String(i)}`}
-            padding="sm"
+            padding="md"
             rowSpan={statRowSpan}
-            rowStart={statRowOffsetBase + row * statRowSpan}
-            variant="rule"
+            rowStart={statRowStart + row * statRowSpan}
+            variant="muted"
           >
             {stat}
           </Cell>
@@ -1009,8 +1023,9 @@ StatBento.Stat = StatBentoStat
 
 // ── Collage ────────────────────────────────────────────────────────────────
 // 1 featured image + 2–4 supporting images. For brand sheets, identity systems,
-// and mixed-aspect galleries. Uses object-contain with hairline-framed cells
-// so the full image is visible — the padding reads as intentional framing.
+// and mixed-aspect galleries. The composition is intentionally asymmetric: one
+// large specimen, then a stacked strip of supporting crops. This reads as an
+// art-directed contact sheet instead of a grid of thumbnails.
 
 function CollageFeatured({ src, alt = '' }: { src: string; alt?: string }) {
   return <CollageMedia alt={alt} src={src} />
@@ -1036,15 +1051,21 @@ export function Collage({
   const count = imageSlots.length
 
   if (count >= 4) {
-    const positions: { col: number; row: number }[] = [
-      { col: 7, row: 1 },
-      { col: 10, row: 1 },
-      { col: 7, row: 5 },
-      { col: 10, row: 5 },
+    const positions: {
+      col: number
+      span: number
+      row: number
+      rowSpan: number
+      variant: 'none' | 'frame' | 'muted'
+    }[] = [
+      { col: 8, span: 5, row: 1, rowSpan: 3, variant: 'none' },
+      { col: 8, span: 3, row: 4, rowSpan: 2, variant: 'none' },
+      { col: 11, span: 2, row: 4, rowSpan: 2, variant: 'none' },
+      { col: 8, span: 5, row: 6, rowSpan: 3, variant: 'none' },
     ]
     return (
       <Grid cols={12} label={label} rows={8} title={title}>
-        <Cell colSpan={6} colStart={1} overflow="hidden" rowSpan={8} rowStart={1} variant="frame">
+        <Cell colSpan={7} colStart={1} overflow="hidden" padding="none" rowSpan={8} rowStart={1}>
           {featuredSlot}
         </Cell>
         {imageSlots.map((image, i) => {
@@ -1052,13 +1073,14 @@ export function Collage({
           if (!pos) return null
           return (
             <Cell
-              colSpan={3}
+              colSpan={pos.span}
               colStart={pos.col}
               key={`collage-4-${String(i)}`}
               overflow="hidden"
-              rowSpan={4}
+              padding="none"
+              rowSpan={pos.rowSpan}
               rowStart={pos.row}
-              variant="frame"
+              variant={pos.variant}
             >
               {image}
             </Cell>
@@ -1076,7 +1098,7 @@ export function Collage({
     ]
     return (
       <Grid cols={12} label={label} rows={8} title={title}>
-        <Cell colSpan={8} colStart={1} overflow="hidden" rowSpan={8} rowStart={1} variant="frame">
+        <Cell colSpan={8} colStart={1} overflow="hidden" padding="none" rowSpan={8} rowStart={1}>
           {featuredSlot}
         </Cell>
         {imageSlots.map((image, i) => {
@@ -1088,9 +1110,10 @@ export function Collage({
               colStart={9}
               key={`collage-3-${String(i)}`}
               overflow="hidden"
+              padding="none"
               rowSpan={pos.span}
               rowStart={pos.row}
-              variant="frame"
+              variant="none"
             >
               {image}
             </Cell>
@@ -1103,7 +1126,7 @@ export function Collage({
   if (count === 2) {
     return (
       <Grid cols={12} label={label} rows={8} title={title}>
-        <Cell colSpan={8} colStart={1} overflow="hidden" rowSpan={8} rowStart={1} variant="frame">
+        <Cell colSpan={8} colStart={1} overflow="hidden" padding="none" rowSpan={8} rowStart={1}>
           {featuredSlot}
         </Cell>
         {imageSlots.map((image, i) => (
@@ -1112,9 +1135,10 @@ export function Collage({
             colStart={9}
             key={`collage-2-${String(i)}`}
             overflow="hidden"
+            padding="none"
             rowSpan={4}
             rowStart={i * 4 + 1}
-            variant="frame"
+            variant="none"
           >
             {image}
           </Cell>
@@ -1125,7 +1149,7 @@ export function Collage({
 
   return (
     <Grid cols={12} label={label} rows={8} title={title}>
-      <Cell colSpan={12} colStart={1} overflow="hidden" rowSpan={8} rowStart={1} variant="frame">
+      <Cell colSpan={12} colStart={1} overflow="hidden" padding="none" rowSpan={8} rowStart={1}>
         {featuredSlot}
       </Cell>
       {imageSlots.map((image, i) => (
@@ -1152,8 +1176,13 @@ Collage.Image = CollageImage
 
 function QuoteWithMediaQuote({ text, attribution }: { text: string; attribution?: string }) {
   return (
+    // Quote sits in the left column with `overflow: hidden`, so the decorative
+    // open-quote glyph (negative-left offset) would clip. Use the undecorated
+    // Swiss editorial treatment — rules + attribution carry the "quote" signal.
     <div className="flex h-full items-center">
-      <Quote attribution={attribution}>{text}</Quote>
+      <Quote attribution={attribution} decorated={false} size="lg">
+        {text}
+      </Quote>
     </div>
   )
 }
@@ -1177,11 +1206,11 @@ export function QuoteWithMedia({
   const mediaSlot = findSlots(children, QuoteWithMediaMedia).at(0)
 
   return (
-    <Grid cols={12} label={label} rows={1} title={title}>
-      <Cell colSpan={6} colStart={1} rowSpan={1} rowStart={1}>
+    <Grid cols={12} label={label} rows={8} title={title}>
+      <Cell colSpan={7} colStart={1} rowSpan={8} rowStart={1}>
         {quoteSlot}
       </Cell>
-      <Cell colSpan={6} colStart={7} overflow="hidden" padding="none" rowSpan={1} rowStart={1}>
+      <Cell colSpan={5} colStart={8} overflow="hidden" padding="none" rowSpan={8} rowStart={1}>
         {mediaSlot}
       </Cell>
     </Grid>
@@ -1207,7 +1236,7 @@ function SplitWithStatText({
   return (
     <Stack gap="md" justify="center">
       <Subtitle color="default">{cellTitle}</Subtitle>
-      {body && <Body>{body}</Body>}
+      {body && <Body size="lg">{body}</Body>}
       {bullets && bullets.length > 0 && (
         <List marker="dash">
           {bullets.map(item => (
@@ -1226,7 +1255,7 @@ function SplitWithStatMedia({ src, alt = '' }: { src: string; alt?: string }) {
 function SplitWithStatStat({ value, label }: { value: string; label: string }) {
   return (
     <Stack align="start" gap="xs" justify="start">
-      <Display color="default" size="sm" weight="light">
+      <Display color="default" size="md" weight="light">
         {value}
       </Display>
       <Label>{label}</Label>
@@ -1290,8 +1319,12 @@ function TextLeadText({
   bullets?: string[]
 }) {
   return (
-    <Stack className="min-h-0 max-w-[960px] flex-1" gap="md" justify="center">
-      {cellTitle && <Subtitle color="default">{cellTitle}</Subtitle>}
+    <Stack className="min-h-0 max-w-[1120px] flex-1" gap="lg" justify="center">
+      {cellTitle && (
+        <Subtitle color="default" weight="medium">
+          {cellTitle}
+        </Subtitle>
+      )}
       {body && <Body size="lg">{body}</Body>}
       {bullets && bullets.length > 0 && (
         <List marker="dash">
@@ -1326,8 +1359,10 @@ export function TextLead({
   if (mediaCount === 0) {
     return (
       <Grid cols={12} label={label} rows={8} title={title}>
-        <Cell colSpan={12} colStart={1} padding="none" rowSpan={8} rowStart={1}>
-          {textSlot}
+        <Cell colSpan={12} colStart={1} overflow="visible" padding="none" rowSpan={8} rowStart={1}>
+          <div className="flex min-h-0 flex-1 flex-col justify-center py-14 [--slide-type-scale:1.14]">
+            {textSlot}
+          </div>
         </Cell>
       </Grid>
     )
@@ -1372,25 +1407,27 @@ TextLead.Text = TextLeadText
 TextLead.Media = TextLeadMedia
 
 // ── TimelineBento ──────────────────────────────────────────────────────────
-// Text intro + chronological row of 3 steps. Every cell shares the same
-// architecture: a leading glyph at Display sm (72px) — a step numeral
-// on phases, an em-dash on the intro — then the title and body below
-// it. All four cells center their content vertically within the cell,
-// so short and tall stacks both sit on the same mid-line while the
-// leading glyphs line up as the dominant visual rhythm across the slide.
+// Intro + chronological steps. Optimized for real talk-track section maps:
+// a compact intro row, then equal panels with enough vertical room for
+// numeral/title/body content without clipping.
 
 function TimelineBentoIntro({ title: cellTitle, body }: { title: string; body?: ReactNode }) {
   return (
-    <Stack className="min-h-0 flex-1" gap="md" justify="center">
-      <span
-        aria-hidden="true"
-        className="font-light text-[calc(72px*var(--slide-type-scale,1))] text-foreground/30 leading-[0.85]"
-      >
-        —
-      </span>
-      <Subtitle color="default">{cellTitle}</Subtitle>
-      {body && <Body size="sm">{body}</Body>}
-    </Stack>
+    <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,0.36fr)_minmax(0,0.64fr)] items-end gap-8">
+      <Stack gap="xs" justify="end">
+        <Label color="accent">Throughline</Label>
+        <Subtitle color="default" weight="regular">
+          {cellTitle}
+        </Subtitle>
+      </Stack>
+      {body && (
+        <div className="max-w-[880px]">
+          <Body color="secondary" size="sm">
+            {body}
+          </Body>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -1404,15 +1441,21 @@ function TimelineBentoStep({
   body?: ReactNode
 }) {
   return (
-    <Stack className="min-h-0 flex-1" gap="md" justify="center">
-      {step && (
-        <Display color="default" size="sm" weight="light">
-          {step}
-        </Display>
-      )}
-      <Subtitle>{cellTitle}</Subtitle>
-      {body && <Body size="sm">{body}</Body>}
-    </Stack>
+    <div className="flex min-h-0 flex-1 items-end">
+      <Stack className="min-h-0" gap="sm" justify="end">
+        {step && (
+          <span className="font-mono text-[calc(36px*var(--slide-type-scale,1))] leading-none font-light tracking-[0.04em] text-[var(--theme-slide-accent,var(--primary))] uppercase tabular-nums">
+            {step}
+          </span>
+        )}
+        <Subtitle weight="regular">{cellTitle}</Subtitle>
+        {body && (
+          <Body color="secondary" size="sm">
+            {body}
+          </Body>
+        )}
+      </Stack>
+    </div>
   )
 }
 
@@ -1430,24 +1473,20 @@ export function TimelineBento({
   const introSlot = findSlots(children, TimelineBentoIntro).at(0)
   const stepSlots = findSlots(children, TimelineBentoStep).slice(0, 3)
 
-  // Cells use variant="none" — the per-cell top hairline would compete
-  // with the Grid masthead rule up top and the slide-frame chrome, and
-  // in a timeline the leading Display numeral is already the strongest
-  // signal of "new column". The grid column gutters supply all the
-  // separation the row needs.
   return (
-    <Grid cols={12} label={label} rows={1} title={title}>
-      <Cell colSpan={3} colStart={1} padding="none" rowSpan={1} rowStart={1}>
+    <Grid cols={12} label={label} rows={8} title={title}>
+      <Cell colSpan={12} colStart={1} overflow="visible" padding="none" rowSpan={2} rowStart={1}>
         {introSlot}
       </Cell>
       {stepSlots.map((step, i) => (
         <Cell
-          colSpan={3}
-          colStart={4 + i * 3}
+          colSpan={4}
+          colStart={i * 4 + 1}
           key={`timeline-step-${String(i)}`}
-          padding="none"
-          rowSpan={1}
-          rowStart={1}
+          padding="lg"
+          rowSpan={6}
+          rowStart={3}
+          variant="rule"
         >
           {step}
         </Cell>
@@ -1461,18 +1500,26 @@ TimelineBento.Step = TimelineBentoStep
 // ── FullBleedGallery ───────────────────────────────────────────────────────
 // Edge-to-edge image grid that bypasses the slide content padding.
 // Each cell fills with object-cover. Optional label/title text renders as a
-// solid black plate in the top-left — no frosted glass.
+// tokenized plate in the top-left.
 
 function FullBleedGalleryImage({ src, alt = '' }: { src: string; alt?: string }) {
   if (isVideo(src)) {
     return (
-      <video autoPlay className="size-full object-cover" loop muted playsInline>
-        <source src={src} />
+      <video autoPlay className="size-full object-cover" loop muted playsInline preload="none">
+        <source data-deferred-src={src} />
         <track kind="captions" label={alt || 'Slide media'} />
       </video>
     )
   }
-  return <img alt={alt} className="size-full object-cover" height={1080} src={src} width={1920} />
+  return (
+    <DeferredImage
+      alt={alt}
+      className="size-full object-cover"
+      height={1080}
+      src={src}
+      width={1920}
+    />
+  )
 }
 
 export function FullBleedGallery({
@@ -1486,58 +1533,98 @@ export function FullBleedGallery({
 }) {
   const mode = useSlideRenderMode()
   if (mode === 'web-syllabus') return null
-  const imageSlots = findSlots(children, FullBleedGalleryImage).slice(0, 6)
+  const imageSlots = findSlots(children, FullBleedGalleryImage).slice(0, 24)
   const count = imageSlots.length
+  const isDenseCollage = count > 12
+  const denseRows = [
+    { basis: '30%', weights: [1.6, 1, 2.1, 1.2, 1.7, 1.1] },
+    { basis: '22%', weights: [1.1, 1.5, 1, 2.3, 1.4] },
+    { basis: '31%', weights: [2, 1.2, 1.4, 2.1, 1, 1.3] },
+    { basis: '25%', weights: [1.4, 2.2, 1.1, 1.8, 1.3, 1.5, 1] },
+  ]
 
   const gridStyle =
-    count === 2
+    count > 6
       ? {
-          gridTemplateColumns: '1fr 1fr',
-          gridTemplateRows: '1fr',
+          gridTemplateColumns: 'repeat(4, 1fr)',
+          gridTemplateRows: 'repeat(3, 1fr)',
         }
-      : count === 3
+      : count === 2
         ? {
-            gridTemplateColumns: 'repeat(3, 1fr)',
+            gridTemplateColumns: '1fr 1fr',
             gridTemplateRows: '1fr',
           }
-        : count === 4
+        : count === 3
           ? {
-              gridTemplateColumns: '1fr 1fr',
-              gridTemplateRows: '1fr 1fr',
-            }
-          : {
               gridTemplateColumns: 'repeat(3, 1fr)',
-              gridTemplateRows: '1fr 1fr',
+              gridTemplateRows: '1fr',
             }
+          : count === 4
+            ? {
+                gridTemplateColumns: '1fr 1fr',
+                gridTemplateRows: '1fr 1fr',
+              }
+            : {
+                gridTemplateColumns: 'repeat(3, 1fr)',
+                gridTemplateRows: '1fr 1fr',
+              }
 
   const hasOverlay = Boolean(label || title)
 
   return (
     <div className="absolute inset-0">
-      <div className="grid size-full gap-1 p-1" style={gridStyle}>
-        {imageSlots.map((image, i) => (
-          <div
-            className="relative overflow-hidden bg-muted/20"
-            key={`full-bleed-gallery-${String(i)}`}
-          >
-            {image}
-          </div>
-        ))}
-      </div>
+      {isDenseCollage ? (
+        <div className="absolute -inset-x-10 -inset-y-8 flex flex-col gap-2">
+          {denseRows.map((row, rowIndex) => {
+            const previousCount = denseRows
+              .slice(0, rowIndex)
+              .reduce((sum, previousRow) => sum + previousRow.weights.length, 0)
+            const rowImages = imageSlots.slice(previousCount, previousCount + row.weights.length)
+            if (rowImages.length === 0) return null
+
+            return (
+              <div
+                className="flex min-h-0 gap-2"
+                key={`full-bleed-gallery-row-${String(rowIndex)}`}
+                style={{ flexBasis: row.basis }}
+              >
+                {rowImages.map((image, imageIndex) => (
+                  <div
+                    className="bg-muted/20 relative min-w-0 overflow-hidden"
+                    key={`full-bleed-gallery-${String(rowIndex)}-${String(imageIndex)}`}
+                    style={{ flex: `${String(row.weights[imageIndex] ?? 1)} 1 0` }}
+                  >
+                    {image}
+                  </div>
+                ))}
+              </div>
+            )
+          })}
+        </div>
+      ) : (
+        <div className="grid size-full gap-1 p-1" style={gridStyle}>
+          {imageSlots.map((image, i) => (
+            <div
+              className="bg-muted/20 relative overflow-hidden"
+              key={`full-bleed-gallery-${String(i)}`}
+            >
+              {image}
+            </div>
+          ))}
+        </div>
+      )}
 
       {hasOverlay && (
-        <div className="absolute top-8 left-8 max-w-[60%] bg-black px-8 py-6 text-white">
+        <div
+          className={
+            isDenseCollage
+              ? 'absolute top-10 left-10 max-w-[46%] border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_28%,transparent))] bg-[color-mix(in_oklch,var(--theme-slide-surface,var(--card))_92%,transparent)] px-6 py-5'
+              : 'absolute top-8 left-8 max-w-[56%] border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_28%,transparent))] bg-[color-mix(in_oklch,var(--theme-slide-surface,var(--card))_92%,transparent)] px-8 py-6'
+          }
+        >
           <Stack gap="xs">
-            {label && (
-              <Label color="inherit">
-                <span className="text-white/70">{label}</span>
-              </Label>
-            )}
-            {title && (
-              <Title color="inherit">
-                <span className="text-white">{title}</span>
-              </Title>
-            )}
+            {label && <Label color="muted">{label}</Label>}
+            {title && (isDenseCollage ? <Subtitle>{title}</Subtitle> : <Title>{title}</Title>)}
           </Stack>
         </div>
       )}
@@ -1551,25 +1638,27 @@ FullBleedGallery.Image = FullBleedGalleryImage
 // =============================================================================
 
 function ImageCaption({ text }: { text: string }) {
-  return (
-    <div className="absolute right-0 bottom-0 left-0 bg-black/60 px-10 py-5 backdrop-blur-lh">
-      <Label color="inherit">
-        <span className="text-white/80">{text}</span>
-      </Label>
-    </div>
-  )
+  return <MediaCaptionBar>{text}</MediaCaptionBar>
 }
 
 function ImageCell({ src, alt }: { src: string; alt: string }) {
   if (isVideo(src)) {
     return (
-      <video autoPlay className="size-full object-cover" loop muted playsInline>
-        <source src={src} />
+      <video autoPlay className="size-full object-cover" loop muted playsInline preload="none">
+        <source data-deferred-src={src} />
         <track kind="captions" label={alt || 'Slide media'} />
       </video>
     )
   }
-  return <img alt={alt} className="size-full object-cover" height={1080} src={src} width={1920} />
+  return (
+    <DeferredImage
+      alt={alt}
+      className="size-full object-cover"
+      height={1080}
+      src={src}
+      width={1920}
+    />
+  )
 }
 
 /**
@@ -1607,7 +1696,7 @@ export function ImageDuoSlide({
 }: {
   left: { src: string; alt?: string }
   right: { src: string; alt?: string }
-  /** Short descriptor — renders as a translucent bottom bar spanning both images. */
+  /** Short descriptor — renders as an inset caption plate over the images. */
   caption?: string
 }) {
   const mode = useSlideRenderMode()

@@ -20,7 +20,7 @@ export function useSyllabus(
 ): SyllabusSnapshot {
   const [snapshot, setSnapshot] = useState<SyllabusSnapshot>(EMPTY)
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: generation is an explicit invalidation trigger
+  // `generation` is in the dep list on purpose, as an explicit invalidation trigger.
   useLayoutEffect(() => {
     const container = sourceRef.current
     if (!container) {

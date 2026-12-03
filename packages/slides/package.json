@@ -1,6 +1,6 @@
 {
   "name": "@atom63/slides",
-  "version": "0.4.5",
+  "version": "0.6.1",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -62,6 +62,9 @@
       "types": "./src/styles/theme-defaults.d.ts",
       "default": "./src/styles/theme-defaults.css"
     },
+    "./theme-fonts": {
+      "default": "./src/styles/theme-fonts.css"
+    },
     "./themes/dark": {
       "default": "./src/styles/themes/dark.css"
     },
@@ -78,6 +81,7 @@
       "default": "./src/styles/themes/bold.css"
     },
     "./themes": {
+      "types": "./src/styles/themes.d.ts",
       "default": "./src/styles/themes.css"
     }
   },
@@ -88,6 +92,7 @@
     "dist",
     "src/styles/slides.css",
     "src/styles/theme-defaults.css",
+    "src/styles/theme-fonts.css",
     "src/styles/themes/dark.css",
     "src/styles/themes/terminal.css",
     "src/styles/themes/editorial.css",
@@ -102,32 +107,32 @@
     "dev": "tsup --watch",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "biome check ."
+    "lint": "eslint . --cache --max-warnings 91"
   },
   "dependencies": {
-    "@base-ui/react": "^1.3.0",
-    "@iconify/react": "^6.0.2",
+    "@base-ui/react": "^1.6.0",
+    "@iconify/react": "^6.0.4",
     "@mdx-js/mdx": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
-    "@tanstack/react-virtual": "^3.14.2",
-    "acorn": "8.17.0",
+    "@tanstack/react-virtual": "^3.14.28",
+    "acorn": "8.19.0",
     "acorn-jsx": "5.3.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "gray-matter": "^4.0.3",
-    "js-yaml": "^4.1.0",
-    "lucide-react": "^1.18.0",
-    "motion": "^12.40.0",
+    "js-yaml": "^5.5.0",
+    "lucide-react": "^1.82.0",
+    "motion": "^13.1.1",
     "remark-gfm": "^4.0.1",
-    "shiki": "^3.23.0",
+    "shiki": "^4.5.0",
+    "sonner": "^2.0.7",
     "tailwind-merge": "^3.6.0",
-    "zustand": "^5.0.0"
+    "zustand": "^5.1.0"
   },
   "peerDependencies": {
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "sonner": "^2.0.7",
-    "vite": "^5 || ^6 || ^7"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.0"
   },
   "peerDependenciesMeta": {
     "vite": {
@@ -135,23 +140,23 @@
     }
   },
   "devDependencies": {
-    "@atom63/biome-config": "workspace:*",
+    "@atom63/eslint-config": "workspace:*",
     "@atom63/tsconfig": "workspace:*",
-    "@biomejs/biome": "2.4.6",
-    "@testing-library/dom": "10.4.1",
-    "@testing-library/jest-dom": "6.9.1",
-    "@testing-library/react": "16.3.2",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "catalog:",
+    "@testing-library/react": "catalog:",
     "@types/js-yaml": "^4.0.9",
-    "@types/node": "^22.10.0",
-    "@types/react": "^19.1.13",
-    "@types/react-dom": "^19.1.9",
-    "@vitejs/plugin-react": "5.1.4",
-    "jsdom": "29.1.1",
-    "react": "^19.1.1",
-    "react-dom": "^19.1.1",
+    "@types/node": "^26.6.11",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "eslint": "10.15.0",
+    "jsdom": "catalog:",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsup": "^8.3.5",
-    "typescript": "~5.8.3",
-    "vite": "^7.1.5",
-    "vitest": "^4.1.8"
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
   }
 }

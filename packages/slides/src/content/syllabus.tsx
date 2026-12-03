@@ -80,16 +80,16 @@ const Meta = ({ duration, audience, format, location, date }: SyllabusMetaProps)
 
     return (
       <div className="flex flex-col gap-4 py-8">
-        <p className="font-medium font-mono text-muted-foreground text-xs uppercase tracking-wider">
+        <p className="text-muted-foreground font-mono text-xs font-medium tracking-wider uppercase">
           At a glance
         </p>
         <div className="grid grid-cols-[auto_1fr] gap-x-10 gap-y-2.5">
           {rows.map(([label, value]) => (
             <Fragment key={label}>
-              <span className="self-baseline pt-px font-medium font-mono text-muted-foreground text-xs uppercase tracking-wider">
+              <span className="text-muted-foreground self-baseline pt-px font-mono text-xs font-medium tracking-wider uppercase">
                 {label}
               </span>
-              <span className="text-[0.9375rem] text-foreground/90 leading-[1.7]">{value}</span>
+              <span className="text-foreground/90 text-[0.9375rem] leading-[1.7]">{value}</span>
             </Fragment>
           ))}
         </div>

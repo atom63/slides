@@ -1,0 +1,50 @@
+# @atom63/slides
+
+## 0.6.1
+
+### Patch Changes
+
+- [#458](https://github.com/atom63/atom63-vite/pull/458) [`edbeaa3`](https://github.com/atom63/atom63-vite/commit/edbeaa33b9c73483b776a995b5a6b0d6571589d2) Thanks [@atom63](https://github.com/atom63)! - Accept Vite 8 in the optional `vite` peer range (`^5 || ^6 || ^7 || ^8`). Projects on Vite 8 no longer get an
+  unmet-peer warning when they install these packages.
+
+## 0.6.0
+
+### Minor Changes
+
+- [#338](https://github.com/atom63/atom63-vite/pull/338) [`e5a00f6`](https://github.com/atom63/atom63-vite/commit/e5a00f65e6b53dbe9e265916ecfa40c83b062807) Thanks [@atom63](https://github.com/atom63)! - Lay the player's mobile bar out as a single toolbar.
+  
+  It previously stacked two rows: secondary actions right-aligned above,
+  navigation below with the page counter floated between edge-pinned arrows. That
+  reads as two strips rather than one control surface, and it spends twice the
+  height on the viewport with the least to give.
+  
+  Position now sits on the left as a status label, actions cluster on the right,
+  and navigation stays its own paired group. Previous and next gain the tooltips
+  their neighbours already had. No props change; hosts that restyle the bar
+  through `SlidesChromeComponents` keep the same substitution points.
+
+## 0.5.0
+
+### Minor Changes
+
+- [#308](https://github.com/atom63/atom63-vite/pull/308) [`b0f4a28`](https://github.com/atom63/atom63-vite/commit/b0f4a285854a92799673d0518799e49998d36fa0) Thanks [@atom63](https://github.com/atom63)! - Restore package-local chrome primitives and add `SlidesUIProvider` / `ui` prop so hosts can inject `@atom63/ui-react` without a hard dependency. Standalone/create-deck keeps working with `theme-defaults` alone.
+
+### Patch Changes
+
+- [#308](https://github.com/atom63/atom63-vite/pull/308) [`b0f4a28`](https://github.com/atom63/atom63-vite/commit/b0f4a285854a92799673d0518799e49998d36fa0) Thanks [@atom63](https://github.com/atom63)! - Polish slide canvas type and media: add `MastheadTitle`, solid bento figure plates, square code blocks, relaxed body leading, antialiased/`font-synthesis: none` on `[data-slide-app]`, route QuoteSlide/captions/timeline through the type scale, and tighten Body/Quote measure.
+
+- [#277](https://github.com/atom63/atom63-vite/pull/277) [`28dc06b`](https://github.com/atom63/atom63-vite/commit/28dc06ba57916dd8a3f18d7a44bc0c638445549c) Thanks [@atom63](https://github.com/atom63)! - Fall back to the host semantic border color for presentation chrome when slide-specific border tokens are not provided.
+
+## 0.4.6
+
+### Patch Changes
+
+- [#253](https://github.com/atom63/atom63-vite/pull/253) [`5f3a502`](https://github.com/atom63/atom63-vite/commit/5f3a5026f3b3b11b6d17587d3c25f5352dc28321) Thanks [@atom63](https://github.com/atom63)! - Move bundled runtime libraries from `peerDependencies` to `dependencies` so the
+  packages self-contain what their components import (e.g. `@atom63/ui`'s
+  `react-day-picker`, `embla-carousel-react`, `vaul`, `sonner`, `react-hook-form`,
+  `zod`, `date-fns`, `input-otp`, `react-resizable-panels`, `@hookform/resolvers`;
+  `motion` for agent/widgets; `sonner` for slides). `react` and `react-dom` remain
+  peers. Consumers no longer need to install these transitive UI libraries
+  themselves. This also let the monorepo disable `auto-install-peers`, which was
+  silently pulling an unused `next` (and vue/svelte/nuxt) subtree via
+  `@vercel/analytics`.

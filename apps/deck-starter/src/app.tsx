@@ -1,5 +1,5 @@
-import { resolveTheme, SlidesPlayer } from '@atom63/slides'
 import type { SlideDeckItem, SlideDeckMeta } from '@atom63/slides'
+import { resolveTheme, SlidesPlayer } from '@atom63/slides'
 import Deck, { frontmatter } from './deck.mdx'
 
 const deck: SlideDeckItem = {

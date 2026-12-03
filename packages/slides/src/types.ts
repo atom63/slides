@@ -1,6 +1,11 @@
 import type { ComponentType, ReactNode } from 'react'
 
+import type { BuiltinTheme } from './content/themes'
+
 export type SlideLayout = 'cover' | 'title' | 'content' | 'split' | 'media-full' | 'quote'
+
+/** Site light/dark force for the 1920×1080 canvas (SlideStage className). */
+export type SlideCanvasTheme = 'auto' | 'dark' | 'light'
 
 export interface SlideDeckMeta {
   date: string
@@ -12,12 +17,19 @@ export interface SlideDeckMeta {
   locked?: boolean
   preset?: string
   /**
-   * Deck theme. `'auto'` (the default) inherits the site theme so the deck
-   * follows the user's current setting. `'dark'` / `'light'` force the canvas
-   * regardless of the site theme.
+   * Deck theme from frontmatter.
+   * - `'auto'` (default): inherit the host site theme on the canvas
+   * - `'light'` / `'dark'`: force canvas light/dark classes
+   * - Builtin names (`terminal`, `neon`, …): activate `[data-slides-theme]` CSS
    */
-  theme?: 'auto' | 'dark' | 'light'
+  theme?: SlideCanvasTheme | BuiltinTheme
   title: string
+}
+
+/** Resolve the canvas class theme; builtin skins fall back to site inheritance. */
+export function resolveCanvasTheme(theme: SlideDeckMeta['theme']): SlideCanvasTheme {
+  if (theme === 'light' || theme === 'dark' || theme === 'auto') return theme
+  return 'auto'
 }
 
 export interface SlideDeckItem {

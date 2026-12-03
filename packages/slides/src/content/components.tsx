@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { useSlideRenderMode } from '../stores/render-mode'
 import type { SlideLayout } from '../types'
+import { DeferredImage } from './deferred-image'
 
 const layoutClasses: Record<SlideLayout, string> = {
   cover:
@@ -51,7 +52,7 @@ Slide.displayName = 'Slide'
 /** Small uppercase label — monospace, tracked-out. */
 export function Overline({ children }: { children: ReactNode }) {
   return (
-    <p className="mb-6 font-medium font-mono text-muted-foreground/60 text-sm uppercase tracking-[0.25em]">
+    <p className="text-muted-foreground/60 mb-6 font-mono text-sm font-medium tracking-[0.25em] uppercase">
       {children}
     </p>
   )
@@ -70,7 +71,7 @@ export function Caption({
 }) {
   return (
     <p
-      className={`mt-8 font-mono text-muted-foreground/40 text-sm tracking-wider ${reveal ? 'reveal' : ''}`}
+      className={`text-muted-foreground/40 mt-8 font-mono text-sm tracking-wider ${reveal ? 'reveal' : ''}`}
       style={
         reveal && index !== undefined
           ? ({ '--stagger-index': String(index) } as CSSProperties)
@@ -85,14 +86,14 @@ Caption.displayName = 'Caption'
 
 /** Thin decorative line — not a slide break. */
 export function Divider() {
-  return <div className="my-8 h-px w-16 bg-muted-foreground/20" />
+  return <div className="bg-muted-foreground/20 my-8 h-px w-16" />
 }
 Divider.displayName = 'Divider'
 
 /** Large numeral — monospace display number. */
 export function SlideNumber({ children }: { children: ReactNode }) {
   return (
-    <span className="font-light font-mono text-8xl text-muted-foreground/15 leading-none tracking-tighter">
+    <span className="text-muted-foreground/15 font-mono text-8xl leading-none font-light tracking-tighter">
       {children}
     </span>
   )
@@ -114,7 +115,13 @@ export function SlideImage({
     ? 'size-full object-cover'
     : 'max-h-[700px] max-w-full rounded-lg object-contain'
   return (
-    <img alt={alt} className={`${base} ${className ?? ''}`} height={700} src={src} width={1200} />
+    <DeferredImage
+      alt={alt}
+      className={`${base} ${className ?? ''}`}
+      height={700}
+      src={src}
+      width={1200}
+    />
   )
 }
 SlideImage.displayName = 'SlideImage'
@@ -134,8 +141,8 @@ export function SlideVideo({
     ? 'size-full object-cover'
     : 'max-h-[700px] max-w-full rounded-lg object-contain'
   return (
-    <video autoPlay className={`${base} ${className ?? ''}`} loop muted playsInline>
-      <source src={src} />
+    <video autoPlay className={`${base} ${className ?? ''}`} loop muted playsInline preload="none">
+      <source data-deferred-src={src} />
       <track kind="captions" label={alt} />
     </video>
   )

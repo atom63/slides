@@ -14,7 +14,7 @@ const JsxParser = Parser.extend(jsx())
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
-// biome-ignore lint/suspicious/noExplicitAny: acorn AST nodes are untyped
+// `any` is deliberate: acorn ships no types for its AST nodes.
 type AnyNode = any
 
 /**
@@ -26,8 +26,7 @@ type AnyNode = any
  * element's source offsets stay identical to the original block — which
  * `serialize-slot` relies on for span-based, byte-preserving edits.
  */
-const IMPORT_RE =
-  /^[ \t]*import\b[\s\S]*?(?:from\s*['"][^'"]*['"]|['"][^'"]*['"])[ \t]*;?[ \t]*$/gm
+const IMPORT_RE = /^[ \t]*import\b[\s\S]*?(?:from\s*['"][^'"]*['"]|['"][^'"]*['"])[ \t]*;?[ \t]*$/gm
 
 function blankImports(block: string): string {
   return block.replace(IMPORT_RE, m => m.replace(/[^\n]/g, ' '))
@@ -132,7 +131,10 @@ export function parseSlide(block: string): ParsedSlide {
     // only string Literals are permitted; anything else → opaque.
     if (attrValue === null) {
       // bare attribute (boolean shorthand) — not a string literal
-      return { kind: 'opaque', reason: `attribute "${attrName}" has no string value (boolean shorthand)` }
+      return {
+        kind: 'opaque',
+        reason: `attribute "${attrName}" has no string value (boolean shorthand)`,
+      }
     }
     if (attrValue.type !== 'Literal' || typeof attrValue.value !== 'string') {
       return {

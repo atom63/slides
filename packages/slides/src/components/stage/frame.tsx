@@ -67,7 +67,7 @@ function SlideFrameComponent({
       {/* Top-left: section label */}
       <div className="absolute" style={{ left: px, top: pt }}>
         {section && (
-          <span className="font-medium font-mono text-muted-foreground text-xs uppercase tabular-nums tracking-[0.22em]">
+          <span className="text-muted-foreground font-mono text-xs font-medium tracking-[0.22em] uppercase tabular-nums">
             ■ {section}
           </span>
         )}
@@ -75,11 +75,11 @@ function SlideFrameComponent({
 
       {/* Top-right: slide counter */}
       <div className="absolute flex items-baseline gap-1" style={{ right: px, top: pt }}>
-        <span className="font-mono text-muted-foreground text-xs tabular-nums tracking-[0.1em]">
+        <span className="text-muted-foreground font-mono text-xs tracking-[0.1em] tabular-nums">
           {current}
         </span>
-        <span className="font-mono text-muted-foreground text-xs">/</span>
-        <span className="font-mono text-muted-foreground text-xs tabular-nums tracking-[0.1em]">
+        <span className="text-muted-foreground font-mono text-xs">/</span>
+        <span className="text-muted-foreground font-mono text-xs tracking-[0.1em] tabular-nums">
           {total}
         </span>
       </div>
@@ -100,10 +100,10 @@ function SlideFrameComponent({
 
       {/* Bottom-left: deck title with a hairline rule above it */}
       <div className="absolute flex items-center gap-3" style={{ bottom: pb, left: px, right: px }}>
-        <span className="font-mono text-muted-foreground text-xs uppercase tabular-nums tracking-[0.2em]">
+        <span className="text-muted-foreground font-mono text-xs tracking-[0.2em] uppercase tabular-nums">
           {deckTitle}
         </span>
-        <div className="h-px flex-1 bg-foreground/10" />
+        <div className="bg-foreground/10 h-px flex-1" />
       </div>
     </div>
   )

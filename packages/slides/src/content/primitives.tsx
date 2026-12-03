@@ -17,6 +17,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { useEffect, useMemo, useRef } from 'react'
 import { useShikiHighlight } from '../hooks/use-shiki-highlight'
 import { useSlidePadding } from '../stores/config-store'
+import { DeferredImage } from './deferred-image'
 
 // =============================================================================
 // LAYOUT PRIMITIVES
@@ -205,7 +206,7 @@ export function Grid({
     <div className={`flex min-h-0 flex-1 flex-col ${gapClasses.md}`}>
       {hasHeader && (
         <div
-          className={`shrink-0 ${ruled ? 'border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)] pt-4' : ''}`}
+          className={`shrink-0 ${ruled ? 'border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-4' : ''}`}
         >
           <Stack gap="xs">
             {label && <Label>{label}</Label>}
@@ -214,7 +215,7 @@ export function Grid({
         </div>
       )}
       <div
-        className={`grid min-h-0 flex-1 transition-[gap] duration-300 ease-out ${gapClasses[resolvedGap]} [&>*]:min-h-0`}
+        className={`grid min-h-0 flex-1 ${gapClasses[resolvedGap]} [&>*]:min-h-0`}
         style={{
           gridTemplateColumns: `repeat(${String(cols)}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${String(rows)}, minmax(0, 1fr))`,
@@ -230,9 +231,14 @@ type CellVariant = 'none' | 'muted' | 'outline' | 'accent' | 'rule' | 'frame' | 
 type CellPadding = 'none' | 'sm' | 'md' | 'lg'
 type CellOverflow = 'hidden' | 'visible'
 
+// Single source for the "muted plate" fill so Cell / Box / Highlight read as one
+// surface instead of three different densities of two different tokens.
+const MUTED_SURFACE_FILL =
+  'bg-[color-mix(in_oklch,var(--theme-slide-surface,var(--card))_60%,transparent)]'
+
 const cellVariantClasses: Record<CellVariant, string> = {
   none: '',
-  muted: 'bg-[color-mix(in_oklch,var(--theme-slide-surface,var(--card))_60%,transparent)]',
+  muted: MUTED_SURFACE_FILL,
   outline: 'border border-foreground/20',
   frame: 'border border-foreground/20',
   rule: 'border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] border-t-[length:var(--theme-slide-rule-width,1px)]',
@@ -246,6 +252,55 @@ const cellPaddingClasses: Record<CellPadding, string> = {
   sm: 'p-4',
   md: 'p-6',
   lg: 'p-10',
+}
+
+// Inverted ("on-fill") surfaces. An accent/solid plate flips its OWN text, but
+// its token-driven children (muted Label, secondary Body, muted Badge, accent
+// text) would otherwise keep dark-surface values and go low-contrast or render
+// as a dark plate floating on the fill. These var sets remap the surface tokens
+// for the subtree so any child adapts.
+const ACCENT_FOREGROUND = 'var(--theme-slide-accent-foreground, var(--primary-foreground))'
+const SOLID_FOREGROUND = 'var(--background)'
+
+function inversionVarSet(fg: string): Record<string, string> {
+  return {
+    '--foreground': fg,
+    '--muted-foreground': `color-mix(in oklch, ${fg} 75%, transparent)`,
+    '--theme-slide-muted': `color-mix(in oklch, ${fg} 75%, transparent)`,
+    '--muted': `color-mix(in oklch, ${fg} 16%, transparent)`,
+  }
+}
+
+const invertedSurfaceVars: Record<'accent' | 'solid', Record<string, string>> = {
+  // Also remap the accent token itself: accent-colored children on an accent
+  // fill would be signal-on-signal (invisible) — fall them back to the foreground.
+  accent: {
+    ...inversionVarSet(ACCENT_FOREGROUND),
+    '--theme-slide-accent': ACCENT_FOREGROUND,
+    '--primary': ACCENT_FOREGROUND,
+  },
+  solid: inversionVarSet(SOLID_FOREGROUND),
+}
+
+/**
+ * Scopes the inverted-surface token remap to `children`. Uses `display:contents`
+ * so it adds no box and never disturbs the parent's flex/grid layout — it exists
+ * purely to carry CSS variables. Wrap the CONTENT of an accent/solid container,
+ * never the painted element itself, so the fill (`solid`'s `bg-foreground`,
+ * accent's `--theme-slide-accent`) still resolves against the OUTER tokens.
+ */
+function InvertedSurface({ kind, children }: { kind: 'accent' | 'solid'; children: ReactNode }) {
+  return <div style={{ display: 'contents', ...invertedSurfaceVars[kind] }}>{children}</div>
+}
+
+function invertedKindFor(variant: string): 'accent' | 'solid' | null {
+  if (variant === 'accent') {
+    return 'accent'
+  }
+  if (variant === 'solid') {
+    return 'solid'
+  }
+  return null
 }
 
 /**
@@ -296,6 +351,8 @@ export function Cell({
   const clampedColSpan = colSpan === undefined ? undefined : Math.max(1, colSpan)
   const clampedRowSpan = rowSpan === undefined ? undefined : Math.max(1, rowSpan)
 
+  const invertedKind = invertedKindFor(variant)
+
   const style: CSSProperties = {
     gridColumnStart: colStart,
     gridRowStart: rowStart,
@@ -305,10 +362,10 @@ export function Cell({
 
   return (
     <div
-      className={`flex min-h-0 flex-col transition-[padding] duration-300 ease-out ${cellVariantClasses[variant]} ${cellPaddingClasses[resolvedPadding]} ${rulePadTop} ${roundedClass} ${overflowClass}`}
+      className={`flex min-h-0 flex-col ${cellVariantClasses[variant]} ${cellPaddingClasses[resolvedPadding]} ${rulePadTop} ${roundedClass} ${overflowClass}`}
       style={style}
     >
-      {children}
+      {invertedKind ? <InvertedSurface kind={invertedKind}>{children}</InvertedSurface> : children}
     </div>
   )
 }
@@ -395,7 +452,7 @@ const textAlignClasses: Record<TextAlign, string> = {
 
 const textColorClasses: Record<TextColor, string> = {
   default: 'text-foreground',
-  secondary: 'text-foreground/55',
+  secondary: 'text-foreground/70',
   muted: 'text-[var(--theme-slide-muted,var(--muted-foreground))]',
   accent: 'text-[var(--theme-slide-accent,var(--primary))]',
   inherit: '',
@@ -415,14 +472,15 @@ const textWeightClasses: Record<TextWeight, string> = {
  * Size props exist only where the role legitimately has tiers.
  *
  * Ramp:
- *   Label        18   mono/sans medium, upper, tracked   — annotation / eyebrow
+ *   Label        20   mono/sans medium, upper, tracked   — annotation / eyebrow
  *   Mono         20 / 28 / 40                             — inline technical
- *   Body         22 / 28 / 36                             — paragraphs
- *   Subtitle     44   sans medium                         — sub-head under Title
- *   Quote        40 / 72   serif italic                   — pull quote (sm inline, lg full-slide)
+ *   Body         22 / 28 / 34                             — paragraphs
+ *   Subtitle     48   sans medium                         — sub-head under Title
+ *   Quote        40 / 72 / 96   serif italic              — pull quote (sm / lg / xl full-slide)
  *   Title        72   sans medium                         — slide head (content below)
- *   Display      72 / 112 / 180   sans light              — hero numerals / decorative words
+ *   Display      64 / 104 / 180   sans light              — hero numerals / decorative words
  *   Headline     128   sans medium                        — full-slide statement
+ *   MastheadTitle 160  sans semibold                      — cover / closing bookend title
  *
  * Weight discipline: Swiss hierarchy is driven by weight shifts within a
  * shared size more than by size itself. The `weight` prop on Body /
@@ -432,8 +490,8 @@ const textWeightClasses: Record<TextWeight, string> = {
  */
 
 const displaySizeClasses = {
-  sm: 'text-[calc(72px*var(--slide-type-scale,1))]',
-  md: 'text-[calc(112px*var(--slide-type-scale,1))]',
+  sm: 'text-[calc(64px*var(--slide-type-scale,1))]',
+  md: 'text-[calc(104px*var(--slide-type-scale,1))]',
   lg: 'text-[calc(180px*var(--slide-type-scale,1))]',
 } as const
 
@@ -445,9 +503,9 @@ const displayWeightClasses = {
 } as const
 
 const bodySizeClasses = {
-  sm: 'text-[calc(22px*var(--slide-type-scale,1))] leading-[1.5]',
-  md: 'text-[calc(28px*var(--slide-type-scale,1))] leading-[1.45]',
-  lg: 'text-[calc(36px*var(--slide-type-scale,1))] leading-[1.35]',
+  sm: 'text-[calc(22px*var(--slide-type-scale,1))] leading-[1.55]',
+  md: 'text-[calc(28px*var(--slide-type-scale,1))] leading-[1.5]',
+  lg: 'text-[calc(34px*var(--slide-type-scale,1))] leading-[1.42]',
 } as const
 
 const monoSizeClasses = {
@@ -475,7 +533,7 @@ export function Display({
 }) {
   return (
     <div
-      className={`text-balance break-words tabular-nums leading-[0.85] tracking-[-0.035em] ${displayWeightClasses[weight]} ${displaySizeClasses[size]} ${textAlignClasses[align]} ${textColorClasses[color]}`}
+      className={`leading-[0.85] tracking-[-0.035em] text-balance break-words tabular-nums ${displayWeightClasses[weight]} ${displaySizeClasses[size]} ${textAlignClasses[align]} ${textColorClasses[color]}`}
     >
       {children}
     </div>
@@ -499,10 +557,35 @@ export function Headline({
 }) {
   return (
     <div
-      className={`text-balance break-words text-[calc(128px*var(--slide-type-scale,1))] leading-[0.95] tracking-[-0.025em] ${textWeightClasses[weight]} ${textAlignClasses[align]} ${textColorClasses[color]}`}
+      className={`text-[calc(128px*var(--slide-type-scale,1))] leading-[1.05] tracking-[-0.025em] text-balance break-words ${textWeightClasses[weight]} ${textAlignClasses[align]} ${textColorClasses[color]}`}
     >
       {children}
     </div>
+  )
+}
+
+/**
+ * Cover / closing masthead title. Authored bookend type — larger than
+ * `Headline` (128), tighter than decorative `Display lg` (180 light).
+ * Always 160px semibold. Prefer this over raw `<h1>` in templates.
+ */
+export function MastheadTitle({
+  children,
+  align = 'left',
+  color = 'default',
+  className,
+}: {
+  children: ReactNode
+  align?: TextAlign
+  color?: TextColor
+  className?: string
+}) {
+  return (
+    <h1
+      className={`min-w-0 text-[calc(160px*var(--slide-type-scale,1))] leading-[0.85] font-semibold tracking-[-0.04em] text-balance break-words ${textAlignClasses[align]} ${textColorClasses[color]} ${className ?? ''}`}
+    >
+      {children}
+    </h1>
   )
 }
 
@@ -523,7 +606,7 @@ export function Title({
 }) {
   return (
     <div
-      className={`text-balance break-words text-[calc(72px*var(--slide-type-scale,1))] leading-[1.05] tracking-[-0.02em] ${textWeightClasses[weight]} ${textAlignClasses[align]} ${textColorClasses[color]}`}
+      className={`text-[calc(72px*var(--slide-type-scale,1))] leading-[1.05] tracking-[-0.02em] text-balance break-words ${textWeightClasses[weight]} ${textAlignClasses[align]} ${textColorClasses[color]}`}
     >
       {children}
     </div>
@@ -532,7 +615,7 @@ export function Title({
 
 /**
  * Sub-head under a Title, or a section label that still needs to read
- * as type (not a Label). Always 44px. Color defaults to foreground —
+ * as type (not a Label). Always 48px. Color defaults to foreground —
  * pass `color="muted"` for quieter sub-heads.
  */
 export function Subtitle({
@@ -548,7 +631,7 @@ export function Subtitle({
 }) {
   return (
     <div
-      className={`text-balance break-words text-[calc(44px*var(--slide-type-scale,1))] leading-[1.15] tracking-[-0.015em] ${textWeightClasses[weight]} ${textAlignClasses[align]} ${textColorClasses[color]}`}
+      className={`text-[calc(48px*var(--slide-type-scale,1))] leading-[1.14] tracking-[-0.015em] text-balance break-words ${textWeightClasses[weight]} ${textAlignClasses[align]} ${textColorClasses[color]}`}
     >
       {children}
     </div>
@@ -575,7 +658,7 @@ export function Body({
 }) {
   return (
     <div
-      className={`text-pretty break-words ${reveal ? 'reveal' : ''} ${textWeightClasses[weight]} ${bodySizeClasses[size]} ${textAlignClasses[align]} ${textColorClasses[color]}`}
+      className={`max-w-[65ch] text-pretty break-words ${reveal ? 'reveal' : ''} ${textWeightClasses[weight]} ${bodySizeClasses[size]} ${textAlignClasses[align]} ${textColorClasses[color]}`}
       style={
         reveal && index !== undefined
           ? ({ '--stagger-index': String(index) } as CSSProperties)
@@ -624,7 +707,7 @@ export function BodyLines({
 }
 
 /**
- * Small uppercase annotation. One size only (18px). Use for eyebrows,
+ * Small uppercase annotation. One size only (20px). Use for eyebrows,
  * figure captions, section markers, attribution lines.
  *
  * `orientation="vertical"` sets the label in the margin, running
@@ -652,7 +735,7 @@ export function Label({
     orientation === 'vertical' ? '[writing-mode:vertical-rl] [transform:rotate(180deg)]' : ''
   return (
     <span
-      className={`font-medium text-[calc(18px*var(--slide-type-scale,1))] uppercase tabular-nums tracking-[0.18em] ${reveal ? 'reveal' : ''} ${fontClass} ${orientClass} ${textAlignClasses[align]} ${textColorClasses[color]}`}
+      className={`text-[calc(20px*var(--slide-type-scale,1))] font-medium tracking-[0.16em] uppercase tabular-nums ${reveal ? 'reveal' : ''} ${fontClass} ${orientClass} ${textAlignClasses[align]} ${textColorClasses[color]}`}
       style={
         reveal && index !== undefined
           ? ({ '--stagger-index': String(index) } as CSSProperties)
@@ -701,7 +784,7 @@ export function Mono({
  */
 export function InlineCode({ children }: { children: ReactNode }) {
   return (
-    <code className="rounded bg-foreground/10 px-[0.3em] py-[0.1em] font-mono text-[0.85em] text-foreground/90">
+    <code className="bg-foreground/10 text-foreground/90 px-[0.3em] py-[0.1em] font-mono text-[0.85em]">
       {children}
     </code>
   )
@@ -710,16 +793,19 @@ export function InlineCode({ children }: { children: ReactNode }) {
 const quoteTextClasses = {
   sm: 'text-[calc(40px*var(--slide-type-scale,1))] leading-[1.35]',
   lg: 'text-[calc(72px*var(--slide-type-scale,1))] leading-[1.15] tracking-[-0.01em]',
+  /** Full-slide `QuoteSlide` — between `lg` and masthead display. */
+  xl: 'text-[calc(96px*var(--slide-type-scale,1))] leading-[1.1] tracking-[-0.015em] text-balance',
 } as const
 
 const quoteGlyphClasses = {
   sm: 'absolute -top-12 -left-8 text-[calc(200px*var(--slide-type-scale,1))]',
   lg: 'absolute -top-[120px] -left-10 text-[calc(240px*var(--slide-type-scale,1))]',
+  xl: 'absolute -top-[140px] -left-12 text-[calc(280px*var(--slide-type-scale,1))]',
 } as const
 
 /**
  * Pull quote. `sm` for inline quotes inside a content slide, `lg` for a
- * full-slide pull quote.
+ * large in-slide pull, `xl` for the full-slide `QuoteSlide` template.
  *
  * The decorative open-quote glyph is positioned with a negative offset
  * so it sits just outside the text block — beautiful inline but liable
@@ -735,11 +821,13 @@ export function Quote({
 }: {
   children: ReactNode
   attribution?: string
-  size?: 'sm' | 'lg'
+  size?: 'sm' | 'lg' | 'xl'
   decorated?: boolean
 }) {
   return (
-    <blockquote className="wrap-break-word relative max-w-[1200px]">
+    <blockquote
+      className={`relative wrap-break-word ${size === 'xl' ? 'max-w-[50ch]' : 'max-w-[65ch]'}`}
+    >
       {decorated && (
         <span
           aria-hidden="true"
@@ -749,13 +837,17 @@ export function Quote({
         </span>
       )}
       <div
-        className={`relative text-pretty font-instrument-serif text-[var(--theme-slide-quote-color,color-mix(in_oklch,var(--foreground)_90%,transparent))] italic ${quoteTextClasses[size]}`}
+        className={`font-instrument-serif relative text-pretty text-[var(--theme-slide-quote-color,color-mix(in_oklch,var(--foreground)_90%,transparent))] italic ${quoteTextClasses[size]}`}
       >
         {children}
       </div>
       {attribution && (
-        <footer className="mt-10 flex items-center gap-4">
-          <div className="h-px w-16 bg-foreground/25" />
+        // Matches QuoteSlide's attribution chrome (em-dash under a full hairline)
+        // so the two quote treatments read as one system.
+        <footer className="mt-10 flex items-baseline gap-6 border-t-[length:var(--theme-slide-rule-width,1px)] border-[color:var(--theme-slide-rule-color,color-mix(in_oklch,var(--foreground)_25%,transparent))] pt-4">
+          <span aria-hidden="true" className="text-foreground/40">
+            <Label color="muted">—</Label>
+          </span>
           <Label color="muted">{attribution}</Label>
         </footer>
       )}
@@ -797,14 +889,14 @@ function SlideCodeBlockRuntime({ code, language }: { code: string; language: str
   if (!html) {
     return (
       <pre className="overflow-x-auto p-6">
-        <code className="font-mono text-foreground/40">{code}</code>
+        <code className="text-foreground/40 font-mono">{code}</code>
       </pre>
     )
   }
   return (
     <div
       className="[&_pre]:overflow-x-auto [&_pre]:bg-transparent! [&_pre]:p-6"
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: trusted Shiki output
+      // Safe: this HTML is Shiki's own syntax-highlighter output, not user input.
       dangerouslySetInnerHTML={{ __html: html }}
     />
   )
@@ -836,10 +928,10 @@ export function SlideCodeBlock({
   dataTheme?: string
 }) {
   return (
-    <div className="overflow-hidden rounded-lg border border-[color:var(--theme-slide-code-border,color-mix(in_oklch,var(--foreground)_10%,transparent))] bg-[var(--theme-slide-code-bg,var(--card))] font-mono leading-[1.65] [--code-size:calc(20px*var(--slide-type-scale,1))] [font-size:var(--code-size)]">
+    <div className="overflow-hidden border border-[color:var(--theme-slide-code-border,color-mix(in_oklch,var(--foreground)_10%,transparent))] bg-[var(--theme-slide-code-bg,var(--card))] font-mono [font-size:var(--code-size)] leading-[1.65] [--code-size:calc(20px*var(--slide-type-scale,1))]">
       {language && (
-        <div className="border-[color:var(--theme-slide-code-border,color-mix(in_oklch,var(--foreground)_10%,transparent))] border-b px-5 py-2.5">
-          <span className="font-mono text-[calc(11px*var(--slide-type-scale,1))] text-muted-foreground uppercase tracking-[0.12em]">
+        <div className="border-b border-[color:var(--theme-slide-code-border,color-mix(in_oklch,var(--foreground)_10%,transparent))] px-5 py-2.5">
+          <span className="text-muted-foreground font-mono text-[calc(11px*var(--slide-type-scale,1))] tracking-[0.12em] uppercase">
             {language}
           </span>
         </div>
@@ -881,7 +973,7 @@ export function Image({
   const roundedClass = rounded ? 'rounded-xl' : ''
 
   const img = (
-    <img
+    <DeferredImage
       alt={alt}
       className={`${sizeClasses} ${mediaFitClasses[fit]} ${roundedClass} ${className ?? ''}`}
       height={800}
@@ -905,7 +997,7 @@ export function Image({
   return (
     <figure className="flex min-h-0 flex-col gap-3">
       {media}
-      <figcaption className="font-medium font-mono text-[calc(18px*var(--slide-type-scale,1))] text-muted-foreground uppercase tabular-nums tracking-[0.18em]">
+      <figcaption className="text-muted-foreground font-mono text-[calc(18px*var(--slide-type-scale,1))] font-medium tracking-[0.18em] uppercase tabular-nums">
         {caption}
       </figcaption>
     </figure>
@@ -979,10 +1071,10 @@ export function Video({
       muted={muted}
       playsInline
       poster={poster}
-      preload="metadata"
+      preload="none"
       ref={videoRef}
     >
-      <source src={src} />
+      <source data-deferred-src={src} />
       <track default kind="captions" srcLang="en" />
     </video>
   )
@@ -1002,7 +1094,7 @@ export function Video({
   return (
     <figure className="flex min-h-0 flex-col gap-3">
       {media}
-      <figcaption className="font-medium font-mono text-[calc(18px*var(--slide-type-scale,1))] text-muted-foreground uppercase tabular-nums tracking-[0.18em]">
+      <figcaption className="text-muted-foreground font-mono text-[calc(18px*var(--slide-type-scale,1))] font-medium tracking-[0.18em] uppercase tabular-nums">
         {caption}
       </figcaption>
     </figure>
@@ -1042,7 +1134,7 @@ export function Avatar({
   size?: 'sm' | 'md' | 'lg' | 'xl'
 }) {
   return (
-    <img
+    <DeferredImage
       alt={alt}
       className={`rounded-full object-cover ${avatarSizeClasses[size]}`}
       height={192}
@@ -1060,7 +1152,7 @@ type BoxVariant = 'default' | 'muted' | 'outline' | 'accent' | 'solid'
 
 const boxVariantClasses: Record<BoxVariant, string> = {
   default: 'bg-[var(--theme-slide-surface,var(--card))]',
-  muted: 'bg-muted/50',
+  muted: MUTED_SURFACE_FILL,
   outline: 'border border-foreground/20',
   accent:
     'bg-[var(--theme-slide-accent,var(--primary))] text-[var(--theme-slide-accent-foreground,var(--primary-foreground))]',
@@ -1078,21 +1170,21 @@ const badgeVariantClasses = {
   muted: 'bg-muted text-muted-foreground',
   accent:
     'bg-[var(--theme-slide-accent,var(--primary))] text-[var(--theme-slide-accent-foreground,var(--primary-foreground))]',
-  outline: 'border border-foreground/25 text-foreground',
+  outline: 'border border-foreground/20 text-foreground',
   solid: 'bg-foreground text-background',
 } as const
 
 const highlightVariantClasses = {
   accent:
     'bg-[var(--theme-slide-accent,var(--primary))] text-[var(--theme-slide-accent-foreground,var(--primary-foreground))]',
-  muted: 'bg-muted/30 border border-foreground/15',
-  frame: 'border border-foreground/25',
+  muted: `${MUTED_SURFACE_FILL} border border-foreground/20`,
+  frame: 'border border-foreground/20',
 } as const
 
 const colorBlockColorClasses = {
-  primary:
+  accent:
     'bg-[var(--theme-slide-accent,var(--primary))] text-[var(--theme-slide-accent-foreground,var(--primary-foreground))]',
-  foreground: 'bg-foreground text-background',
+  solid: 'bg-foreground text-background',
 } as const
 
 const colorBlockPaddingClasses = {
@@ -1116,11 +1208,12 @@ export function Box({
   rounded?: boolean
   className?: string
 }) {
+  const invertedKind = invertedKindFor(variant)
   return (
     <div
       className={`${boxVariantClasses[variant]} ${boxPaddingClasses[padding]} ${rounded ? 'rounded-xl' : ''} ${className}`}
     >
-      {children}
+      {invertedKind ? <InvertedSurface kind={invertedKind}>{children}</InvertedSurface> : children}
     </div>
   )
 }
@@ -1164,7 +1257,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center px-3 py-1 font-medium font-mono text-[calc(18px*var(--slide-type-scale,1))] uppercase tabular-nums tracking-[0.12em] ${badgeVariantClasses[variant]}`}
+      className={`inline-flex items-center px-3 py-1 font-mono text-[calc(18px*var(--slide-type-scale,1))] font-medium tracking-[0.18em] uppercase tabular-nums ${badgeVariantClasses[variant]}`}
     >
       {children}
     </span>
@@ -1179,7 +1272,15 @@ export function Highlight({
   children: ReactNode
   variant?: 'accent' | 'muted' | 'frame'
 }) {
-  return <div className={`p-8 ${highlightVariantClasses[variant]}`}>{children}</div>
+  return (
+    <div className={`p-10 ${highlightVariantClasses[variant]}`}>
+      {variant === 'accent' ? (
+        <InvertedSurface kind="accent">{children}</InvertedSurface>
+      ) : (
+        children
+      )}
+    </div>
+  )
 }
 
 /**
@@ -1190,12 +1291,12 @@ export function Highlight({
  */
 export function ColorBlock({
   children,
-  color = 'primary',
+  color = 'accent',
   padding = 'md',
   className = '',
 }: {
   children?: ReactNode
-  color?: 'primary' | 'foreground'
+  color?: 'accent' | 'solid'
   padding?: 'none' | 'sm' | 'md' | 'lg'
   className?: string
 }) {
@@ -1203,7 +1304,7 @@ export function ColorBlock({
     <span
       className={`inline-block ${colorBlockColorClasses[color]} ${colorBlockPaddingClasses[padding]} ${className}`}
     >
-      {children}
+      <InvertedSurface kind={color}>{children}</InvertedSurface>
     </span>
   )
 }
@@ -1228,7 +1329,7 @@ export function FigureMark({
 }) {
   return (
     <span
-      className={`inline-flex items-baseline gap-2 font-medium font-mono text-[calc(14px*var(--slide-type-scale,1))] text-foreground/70 uppercase tabular-nums tracking-[0.2em] ${className}`}
+      className={`text-foreground/70 inline-flex items-baseline gap-2 font-mono text-[calc(14px*var(--slide-type-scale,1))] font-medium tracking-[0.2em] uppercase tabular-nums ${className}`}
     >
       <span>{prefix}</span>
       <span>{padFigure(register)}</span>
@@ -1265,7 +1366,7 @@ export function SectionMarker({
       <Label color="muted" orientation="vertical">
         {caption ?? '■'}
       </Label>
-      <span className="font-light text-[calc(280px*var(--slide-type-scale,1))] text-foreground tabular-nums leading-[0.8] tracking-[-0.05em]">
+      <span className="text-foreground text-[calc(280px*var(--slide-type-scale,1))] leading-[0.8] font-light tracking-[-0.05em] tabular-nums">
         {number}
       </span>
     </div>
@@ -1318,7 +1419,7 @@ export function Item({
 }) {
   return (
     <li
-      className={`text-pretty text-[calc(28px*var(--slide-type-scale,1))] text-foreground/70 leading-[1.45] ${reveal ? 'reveal' : ''}`}
+      className={`text-foreground/70 text-[calc(28px*var(--slide-type-scale,1))] leading-[1.5] text-pretty ${reveal ? 'reveal' : ''}`}
       style={
         reveal && index !== undefined
           ? ({ '--stagger-index': String(index) } as CSSProperties)
@@ -1402,13 +1503,14 @@ export function Live({ children }: { children: ReactNode }) {
 Live.displayName = 'Live'
 
 /**
- * Demo — renders an interactive React component inside an ExampleContainer-
- * style frame (dot-grid background, border, rounded corners) sized like an
- * image slot on a slide.
+ * Demo — renders an interactive React component inside a hard-edged
+ * ExampleContainer-style frame (dot-grid background, hairline border)
+ * sized like an image slot on a slide.
  *
  * The component always renders at natural browser scale regardless of the
  * slide stage zoom (via the `Live` counter-scale technique). The frame
- * matches the proportions and layout behaviour of `<Image>`.
+ * matches the proportions and layout behaviour of `<Image>` — square
+ * corners by default, same as other canvas media.
  *
  * ```mdx
  * {/* Same panel slot as <Image> *\/}

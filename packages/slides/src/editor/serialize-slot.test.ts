@@ -69,12 +69,12 @@ test('value with both quote types uses &quot; in double-quoted attribute', () =>
  * in `attr.value.value`, so this directly tests what a JSX runtime would see.
  */
 function readAttrViaAcorn(block: string, attrName: string): string | null {
-  // biome-ignore lint/suspicious/noExplicitAny: acorn AST nodes are untyped
+  // acorn AST nodes are untyped
   const element: any = findTemplateElement(block)
   if (element === null) return null
-  // biome-ignore lint/suspicious/noExplicitAny: acorn AST nodes are untyped
+  // acorn AST nodes are untyped
   const attr = (element.openingElement.attributes ?? []).find(
-    // biome-ignore lint/suspicious/noExplicitAny: acorn AST nodes are untyped
+    // acorn AST nodes are untyped
     (a: any) => a.type === 'JSXAttribute' && a.name?.name === attrName
   )
   if (!attr || attr.value?.type !== 'Literal') return null
@@ -82,14 +82,14 @@ function readAttrViaAcorn(block: string, attrName: string): string | null {
 }
 
 const CORPUS: string[] = [
-  'a &quot; b',        // pre-existing entity reference — must not double-decode
-  'x & y',            // bare ampersand
-  'a "q" b',          // double quote only
-  "a 'q' b",          // single quote only
-  '1 < 2',            // less-than (no escaping needed but must survive)
-  'line\nbreak',      // newline inside value
-  'emoji ✦',          // non-ASCII unicode
-  '&amp; "q" \'r\'',  // mixed: &amp; literal + both quote types
+  'a &quot; b', // pre-existing entity reference — must not double-decode
+  'x & y', // bare ampersand
+  'a "q" b', // double quote only
+  "a 'q' b", // single quote only
+  '1 < 2', // less-than (no escaping needed but must survive)
+  'line\nbreak', // newline inside value
+  'emoji ✦', // non-ASCII unicode
+  '&amp; "q" \'r\'', // mixed: &amp; literal + both quote types
 ]
 
 test('entity round-trip: setProp→acorn decode equals original value for all corpus entries', () => {

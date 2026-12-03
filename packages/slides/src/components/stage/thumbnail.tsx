@@ -1,5 +1,6 @@
 import type { RefObject } from 'react'
-import { memo, useLayoutEffect, useRef } from 'react'
+import { memo, useCallback, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
+import { hasImageSrcLoaded, subscribeImageMediaCache } from '../../lib/media-cache'
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from './dimensions'
 
 /** Extract the target slide's root element from the source container. */
@@ -32,7 +33,7 @@ function extractSlideElement(source: HTMLElement, targetSlide: number): HTMLElem
  * frame couldn't be captured (e.g. cross-origin taint) — fall back to a neutral
  * block. Bounded so long sessions don't grow it unbounded.
  */
-const THUMB_FRAME_CACHE = new Map<string, string | null>()
+const THUMB_FRAME_CACHE = new Map<string, Promise<string | null>>()
 const THUMB_FRAME_CACHE_MAX = 200
 
 const THUMB_FRAME_MAX_WIDTH = 480
@@ -44,6 +45,26 @@ function neutralPlaceholder(reference: HTMLElement): HTMLDivElement {
   return placeholder
 }
 
+function replaceThumbnailNode(node: HTMLElement, replacement: HTMLElement): void {
+  const wrapper = node.parentElement
+  if (wrapper?.querySelector(':scope > [data-slide-media-skeleton]')) {
+    if (replacement instanceof HTMLImageElement) {
+      replacement.className = node.className
+      wrapper.replaceChildren(replacement)
+      return
+    }
+    replacement.className = wrapper.className
+    wrapper.replaceWith(replacement)
+    return
+  }
+  node.replaceWith(replacement)
+}
+
+function removeThumbnailSkeleton(node: HTMLElement): void {
+  const wrapper = node.parentElement
+  wrapper?.querySelector(':scope > [data-slide-media-skeleton]')?.remove()
+}
+
 function staticImage(src: string, className: string): HTMLImageElement {
   const img = document.createElement('img')
   img.src = src
@@ -53,96 +74,234 @@ function staticImage(src: string, className: string): HTMLImageElement {
   return img
 }
 
-/** Draw a single frame of a loaded <img>/<video> to a data URL. Returns null on
- *  a tainted (cross-origin) canvas or any draw failure. Result is cached. */
+function blobToDataUrl(blob: Blob): Promise<string | null> {
+  return new Promise(resolve => {
+    const reader = new FileReader()
+    reader.addEventListener(
+      'load',
+      () => resolve(typeof reader.result === 'string' ? reader.result : null),
+      {
+        once: true,
+      }
+    )
+    reader.addEventListener('error', () => resolve(null), { once: true })
+    reader.readAsDataURL(blob)
+  })
+}
+
+/** Draw a single frame of a loaded <img>/<video> and encode it asynchronously.
+ *  Canvas draw remains small and synchronous; JPEG encoding no longer blocks nav. */
 function captureFrame(
   el: HTMLImageElement | HTMLVideoElement,
   naturalWidth: number,
   naturalHeight: number,
   cacheKey: string
-): string | null {
-  if (THUMB_FRAME_CACHE.has(cacheKey)) {
-    return THUMB_FRAME_CACHE.get(cacheKey) ?? null
-  }
-  let url: string | null = null
-  try {
-    const ratio = naturalWidth > 0 ? naturalHeight / naturalWidth : 0.5625
-    const width = Math.min(naturalWidth || THUMB_FRAME_MAX_WIDTH, THUMB_FRAME_MAX_WIDTH)
-    const height = Math.max(1, Math.round(width * ratio))
-    const canvas = document.createElement('canvas')
-    canvas.width = width
-    canvas.height = height
-    const ctx = canvas.getContext('2d')
-    if (ctx) {
+): Promise<string | null> {
+  const cached = THUMB_FRAME_CACHE.get(cacheKey)
+  if (cached) return cached
+
+  const capture = new Promise<string | null>(resolve => {
+    try {
+      const ratio = naturalWidth > 0 ? naturalHeight / naturalWidth : 0.5625
+      const width = Math.min(naturalWidth || THUMB_FRAME_MAX_WIDTH, THUMB_FRAME_MAX_WIDTH)
+      const height = Math.max(1, Math.round(width * ratio))
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      const ctx = canvas.getContext('2d')
+      if (!ctx) {
+        resolve(null)
+        return
+      }
       ctx.drawImage(el, 0, 0, width, height)
-      url = canvas.toDataURL('image/jpeg', 0.72)
+      canvas.toBlob(
+        blob => {
+          if (!blob) {
+            resolve(null)
+            return
+          }
+          void blobToDataUrl(blob).then(resolve)
+        },
+        'image/jpeg',
+        0.72
+      )
+    } catch {
+      resolve(null)
     }
-  } catch {
-    url = null
-  }
+  })
+
   if (THUMB_FRAME_CACHE.size >= THUMB_FRAME_CACHE_MAX) {
     THUMB_FRAME_CACHE.clear()
   }
-  THUMB_FRAME_CACHE.set(cacheKey, url)
-  return url
+  THUMB_FRAME_CACHE.set(cacheKey, capture)
+  return capture
+}
+
+/**
+ * Live media isn't decoded yet (e.g. a still-downloading GIF): show a gently
+ * pulsing neutral block now, then swap in the captured frame the moment the media
+ * fires `load`. Returns a cleanup that stops the pulse and detaches the listeners
+ * if the thumbnail is torn down (slide change / unmount) before the frame lands.
+ */
+function deferThumbnailFrame(
+  live: HTMLImageElement | HTMLVideoElement,
+  clone: HTMLElement,
+  cacheKey: string
+): () => void {
+  const placeholder = neutralPlaceholder(clone)
+  replaceThumbnailNode(clone, placeholder)
+  let disposed = false
+
+  const detach = () => {
+    live.removeEventListener('load', settle)
+    live.removeEventListener('loadeddata', settle)
+    live.removeEventListener('error', fail)
+  }
+
+  const settle = () => {
+    detach()
+    const width = 'naturalWidth' in live ? live.naturalWidth : live.videoWidth
+    const height = 'naturalWidth' in live ? live.naturalHeight : live.videoHeight
+    if (width <= 0) return
+    void captureFrame(live, width, height, cacheKey).then(url => {
+      if (!disposed && url && placeholder.isConnected) {
+        placeholder.replaceWith(staticImage(url, clone.className))
+      }
+    })
+  }
+
+  const fail = () => detach()
+
+  live.addEventListener('load', settle)
+  live.addEventListener('loadeddata', settle)
+  live.addEventListener('error', fail)
+
+  return () => {
+    disposed = true
+    detach()
+  }
+}
+
+function captureLoadedThumbnailFrame(
+  live: HTMLImageElement | HTMLVideoElement,
+  clone: HTMLElement,
+  width: number,
+  height: number,
+  cacheKey: string
+): () => void {
+  const placeholder = neutralPlaceholder(clone)
+  replaceThumbnailNode(clone, placeholder)
+  let disposed = false
+  void captureFrame(live, width, height, cacheKey).then(url => {
+    if (!disposed && url && placeholder.isConnected) {
+      placeholder.replaceWith(staticImage(url, clone.className))
+    }
+  })
+  return () => {
+    disposed = true
+  }
+}
+
+function getSlideLoadedImageCount(source: HTMLElement | null, targetSlide: number): number {
+  if (!source) return 0
+  const slide = extractSlideElement(source, targetSlide)
+  if (!slide) return 0
+
+  let loaded = 0
+  for (const image of slide.querySelectorAll<HTMLImageElement>('img')) {
+    const src = image.currentSrc || image.getAttribute('src') || image.dataset.deferredSrc
+    if ((image.complete && image.naturalWidth > 0) || hasImageSrcLoaded(src)) {
+      loaded++
+    }
+  }
+  return loaded
 }
 
 /**
  * Replace a cloned media node with a STATIC representation so thumbnails are
  * accurate without autoplay:
- *  - static <img>: leave as-is (the live deck already decoded the src — cache hit)
+ *  - static <img>: reuse the already-decoded live src; never start a new fetch
+ *    from a hidden slide's deferred src
  *  - animated GIF: freeze to a captured first/current frame
  *  - <video>: poster if set, else a captured current frame, else neutral block
  * `live` is the on-stage element (which has loaded pixels); `clone` is the node
- * in the thumbnail subtree being rendered.
+ * in the thumbnail subtree being rendered. Returns a cleanup when the frame had to
+ * be deferred (media still loading), otherwise nothing.
  */
 function replaceThumbnailMedia(
   live: HTMLElement | undefined,
   clone: HTMLElement,
   generation: number
-): void {
+): (() => void) | undefined {
   if (!live) {
-    clone.replaceWith(neutralPlaceholder(clone))
+    replaceThumbnailNode(clone, neutralPlaceholder(clone))
     return
   }
 
   if (clone.tagName === 'IMG') {
     const liveImg = live as HTMLImageElement
-    const src = liveImg.currentSrc || liveImg.src
+    const cloneImg = clone as HTMLImageElement
+    const deferredSrc = cloneImg.dataset.deferredSrc
+    const src =
+      liveImg.currentSrc ||
+      liveImg.src ||
+      (hasImageSrcLoaded(deferredSrc) ? deferredSrc : undefined)
+    if (!src) {
+      replaceThumbnailNode(clone, neutralPlaceholder(clone))
+      return
+    }
     const isAnimated = /\.gif(\?|#|$)/i.test(src)
     if (isAnimated) {
-      const url =
-        liveImg.complete && liveImg.naturalWidth > 0
-          ? captureFrame(
-              liveImg,
-              liveImg.naturalWidth,
-              liveImg.naturalHeight,
-              `${generation}:gif:${src}`
-            )
-          : null
-      clone.replaceWith(url ? staticImage(url, clone.className) : neutralPlaceholder(clone))
+      const cacheKey = `${generation}:gif:${src}`
+      if (liveImg.complete && liveImg.naturalWidth > 0) {
+        return captureLoadedThumbnailFrame(
+          liveImg,
+          clone,
+          liveImg.naturalWidth,
+          liveImg.naturalHeight,
+          cacheKey
+        )
+      }
+      // Still downloading: pulse now, capture the frame once it loads.
+      return deferThumbnailFrame(liveImg, clone, cacheKey)
     }
-    // Static image: leave the cloned <img> as-is — same src is already cached.
+    // Static image: only keep the clone when the source slide already decoded
+    // the image. Hidden slides keep src in data-deferred-src, so their
+    // thumbnails should not turn into an eager preload queue.
+    if (liveImg.complete && liveImg.naturalWidth > 0) {
+      cloneImg.src = src
+      clone.removeAttribute('data-deferred-src')
+      removeThumbnailSkeleton(clone)
+      return
+    }
+    if (hasImageSrcLoaded(src)) {
+      cloneImg.src = src
+      clone.removeAttribute('data-deferred-src')
+      removeThumbnailSkeleton(clone)
+      return
+    }
+    replaceThumbnailNode(clone, neutralPlaceholder(clone))
     return
   }
 
   // <video>: never keep a live (autoplaying) video in a thumbnail.
   const liveVideo = live as HTMLVideoElement
   if (liveVideo.poster) {
-    clone.replaceWith(staticImage(liveVideo.poster, clone.className))
+    replaceThumbnailNode(clone, staticImage(liveVideo.poster, clone.className))
     return
   }
+  const cacheKey = `${generation}:vid:${liveVideo.currentSrc || liveVideo.src}`
   if (liveVideo.readyState >= 2 && liveVideo.videoWidth > 0) {
-    const url = captureFrame(
+    return captureLoadedThumbnailFrame(
       liveVideo,
+      clone,
       liveVideo.videoWidth,
       liveVideo.videoHeight,
-      `${generation}:vid:${liveVideo.currentSrc || liveVideo.src}`
+      cacheKey
     )
-    clone.replaceWith(url ? staticImage(url, clone.className) : neutralPlaceholder(clone))
-    return
   }
-  clone.replaceWith(neutralPlaceholder(clone))
+  // Not buffered yet: pulse now, capture the frame once it has data.
+  return deferThumbnailFrame(liveVideo, clone, cacheKey)
 }
 
 export const SlideThumbnail = memo(
@@ -153,6 +312,7 @@ export const SlideThumbnail = memo(
     scale,
     onSelect,
     generation = 0,
+    interactive = true,
   }: {
     slideIndex: number
     isCurrent: boolean
@@ -160,8 +320,19 @@ export const SlideThumbnail = memo(
     scale: number
     onSelect: (index: number) => void
     generation?: number
+    /** When false, render a static frame (e.g. presenter PiP) instead of a button. */
+    interactive?: boolean
   }) => {
     const cloneRef = useRef<HTMLDivElement>(null)
+    const getMediaSnapshot = useCallback(
+      () => getSlideLoadedImageCount(sourceRef.current, slideIndex),
+      [slideIndex, sourceRef]
+    )
+    const loadedImageCount = useSyncExternalStore(
+      subscribeImageMediaCache,
+      getMediaSnapshot,
+      () => 0
+    )
 
     // Clone only the target slide rather than the entire deck container.
     // Cloning the full container (all N slides) × visible thumbnail count creates
@@ -199,8 +370,12 @@ export const SlideThumbnail = memo(
       // gif/video collapse to a captured frame (cached) or a neutral block.
       const liveMedia = slideEl.querySelectorAll<HTMLElement>('img, video')
       const cloneMedia = slideClone.querySelectorAll<HTMLElement>('img, video')
+      const mediaCleanups: Array<() => void> = []
       for (let i = 0; i < cloneMedia.length; i++) {
-        replaceThumbnailMedia(liveMedia[i], cloneMedia[i], generation)
+        const cleanup = replaceThumbnailMedia(liveMedia[i], cloneMedia[i], generation)
+        if (cleanup) {
+          mediaCleanups.push(cleanup)
+        }
       }
 
       // Replace Shiki-highlighted code blocks with placeholder divs. A single
@@ -209,31 +384,31 @@ export const SlideThumbnail = memo(
       for (const pre of slideClone.querySelectorAll<HTMLElement>('pre[data-theme]')) {
         const placeholder = document.createElement('div')
         placeholder.className = pre.className
-        placeholder.style.borderRadius = '0.25rem'
+        placeholder.style.borderRadius = 'var(--radius-sm, 0.25rem)'
         placeholder.style.backgroundColor = 'oklch(0.5 0 0 / 0.1)'
         pre.replaceWith(placeholder)
       }
 
       wrapper.appendChild(slideClone)
       container.replaceChildren(wrapper)
-    }, [slideIndex, sourceRef, generation])
 
-    return (
-      <button
-        aria-label={`Go to slide ${String(slideIndex + 1)}`}
-        aria-current={isCurrent ? 'true' : undefined}
-        className={`group relative w-full cursor-pointer overflow-hidden rounded-lg text-left transition-colors ${
-          isCurrent
-            ? 'border-primary ring-1 ring-primary/30'
-            : 'border-border/40 hover:border-border'
-        }`}
-        onClick={() => onSelect(slideIndex)}
-        style={{ aspectRatio: '16 / 9', borderWidth: isCurrent ? 2 : 1, borderStyle: 'solid' }}
-        type="button"
-      >
+      // Detach any pending media-load listeners when the slide/generation changes
+      // or the thumbnail unmounts, so a deferred capture can't fire into a stale
+      // (already-replaced) clone.
+      return () => {
+        for (const cleanup of mediaCleanups) {
+          cleanup()
+        }
+      }
+    }, [slideIndex, sourceRef, generation, loadedImageCount])
+
+    const frame = (
+      <>
         <div
-          className="pointer-events-none relative origin-top-left bg-background text-left"
+          className="bg-background pointer-events-none relative origin-top-left text-left"
+          data-slide-thumbnail
           style={{
+            contain: 'layout paint style',
             width: DESIGN_WIDTH,
             height: DESIGN_HEIGHT,
             transform: `scale(${String(scale)})`,
@@ -242,9 +417,42 @@ export const SlideThumbnail = memo(
           <div className="absolute inset-0 text-left" ref={cloneRef} />
         </div>
 
-        <span className="absolute right-2 bottom-1.5 z-10 rounded bg-foreground/60 px-1.5 py-0.5 font-mono text-[10px] text-background/80">
+        <span className="bg-foreground/60 text-background/80 absolute right-2 bottom-1.5 z-10 rounded-sm px-1.5 py-0.5 font-mono text-[10px]">
           {slideIndex + 1}
         </span>
+      </>
+    )
+
+    // Keep border width constant (1px) so active/hover never shift the scaled
+    // clone under overflow-hidden. Color alone signals current vs idle.
+    const shellClass = `group relative w-full overflow-hidden rounded-lg border text-left transition-colors ${
+      isCurrent ? 'border-foreground/50' : 'border-border/40 hover:border-border'
+    }`
+    const shellStyle = { aspectRatio: '16 / 9' as const }
+
+    if (!interactive) {
+      return (
+        <div
+          aria-hidden="true"
+          className={shellClass}
+          data-current={isCurrent ? 'true' : undefined}
+          style={shellStyle}
+        >
+          {frame}
+        </div>
+      )
+    }
+
+    return (
+      <button
+        aria-current={isCurrent ? 'true' : undefined}
+        aria-label={`Go to slide ${String(slideIndex + 1)}`}
+        className={`${shellClass} cursor-pointer`}
+        onClick={() => onSelect(slideIndex)}
+        style={shellStyle}
+        type="button"
+      >
+        {frame}
       </button>
     )
   }

@@ -1,10 +1,16 @@
-@import "tailwindcss";
-@import "@atom63/slides/theme-defaults";
-@import "@atom63/slides/themes";          /* runtime presets — `theme:` frontmatter drives data-slides-theme */
-@import "@atom63/slides/styles";
+@import '@atom63/slides/theme-fonts';
+@import 'tailwindcss';
+@import '@atom63/slides/theme-defaults';
+@import '@atom63/slides/themes'; /* runtime presets — `theme:` frontmatter drives data-slides-theme */
+@import '@atom63/slides/styles';
 
 /* Scan the engine's built classes so Tailwind generates them (a published
    consumer points this at node_modules/@atom63/slides/dist instead). */
-@source "../../../packages/slides/dist/**/*.js";
+@source '../../../packages/slides/dist/**/*.js';
 
-html, body, #root { height: 100%; margin: 0; }
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}

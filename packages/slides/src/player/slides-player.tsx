@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { SlidesUIProvider } from '../chrome-ui'
 import { SlidePasswordGate } from '../components/config/password-gate'
 import { MobilePresentationLayout } from '../components/mobile/mobile-layout'
 import { DesktopPresentationLayout } from '../components/presentation/desktop-layout'
@@ -10,6 +11,14 @@ import { useSlidesDom } from '../hooks/use-slides-dom'
 import { useSyllabus } from '../hooks/use-syllabus'
 import { useSyllabusToggle } from '../hooks/use-syllabus-toggle'
 import { FRAME_PADDING_PX, TYPOGRAPHY_SCALE_VALUES, useSlideConfig } from '../stores/config-store'
+import {
+  isPlayerNavEnabled,
+  isTypingTarget,
+  PAGE_NAV_NEXT_KEYS,
+  PAGE_NAV_PREV_KEYS,
+  retainPlayerFocus,
+  shouldHandlePlayerKeys,
+} from './player-keyboard'
 import type { SlidesPlayerProps } from './slides-player-types'
 
 /**
@@ -26,6 +35,10 @@ export function SlidesPlayer({
   onSlideChange,
   onToggleSource,
   isSourceOpen,
+  keyboardActive = true,
+  showBackButton = true,
+  showMobileTitleBar = true,
+  ui,
   gateProvider,
   renderCodeGate,
 }: SlidesPlayerProps) {
@@ -38,9 +51,9 @@ export function SlidesPlayer({
 
   const isLocked = deck.meta.locked ?? false
 
-  if (isLocked && !deckUnlocked) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+  const body =
+    isLocked && !deckUnlocked ? (
+      <div className="bg-background flex h-full min-h-0 items-center justify-center px-4">
         <SlidePasswordGate
           deckTitle={deck.meta.title}
           gateProvider={gateProvider!}
@@ -50,23 +63,22 @@ export function SlidesPlayer({
           slug={deck.slug}
         />
       </div>
+    ) : (
+      <SlidesPlayerMounted
+        deck={deck}
+        initialSlide={initialSlide}
+        isSourceOpen={isSourceOpen}
+        keyboardActive={keyboardActive}
+        onBack={onBack}
+        onSlideChange={onSlideChange}
+        onToggleSource={onToggleSource}
+        showBackButton={showBackButton}
+        showMobileTitleBar={showMobileTitleBar}
+      />
     )
-  }
 
-  return (
-    <SlidesPlayerMounted
-      deck={deck}
-      initialSlide={initialSlide}
-      isSourceOpen={isSourceOpen}
-      onBack={onBack}
-      onSlideChange={onSlideChange}
-      onToggleSource={onToggleSource}
-    />
-  )
+  return <SlidesUIProvider components={ui ?? {}}>{body}</SlidesUIProvider>
 }
-
-const PAGE_NAV_NEXT_KEYS = ['ArrowRight', 'ArrowDown', ' ']
-const PAGE_NAV_PREV_KEYS = ['ArrowLeft', 'ArrowUp']
 
 function SlidesPlayerMounted({
   deck,
@@ -75,6 +87,9 @@ function SlidesPlayerMounted({
   onSlideChange,
   onToggleSource,
   isSourceOpen,
+  keyboardActive,
+  showBackButton,
+  showMobileTitleBar,
 }: {
   deck: SlidesPlayerProps['deck']
   initialSlide: number
@@ -82,6 +97,9 @@ function SlidesPlayerMounted({
   onSlideChange?: (index: number) => void
   onToggleSource?: () => void
   isSourceOpen?: boolean
+  keyboardActive: boolean
+  showBackButton: boolean
+  showMobileTitleBar: boolean
 }) {
   const [currentSlideIndex, setCurrentSlideIndex] = useState(initialSlide)
   const [showGrid, setShowGrid] = useState(false)
@@ -103,13 +121,15 @@ function SlidesPlayerMounted({
 
   const { containerRef, isFullscreen, toggleFullscreen } = useFullscreen()
   const presenterPip = usePresenterPip()
+  // Mobile has no fullscreen container — keep a dedicated focus root.
+  const mobilePlayerRef = useRef<HTMLDivElement>(null)
 
   const isMobile = useIsMobile()
 
   // When the layout switches (mobile ↔ desktop), the div holding ref={contentRef}
   // remounts. useSlidesDom's effects don't see the new node because contentRef is
   // a plain ref — bumping contentVersion forces a re-scan before the browser paints.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: isMobile is the change trigger, not a value consumed in the body
+  // isMobile is the change trigger, not a value consumed in the body
   useLayoutEffect(() => {
     setContentVersion(v => v + 1)
   }, [isMobile])
@@ -160,101 +180,158 @@ function SlidesPlayerMounted({
     setShowOverview(false)
   }, [])
 
-  // Keyboard navigation — active on the standalone page and forwarded to the
-  // presenter Picture-in-Picture window. Keydown fires in the focused document's
-  // context, so the PiP window (a separate document) needs its own listener;
-  // both share the handler below so navigation behaves identically in either.
-  //
-  // Refs keep all volatile values current so the listener is registered once
-  // on mount and never torn down / re-added as callbacks or showOverview change.
+  // Keyboard navigation — document-level so keys keep working after focus
+  // leaves the player (virtualized thumbnails unmount; OS window chrome focus).
+  // Refs keep volatile values current so the listener is registered once.
   const goNextRef = useRef(goNext)
   const goPrevRef = useRef(goPrev)
   const goFirstRef = useRef(goFirst)
   const goLastRef = useRef(goLast)
   const showOverviewRef = useRef(showOverview)
+  const isConfigOpenRef = useRef(isConfigOpen)
+  const keyboardActiveRef = useRef(keyboardActive)
+  const presenterOpenRef = useRef(presenterPip.isOpen)
   const toggleFullscreenRef = useRef(toggleFullscreen)
   const togglePresenterRef = useRef(presenterPip.toggle)
+  const toggleOverviewRef = useRef(() => setShowOverview(prev => !prev))
+  const toggleGridRef = useRef(() => setShowGrid(prev => !prev))
+  const toggleConfigRef = useRef(() => setIsConfigOpen(prev => !prev))
+  const closeConfigRef = useRef(() => setIsConfigOpen(false))
   goNextRef.current = goNext
   goPrevRef.current = goPrev
   goFirstRef.current = goFirst
   goLastRef.current = goLast
   showOverviewRef.current = showOverview
+  isConfigOpenRef.current = isConfigOpen
+  keyboardActiveRef.current = keyboardActive
+  presenterOpenRef.current = presenterPip.isOpen
   toggleFullscreenRef.current = toggleFullscreen
   togglePresenterRef.current = presenterPip.toggle
+  toggleOverviewRef.current = () => setShowOverview(prev => !prev)
+  toggleGridRef.current = () => setShowGrid(prev => !prev)
+  toggleConfigRef.current = () => setIsConfigOpen(prev => !prev)
+  closeConfigRef.current = () => setIsConfigOpen(false)
 
-  const playerRef = useRef<HTMLDivElement>(null)
+  /** Desktop fullscreen root, or mobile focus root. */
+  const getPlayerEl = useCallback(
+    () => containerRef.current ?? mobilePlayerRef.current,
+    [containerRef]
+  )
 
   // Shared keydown logic for the main player and the PiP presenter window.
   // Returns true when the key was handled (and preventDefault was called).
-  const handleNavKeyDown = useCallback((e: KeyboardEvent): boolean => {
-    const el = e.target as HTMLElement
-    const tag = el?.tagName
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el?.isContentEditable) {
-      return false
-    }
-    const key = e.key
-    if (key === 'Escape' && showOverviewRef.current) {
-      e.preventDefault()
-      setShowOverview(false)
-      return true
-    }
+  const handleNavKeyDown = useCallback(
+    (e: KeyboardEvent): boolean => {
+      const playerEl = getPlayerEl()
+      // Live DOM checks — don't rely solely on React `isFullscreen` / host focus.
+      if (
+        !isPlayerNavEnabled({
+          keyboardActive: keyboardActiveRef.current,
+          playerEl,
+          presenterOpen: presenterOpenRef.current,
+          eventTarget: e.target,
+        })
+      ) {
+        return false
+      }
+      if (isTypingTarget(e.target)) return false
 
-    let handled = true
-    if (PAGE_NAV_NEXT_KEYS.includes(key)) {
-      goNextRef.current()
-    } else if (PAGE_NAV_PREV_KEYS.includes(key)) {
-      goPrevRef.current()
-    } else if (key === 'Home') {
-      goFirstRef.current()
-    } else if (key === 'End') {
-      goLastRef.current()
-    } else if (key === 'f' || key === 'F') {
-      toggleFullscreenRef.current()
-    } else if (key === 'p' || key === 'P') {
-      togglePresenterRef.current()
-    } else {
-      handled = false
-    }
+      const key = e.key
+      const inFullscreen = Boolean(document.fullscreenElement)
 
-    if (handled) {
-      e.preventDefault()
-    }
-    return handled
-  }, [])
+      if (key === 'Escape') {
+        if (isConfigOpenRef.current) {
+          e.preventDefault()
+          closeConfigRef.current()
+          return true
+        }
+        if (showOverviewRef.current) {
+          e.preventDefault()
+          setShowOverview(false)
+          return true
+        }
+        // Let the browser exit fullscreen on Escape; close presenter PiP otherwise.
+        return false
+      }
+
+      // Don't drive slide nav while the settings panel has focus trap active —
+      // except Escape (handled above) and the C toggle.
+      if (isConfigOpenRef.current && key !== 'c' && key !== 'C') {
+        return false
+      }
+
+      let handled = true
+      if (PAGE_NAV_NEXT_KEYS.has(key)) {
+        goNextRef.current()
+      } else if (PAGE_NAV_PREV_KEYS.has(key)) {
+        goPrevRef.current()
+      } else if (key === 'Home') {
+        goFirstRef.current()
+      } else if (key === 'End') {
+        goLastRef.current()
+      } else if (key === 'f' || key === 'F') {
+        toggleFullscreenRef.current()
+      } else if (key === 'p' || key === 'P') {
+        void togglePresenterRef.current()
+      } else if (key === 'o' || key === 'O') {
+        toggleOverviewRef.current()
+      } else if (key === 'g' || key === 'G') {
+        toggleGridRef.current()
+      } else if (key === 'c' || key === 'C') {
+        // Settings chrome is hidden in fullscreen / presenter — skip.
+        if (inFullscreen || presenterOpenRef.current) {
+          return false
+        }
+        toggleConfigRef.current()
+      } else {
+        handled = false
+      }
+
+      if (handled) {
+        e.preventDefault()
+      }
+      return handled
+    },
+    [getPlayerEl]
+  )
 
   useEffect(() => {
-    const el = playerRef.current
-    if (!el) return
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (!shouldHandlePlayerKeys(e, getPlayerEl())) return
       if (handleNavKeyDown(e)) {
-        // Keep focus on the stable player root. The sidebar thumbnail list is
-        // virtualized, so the focused thumbnail unmounts as the list scrolls;
-        // without this, focus falls to <body> after ~one viewport of nav and
-        // arrow keys stop reaching this handler (they revert to page scroll).
-        playerRef.current?.focus()
+        retainPlayerFocus(getPlayerEl())
       }
     }
-    el.addEventListener('keydown', handleKeyDown)
+    // Capture so we see keys before OS window scroll / other bubbling handlers.
+    window.addEventListener('keydown', handleKeyDown, true)
     return () => {
-      el.removeEventListener('keydown', handleKeyDown)
+      window.removeEventListener('keydown', handleKeyDown, true)
     }
-  }, [handleNavKeyDown])
+  }, [getPlayerEl, handleNavKeyDown])
 
   // Forward navigation keys typed while the presenter PiP window has focus.
-  // Its keydown events fire in the PiP document, so they never reach the main
-  // player's listener above — the PiP window needs its own.
   const pipWindow = presenterPip.pipWindow
   useEffect(() => {
     if (!pipWindow) return
-    pipWindow.addEventListener('keydown', handleNavKeyDown)
+    const handlePipKeyDown = (e: KeyboardEvent) => {
+      handleNavKeyDown(e)
+    }
+    pipWindow.addEventListener('keydown', handlePipKeyDown)
     return () => {
-      pipWindow.removeEventListener('keydown', handleNavKeyDown)
+      pipWindow.removeEventListener('keydown', handlePipKeyDown)
     }
   }, [pipWindow, handleNavKeyDown])
 
   useEffect(() => {
-    playerRef.current?.focus()
-  }, [])
+    retainPlayerFocus(getPlayerEl())
+  }, [getPlayerEl])
+
+  // After entering fullscreen, move focus onto the fullscreen element so
+  // subsequent shortcuts aren't lost outside the FS subtree.
+  useEffect(() => {
+    if (!isFullscreen) return
+    retainPlayerFocus(getPlayerEl())
+  }, [getPlayerEl, isFullscreen])
 
   const handleRefreshDeck = useCallback(() => {
     setContentVersion(v => v + 1)
@@ -264,7 +341,7 @@ function SlidesPlayerMounted({
     return (
       <div
         className="flex h-full flex-col bg-transparent outline-none"
-        ref={playerRef}
+        ref={mobilePlayerRef}
         tabIndex={-1}
       >
         <div className="min-h-0 flex-1">
@@ -290,6 +367,8 @@ function SlidesPlayerMounted({
             outline={outline}
             shareUrl={shareUrl}
             showOverview={showOverview}
+            showBackButton={showBackButton}
+            showTitleBar={showMobileTitleBar}
             slideCount={slideCount}
             typographyScaleValue={typographyScaleValue}
           />
@@ -299,57 +378,58 @@ function SlidesPlayerMounted({
   }
 
   return (
-    <div className="flex h-full flex-col bg-transparent outline-none" ref={playerRef} tabIndex={-1}>
-      <div className="min-h-0 flex-1">
-        <DesktopPresentationLayout
-          configButtonRef={configButtonRef}
-          containerRef={containerRef}
-          contentAreaRef={contentAreaRef}
-          contentRef={contentRef}
-          currentSection={currentSection}
-          currentSlideIndex={currentSlideIndex}
-          currentTalkTrack={currentTalkTrack}
-          deck={deck}
-          deckVersion={0}
-          domGeneration={domGeneration}
-          framePadding={framePadding}
-          handleOverviewSelect={handleOverviewSelect}
-          hasSyllabus={hasSyllabus}
-          isConfigOpen={isConfigOpen}
-          isFullscreen={isFullscreen}
-          isOverlay={false}
-          isSidebarVisible={isSidebarVisible}
-          isSourceOpen={isSourceOpen}
-          isSyllabusActive={isSyllabusActive}
-          onBack={onBack}
-          onCloseConfig={() => setIsConfigOpen(false)}
-          onCloseSidebar={() => setIsSidebarVisible(false)}
-          onCloseSyllabus={closeSyllabus}
-          onRefreshDeck={handleRefreshDeck}
-          onSyllabusWidthChange={setSyllabusWidth}
-          onToggleConfig={() => setIsConfigOpen(prev => !prev)}
-          onToggleFullscreen={toggleFullscreen}
-          onToggleGrid={() => setShowGrid(prev => !prev)}
-          onToggleOverview={() => setShowOverview(prev => !prev)}
-          onTogglePresenter={presenterPip.toggle}
-          onToggleSidebar={() => setIsSidebarVisible(prev => !prev)}
-          onToggleSource={onToggleSource}
-          onToggleSyllabus={toggleSyllabus}
-          onWidthChange={setSidebarWidth}
-          outline={outline}
-          presenterPip={presenterPip}
-          setCurrentSlideIndex={setCurrentSlideIndex}
-          shareUrl={shareUrl}
-          showGrid={showGrid}
-          showInlineTalkTrack={showInlineTalkTrack}
-          showOverview={showOverview}
-          showPagination={showPagination}
-          sidebarWidth={sidebarWidth}
-          slideCount={slideCount}
-          syllabusWidth={syllabusWidth}
-          typographyScaleValue={typographyScaleValue}
-        />
-      </div>
+    <div className="flex h-full min-h-0 flex-1 flex-col bg-transparent">
+      <DesktopPresentationLayout
+        configButtonRef={configButtonRef}
+        containerRef={containerRef}
+        contentAreaRef={contentAreaRef}
+        contentRef={contentRef}
+        currentSection={currentSection}
+        currentSlideIndex={currentSlideIndex}
+        currentTalkTrack={currentTalkTrack}
+        deck={deck}
+        deckVersion={0}
+        domGeneration={domGeneration}
+        framePadding={framePadding}
+        handleOverviewSelect={handleOverviewSelect}
+        hasSyllabus={hasSyllabus}
+        isConfigOpen={isConfigOpen}
+        isFullscreen={isFullscreen}
+        isOverlay={false}
+        isSidebarVisible={isSidebarVisible}
+        isSourceOpen={isSourceOpen}
+        isSyllabusActive={isSyllabusActive}
+        onBack={onBack}
+        onCloseConfig={() => setIsConfigOpen(false)}
+        onCloseSidebar={() => setIsSidebarVisible(false)}
+        onCloseSyllabus={closeSyllabus}
+        onRefreshDeck={handleRefreshDeck}
+        onSyllabusWidthChange={setSyllabusWidth}
+        onToggleConfig={() => setIsConfigOpen(prev => !prev)}
+        onToggleFullscreen={toggleFullscreen}
+        onToggleGrid={() => setShowGrid(prev => !prev)}
+        onToggleOverview={() => setShowOverview(prev => !prev)}
+        onTogglePresenter={() => {
+          void presenterPip.toggle()
+        }}
+        onToggleSidebar={() => setIsSidebarVisible(prev => !prev)}
+        onToggleSource={onToggleSource}
+        onToggleSyllabus={toggleSyllabus}
+        onWidthChange={setSidebarWidth}
+        outline={outline}
+        presenterPip={presenterPip}
+        setCurrentSlideIndex={setCurrentSlideIndex}
+        shareUrl={shareUrl}
+        showGrid={showGrid}
+        showBackButton={showBackButton}
+        showInlineTalkTrack={showInlineTalkTrack}
+        showOverview={showOverview}
+        showPagination={showPagination}
+        sidebarWidth={sidebarWidth}
+        slideCount={slideCount}
+        syllabusWidth={syllabusWidth}
+        typographyScaleValue={typographyScaleValue}
+      />
     </div>
   )
 }

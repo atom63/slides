@@ -49,7 +49,16 @@ export function EditPane({
   // Save + flash a brief confirmation, so a successful save is visible (the
   // write is otherwise silent).
   const handleSave = useCallback(async () => {
-    await onSave?.(source)
+    // onSave is consumer-supplied and can reject (the dev write-back endpoint
+    // returns 400 on a bad deck path). Flashing "Saved ✓" after a failed write
+    // was a lie; swallow-and-report instead, and keep handleSave non-rejecting so
+    // both call sites can `void` it.
+    try {
+      await onSave?.(source)
+    } catch (error) {
+      console.error('Failed to save deck:', error)
+      return
+    }
     setJustSaved(true)
     window.setTimeout(() => setJustSaved(false), 1500)
   }, [onSave, source])
@@ -128,6 +137,7 @@ export function EditPane({
           <span className="a63-editor__title">Deck source · MDX</span>
           <div className="a63-editor__toolbar-actions">
             {/* Source | Form sub-toggle */}
+            {/* role="group" with aria-label is the correct pattern for this toolbar segmented control; <fieldset> is for form field groups. */}
             <div className="a63-editor__subtoggle" role="group" aria-label="Edit mode">
               <button
                 type="button"
@@ -152,7 +162,9 @@ export function EditPane({
               <button
                 type="button"
                 className="a63-editor__save"
-                onClick={handleSave}
+                onClick={() => {
+                  void handleSave()
+                }}
                 data-saved={justSaved || undefined}
               >
                 {justSaved ? 'Saved ✓' : 'Save'}

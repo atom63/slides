@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { getSlideBlock, setSlideProp, slideBlockIndices, switchSlideTemplate } from './slide-edit'
 import { joinBlocks, splitBlocks } from './slide-blocks'
+import { getSlideBlock, setSlideProp, slideBlockIndices, switchSlideTemplate } from './slide-edit'
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 
@@ -101,7 +101,9 @@ test('setSlideProp on slide 0 leaves slide 1 byte-identical', () => {
 
   const originalBlocks = splitBlocks(TWO_SLIDE)
   const updatedBlocks = splitBlocks(updated)
-  const originalSlide1 = originalBlocks.find(b => b.kind === 'slide' && b.text.includes('StatBento'))
+  const originalSlide1 = originalBlocks.find(
+    b => b.kind === 'slide' && b.text.includes('StatBento')
+  )
   const updatedSlide1 = updatedBlocks.find(b => b.kind === 'slide' && b.text.includes('StatBento'))
   expect(updatedSlide1!.text).toBe(originalSlide1!.text)
 })
