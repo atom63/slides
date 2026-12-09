@@ -110,7 +110,7 @@
     "lint": "eslint . --cache --max-warnings 91"
   },
   "dependencies": {
-    "@base-ui/react": "^1.6.0",
+    "@base-ui/react": "1.6.0",
     "@iconify/react": "^6.0.4",
     "@mdx-js/mdx": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
@@ -125,8 +125,8 @@
     "motion": "^13.1.1",
     "remark-gfm": "^4.0.1",
     "shiki": "^4.6.0",
-    "sonner": "^2.0.7",
-    "tailwind-merge": "^3.6.0",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3",
     "zustand": "^5.1.0"
   },
   "peerDependencies": {
