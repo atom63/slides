@@ -14,6 +14,8 @@
  *     test: { ...sharedTestOptions, environment: 'jsdom', … }
  */
 export const sharedTestOptions = {
+  // Vitest 5 default, kept on purpose: every test starts with clean mock call history.
+  clearMocks: true,
   /**
    * Fifteen seconds rather than Vitest's five.
    *

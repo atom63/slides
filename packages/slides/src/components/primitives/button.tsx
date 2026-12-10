@@ -30,13 +30,12 @@ export const buttonVariants = cva(
   `relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[var(--button-radius)] border [--button-radius:var(--radius-lg)] [--theme-button-active-border-color:var(--theme-button-hover-border-color)] [--theme-button-active-background:var(--theme-button-hover-background)] [--theme-button-border-color:transparent] [--theme-button-hover-border-color:var(--theme-button-border-color)] [--theme-button-hover-background:var(--theme-button-background)] [--theme-button-icon-filter:none] [--theme-button-loading-foreground:var(--theme-button-foreground)] [--theme-button-shadow:var(--theme-control-shadow)] [--theme-button-text-shadow:none] [border-style:var(--theme-control-border-style)] [border-width:var(--theme-control-border-width)] font-medium text-base outline-none transition-shadow active:[background:var(--theme-button-active-background)] active:[border-color:var(--theme-button-active-border-color)] active:[border-style:var(--theme-control-active-border-style)] before:pointer-events-none before:absolute before:inset-0 before:rounded-[max(0px,calc(var(--button-radius)-var(--theme-control-border-width)))] ${buttonCoarseHitTargetClassName} focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-64 data-loading:select-none data-loading:text-transparent data-pressed:[border-style:var(--theme-control-active-border-style)] sm:text-sm [&_svg]:-mx-0.5 ${buttonContractStyles} ${focusVisibleThemeClassName} ${buttonIconChildStyles}`,
   {
     defaultVariants: {
-      size: 'default',
+      size: 'md',
       variant: 'default',
     },
     variants: {
       size: {
-        default:
-          "h-9 px-[calc(--spacing(3)-1px)] [--button-icon-font-size:1.125rem] sm:h-8 sm:[--button-icon-font-size:1rem] [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4",
+        md: "h-9 px-[calc(--spacing(3)-1px)] [--button-icon-font-size:1.125rem] sm:h-8 sm:[--button-icon-font-size:1rem] [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4",
         icon: "size-9 [--button-icon-font-size:1.125rem] sm:size-8 sm:[--button-icon-font-size:1rem] [&_svg]:mx-0 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4",
         'icon-lg':
           "size-10 [--button-icon-font-size:1.25rem] sm:size-9 sm:[--button-icon-font-size:1.125rem] [&_svg]:mx-0 [&_svg:not([class*='size-'])]:size-5 sm:[&_svg:not([class*='size-'])]:size-4.5",
@@ -160,7 +159,7 @@ export function Button({
     ),
     'data-button': '',
     'data-loading': loading ? '' : undefined,
-    'data-size': size ?? 'default',
+    'data-size': size ?? 'md',
     'data-slot': 'button',
     'data-trigger-slot': triggerSlot,
     'data-variant': variant ?? 'default',

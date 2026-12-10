@@ -16,8 +16,7 @@ const buttonGroupVariants = cva(
           'flex-col [&>[data-slot]:has(~[data-slot])]:!rounded-b-none [&>[data-slot]:not(:has(~[data-slot]))]:!rounded-b-[var(--button-group-radius)] [&>[data-slot]~[data-slot]]:!rounded-t-none [&>[data-slot]~[data-slot]]:border-t-0 [&>[data-slot=input-control]:not(:last-child)]:rounded-b-none [&>[data-slot=input-control]:not(:first-child)]:rounded-t-none [&>[data-slot=input-control]:not(:first-child)]:border-t-0',
       },
       size: {
-        default:
-          '[&>[data-slot=button-group-text]]:h-9 [&>[data-button]]:h-9 [&>[data-slot=input-control]]:h-9 sm:[&>[data-slot=button-group-text]]:h-8 sm:[&>[data-button]]:h-8 sm:[&>[data-slot=input-control]]:h-8',
+        md: '[&>[data-slot=button-group-text]]:h-9 [&>[data-button]]:h-9 [&>[data-slot=input-control]]:h-9 sm:[&>[data-slot=button-group-text]]:h-8 sm:[&>[data-button]]:h-8 sm:[&>[data-slot=input-control]]:h-8',
         icon: '[&>[data-button]]:size-9 [&>[data-slot=input-control]]:h-9 sm:[&>[data-button]]:size-8 sm:[&>[data-slot=input-control]]:h-8',
         'icon-lg':
           '[&>[data-button]]:size-10 [&>[data-slot=input-control]]:h-10 sm:[&>[data-button]]:size-9 sm:[&>[data-slot=input-control]]:h-9',
@@ -35,7 +34,7 @@ const buttonGroupVariants = cva(
     },
     defaultVariants: {
       orientation: 'horizontal',
-      size: 'default',
+      size: 'md',
     },
   }
 )
@@ -47,7 +46,7 @@ function ButtonGroup({
   ...props
 }: React.ComponentProps<'div'> & VariantProps<typeof buttonGroupVariants>) {
   const resolvedOrientation = orientation ?? 'horizontal'
-  const resolvedSize = size ?? 'default'
+  const resolvedSize = size ?? 'md'
 
   return (
     <ButtonGroupProvider>

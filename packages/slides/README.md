@@ -20,7 +20,7 @@ Because a deck is just code, the parts machines are good at — layout, alignmen
 - **Batteries-included player** — keyboard nav, grid overview, presenter PiP, mobile layout, optional source view and password gate.
 - **Introspectable** — a machine-readable `templateRegistry` describes every template's content slots, so coding agents, editors, and tooling know exactly what each slide accepts.
 
-> Status: `0.4.x`, extracted from a monorepo. The API may shift before `1.0`.
+> Status: `0.x`. The API may shift before `1.0`.
 
 ## Author with a coding agent
 

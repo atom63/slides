@@ -4,7 +4,7 @@
 
 A deck is just a `.mdx` file: `---`-separated slides built from ~20 composable templates (`CoverSlide`, `StatBento`, `QuoteSlide`, `SplitHalf`, …). Because slides are *code*, a coding agent (Claude Code, Cursor, …) can write the whole thing from a one-line description. Then you **steer it in the browser** — edit any slide as a form, switch its template, restyle the deck with a one-line theme. The MDX stays the source of truth the whole way.
 
-> Status: `0.4.x`. The API may shift before `1.0`.
+> Status: `0.x`. The API may shift before `1.0`.
 
 ## How it works
 
@@ -67,15 +67,31 @@ A Vite + React + Tailwind v4 app wired to the engine, with an example deck and t
 
 Also in the repo: [`skill/`](skill) — the deck-authoring skill that lets a coding agent write decks against the template grammar; [`examples/`](examples) — reference decks with their prompts; [`apps/deck-starter`](apps/deck-starter) — the reference consumer app (what the scaffold produces).
 
-## Develop
+## Development
 
-This is a [pnpm](https://pnpm.io) workspace:
+This repository is the source of truth for `@atom63/slides` and `@atom63/create-deck`. Until
+December 2026 they were developed in the [atom63-vite](https://github.com/atom63/atom63-vite)
+monorepo; that history was carried over, each imported commit names its source in a
+`Source-Commit:` trailer, and `#123` references in those messages point to atom63-vite pull
+requests.
+
+| Path | What it is |
+| --- | --- |
+| `packages/slides` | `@atom63/slides`, the engine, player and editor (npm) |
+| `packages/create-deck` | `@atom63/create-deck`, the `npm create` scaffolder (npm) |
+| `apps/deck-starter` | the reference consumer app, what the scaffold produces |
+| `skill/` | the deck-authoring skill for coding agents |
+| `examples/` | reference decks with their prompts |
+| `config/` | shared ESLint presets, tsconfig bases and Vitest defaults |
 
 ```bash
 pnpm install
-pnpm -r build
-pnpm -r test          # + pnpm -r lint / typecheck
+pnpm build   # packages first, in dependency order
+pnpm check   # lint, typecheck, test, build
 ```
+
+Every change to a published package carries a changeset (`pnpm changeset`). Merging to `main`
+opens the "Version Packages" pull request; merging that publishes to npm.
 
 ## License
 
