@@ -29,5 +29,11 @@
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/atom63/slides.git",
+    "directory": "apps/deck-starter"
+  },
+  "homepage": "https://github.com/atom63/slides/tree/main/apps/deck-starter#readme"
 }

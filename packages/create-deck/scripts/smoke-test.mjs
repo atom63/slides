@@ -58,7 +58,10 @@ try {
   const pkgJson = JSON.parse(readFileSync(join(projectDir, 'package.json'), 'utf-8'))
 
   assert(pkgJson.name === projectName, 'name is set to the requested project name')
-  assert(pkgJson.dependencies['@atom63/slides'] === '^0.1.0', '@atom63/slides is a published range')
+  assert(
+    /^\^\d+\.\d+\.\d+$/.test(pkgJson.dependencies['@atom63/slides']),
+    '@atom63/slides is a published range'
+  )
 
   const allDeps = { ...pkgJson.dependencies, ...pkgJson.devDependencies }
   const workspaceRefs = Object.entries(allDeps).filter(([, v]) =>
