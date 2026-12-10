@@ -110,7 +110,7 @@
     "lint": "eslint . --cache --max-warnings 91"
   },
   "dependencies": {
-    "@base-ui/react": "1.6.0",
+    "@base-ui/react": "1.9.0",
     "@iconify/react": "^6.0.5",
     "@mdx-js/mdx": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
@@ -120,7 +120,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "gray-matter": "^4.0.3",
-    "js-yaml": "^5.5.0",
+    "js-yaml": "^5.5.1",
     "lucide-react": "^1.88.0",
     "motion": "^15.0.1",
     "remark-gfm": "^4.0.1",
