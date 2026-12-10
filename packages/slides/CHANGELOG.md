@@ -1,5 +1,23 @@
 # @atom63/slides
 
+## 0.7.0
+
+### Minor Changes
+
+- [#1](https://github.com/atom63/slides/pull/1) [`ee741a2`](https://github.com/atom63/slides/commit/ee741a2467b8930a7d7eb56d14a0ffed0a49580c) Thanks [@atom63](https://github.com/atom63)! - Renames the default Button and ButtonGroup size from `default` to `md`, matching `@atom63/ui-react`, so a host passing ui-react controls to `SlidesUIProvider` type-checks. Breaking: replace `size="default"` with `size="md"` (or omit it; `md` is the default).
+
+### Patch Changes
+
+- [#1](https://github.com/atom63/slides/pull/1) [`ee741a2`](https://github.com/atom63/slides/commit/ee741a2467b8930a7d7eb56d14a0ffed0a49580c) Thanks [@atom63](https://github.com/atom63)! - Bump minor and patch dependencies from the open Dependabot groups (lint-format, motion-media,
+  npm-minor-patch, electron, forms-state, icons-fonts, tanstack, storybook, build, react) in one change.
+
+- [#1](https://github.com/atom63/slides/pull/1) [`ee741a2`](https://github.com/atom63/slides/commit/ee741a2467b8930a7d7eb56d14a0ffed0a49580c) Thanks [@atom63](https://github.com/atom63)! - Depend on `lucide-react@^1.88.0`, the version the Atom63 design system packages use, so an
+  install resolves a single copy of `lucide-react`.
+
+- [#1](https://github.com/atom63/slides/pull/1) [`ee741a2`](https://github.com/atom63/slides/commit/ee741a2467b8930a7d7eb56d14a0ffed0a49580c) Thanks [@atom63](https://github.com/atom63)! - Upgrade `motion` from ^13.1.1 to ^15.0.1. Motion 15 loads `layout` and `drag` on demand, writes SVG values such as
+  `fill` and `strokeWidth` as inline styles, and marks children that `AnimatePresence` is removing as `inert`, so they
+  can't be focused or clicked while they animate out.
+
 ## 0.6.1
 
 ### Patch Changes
