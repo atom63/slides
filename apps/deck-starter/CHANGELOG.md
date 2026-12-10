@@ -1,5 +1,12 @@
 # @atom63/deck-starter
 
+## 0.1.6
+
+### Patch Changes
+
+- Updated dependencies [[`a8ec5f8`](https://github.com/atom63/slides/commit/a8ec5f85fd6ce3eb41c6317231b05fadf770af55), [`a8ec5f8`](https://github.com/atom63/slides/commit/a8ec5f85fd6ce3eb41c6317231b05fadf770af55)]:
+  - @atom63/slides@0.7.2
+
 ## 0.1.5
 
 ### Patch Changes
