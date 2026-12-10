@@ -1,5 +1,12 @@
 # @atom63/slides
 
+## 0.7.1
+
+### Patch Changes
+
+- [#6](https://github.com/atom63/slides/pull/6) [`286fd26`](https://github.com/atom63/slides/commit/286fd26260be7e31e7efbb686e96506a6633ace8) Thanks [@atom63](https://github.com/atom63)! - Publish the type declarations for `@atom63/slides/styles`, `/theme-defaults` and `/themes`. 0.7.0 left them out of the
+  package, so a TypeScript consumer could not import those stylesheets.
+
 ## 0.7.0
 
 ### Minor Changes
