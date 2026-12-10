@@ -49,6 +49,8 @@
   --color-ring: var(--ring);
   --color-light: var(--light);
   --color-dark: var(--dark);
+  --color-category-yellow-subtle: var(--a63-category-yellow-subtle);
+  --color-category-green: var(--a63-category-green);
 }
 
 :root {
@@ -99,6 +101,10 @@
   --primary: rgba(44, 127, 255, 1);
   --primary-foreground: rgba(239, 252, 255, 1);
   --destructive: rgba(231, 67, 64, 1);
+  /* Category roles for <mark> and <ins> (values from @atom63/styles semantics.css). */
+  --a63-category-yellow: oklch(0.795 0.184 86.047);
+  --a63-category-yellow-subtle: color-mix(in oklab, var(--a63-category-yellow) 14%, transparent);
+  --a63-category-green: oklch(0.723 0.219 149.579);
 
   /* ── Shared border / shadow effect leaves (from effects.css) ─────────────
      Internal helpers the chrome contract references; not consumed directly by

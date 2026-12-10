@@ -110,7 +110,7 @@
     "dev": "tsup --watch",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint . --cache --max-warnings 91"
+    "lint": "eslint . --cache --max-warnings 90"
   },
   "dependencies": {
     "@base-ui/react": "1.6.0",

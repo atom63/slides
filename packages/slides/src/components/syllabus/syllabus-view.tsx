@@ -26,6 +26,8 @@ const panelMdxComponents = {
 }
 
 const PRINT_CLONE_ID = 'syllabus-print-clone'
+// Physical paper, not themed; see atom63/atom63-design-system#665 (source-gap).
+const PRINT_PAPER_BG = 'print:bg-[white]'
 const PRESERVE_TAGS = new Set(['STYLE', 'LINK', 'SCRIPT'])
 
 /**
@@ -188,11 +190,11 @@ export function SyllabusView({
 
   return (
     <div
-      className="scrollbar-reveal bg-muted/25 text-foreground size-full overflow-y-auto print:bg-white"
+      className={`scrollbar-reveal bg-muted/25 text-foreground size-full overflow-y-auto ${PRINT_PAPER_BG}`}
       data-syllabus-root
     >
       <article
-        className="syllabus-document bg-background mx-auto max-w-[40rem] px-6 py-10 shadow-sm sm:px-8 sm:py-12 print:max-w-none print:bg-white print:px-0 print:py-0 print:shadow-none"
+        className={`syllabus-document bg-background mx-auto max-w-[40rem] px-6 py-10 shadow-sm sm:px-8 sm:py-12 print:max-w-none ${PRINT_PAPER_BG} print:px-0 print:py-0 print:shadow-none`}
         ref={articleRef}
       >
         <header className="border-border/60 mb-10 border-t-[3px] pt-8 print:mb-8 print:border-t-2 print:pt-6">

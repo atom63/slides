@@ -68,7 +68,7 @@ export const mdxStyles = {
     strong: 'font-semibold text-foreground',
     em: 'italic',
     del: 'line-through text-secondary-foreground',
-    ins: 'underline decoration-green-500/70',
+    ins: 'underline decoration-category-green/70',
 
     // inline code
     inlineCode:
@@ -119,7 +119,7 @@ export const mdxStyles = {
       'cursor-pointer select-none font-semibold text-foreground [&::-webkit-details-marker]:hidden',
 
     // misc semantics
-    mark: 'rounded-sm bg-yellow-200 px-1 text-foreground dark:bg-yellow-800/60',
+    mark: 'rounded-sm bg-category-yellow-subtle px-1 text-foreground',
     sub: 'text-xs align-sub',
     sup: 'text-xs align-super',
     abbr: 'cursor-help border-b border-dotted border-secondary-foreground',
@@ -130,19 +130,4 @@ export const mdxStyles = {
     samp: 'rounded-lg bg-muted px-1 font-mono text-xs',
     output: 'rounded-lg border border-border bg-muted px-2 py-1 font-mono text-xs',
   },
-
-  layout: {
-    callout: {
-      base: 'my-4 rounded-lg border p-4 first:mt-0 last:mb-0 sm:my-5 [&_p]:mt-2 [&_p]:text-base [&_p]:leading-relaxed [&_p:first-child]:mt-0',
-      info: 'border-blue-500/40 bg-blue-50/60 text-blue-950 dark:border-blue-500/40 dark:bg-blue-950/40 dark:text-blue-50',
-      warning:
-        'border-yellow-500/40 bg-yellow-50/60 text-yellow-950 dark:border-yellow-500/40 dark:bg-yellow-950/40 dark:text-yellow-50',
-      error:
-        'border-red-500/40 bg-red-50/60 text-red-950 dark:border-red-500/40 dark:bg-red-950/40 dark:text-red-50',
-      success:
-        'border-green-500/40 bg-green-50/60 text-green-950 dark:border-green-500/40 dark:bg-green-950/40 dark:text-green-50',
-    },
-  },
 } as const
-
-export type CalloutType = 'info' | 'warning' | 'error' | 'success'

@@ -56,7 +56,7 @@ function TooltipPopup({
       >
         <TooltipPrimitive.Popup
           className={cn(
-            'bg-popover text-popover-foreground relative flex h-(--popup-height,auto) w-(--popup-width,auto) origin-(--transform-origin) rounded-md border [border-width:var(--theme-overlay-border-width)] [border-style:var(--theme-overlay-border-style)] text-xs text-balance [box-shadow:var(--theme-overlay-shadow)] transition-[scale,opacity] not-dark:bg-clip-padding before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-md)-1px)] before:shadow-[0_1px_--theme(--color-black/6%)] data-ending-style:scale-98 data-ending-style:opacity-0 data-instant:duration-0 data-starting-style:scale-98 data-starting-style:opacity-0 dark:before:shadow-[0_-1px_--theme(--color-white/6%)]',
+            'bg-popover text-popover-foreground relative flex h-(--popup-height,auto) w-(--popup-width,auto) origin-(--transform-origin) rounded-md border [border-width:var(--theme-overlay-border-width)] [border-style:var(--theme-overlay-border-style)] text-xs text-balance [box-shadow:var(--theme-overlay-shadow)] transition-[scale,opacity] not-dark:bg-clip-padding before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-md)-1px)] before:shadow-[0_1px_color-mix(in_oklab,var(--a63-shadow-color,black)_6%,transparent)] data-ending-style:scale-98 data-ending-style:opacity-0 data-instant:duration-0 data-starting-style:scale-98 data-starting-style:opacity-0 dark:before:shadow-[0_-1px_color-mix(in_oklab,var(--a63-on-media-foreground,white)_6%,transparent)]',
             className
           )}
           data-slot="tooltip-popup"
