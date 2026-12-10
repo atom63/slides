@@ -1,5 +1,13 @@
 # @atom63/slides
 
+## 0.7.2
+
+### Patch Changes
+
+- [#8](https://github.com/atom63/slides/pull/8) [`a8ec5f8`](https://github.com/atom63/slides/commit/a8ec5f85fd6ce3eb41c6317231b05fadf770af55) Thanks [@atom63](https://github.com/atom63)! - `<mark>` and `<ins>` in slide MDX now use the `category-yellow-subtle` and `category-green` roles, and `theme-defaults.css` defines both roles for standalone hosts. The unused `layout.callout` styles and the `CalloutType` type are removed.
+
+- [#8](https://github.com/atom63/slides/pull/8) [`a8ec5f8`](https://github.com/atom63/slides/commit/a8ec5f85fd6ce3eb41c6317231b05fadf770af55) Thanks [@atom63](https://github.com/atom63)! - The tooltip's edge shadow reads `--a63-shadow-color` and `--a63-on-media-foreground` (falling back to black and white) instead of Tailwind's `--color-black` / `--color-white`, so it keeps rendering under the locked `@atom63/styles` theme.
+
 ## 0.7.1
 
 ### Patch Changes
