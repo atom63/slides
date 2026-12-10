@@ -100,7 +100,10 @@
     "src/styles/themes/bold.css",
     "src/editor/styles.css",
     "src/editor/styles.d.ts",
-    "src/styles/themes.css"
+    "src/styles/themes.css",
+    "src/styles/styles.d.ts",
+    "src/styles/theme-defaults.d.ts",
+    "src/styles/themes.d.ts"
   ],
   "scripts": {
     "build": "node scripts/gen-theme-bundle.mjs && tsup",
