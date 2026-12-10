@@ -1,5 +1,14 @@
 # @atom63/deck-starter
 
+## 0.1.4
+
+### Patch Changes
+
+- [#1](https://github.com/atom63/slides/pull/1) [`ee741a2`](https://github.com/atom63/slides/commit/ee741a2467b8930a7d7eb56d14a0ffed0a49580c) Thanks [@atom63](https://github.com/atom63)! - Bump minor and patch dependencies from the open Dependabot groups (lint-format, motion-media,
+  npm-minor-patch, electron, forms-state, icons-fonts, tanstack, storybook, build, react) in one change.
+- Updated dependencies [[`ee741a2`](https://github.com/atom63/slides/commit/ee741a2467b8930a7d7eb56d14a0ffed0a49580c), [`ee741a2`](https://github.com/atom63/slides/commit/ee741a2467b8930a7d7eb56d14a0ffed0a49580c), [`ee741a2`](https://github.com/atom63/slides/commit/ee741a2467b8930a7d7eb56d14a0ffed0a49580c), [`ee741a2`](https://github.com/atom63/slides/commit/ee741a2467b8930a7d7eb56d14a0ffed0a49580c)]:
+  - @atom63/slides@0.7.0
+
 ## 0.1.3
 
 ### Patch Changes
