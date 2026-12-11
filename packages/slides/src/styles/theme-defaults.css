@@ -49,8 +49,10 @@
   --color-ring: var(--ring);
   --color-light: var(--light);
   --color-dark: var(--dark);
-  --color-category-yellow-subtle: var(--a63-category-yellow-subtle);
-  --color-category-green: var(--a63-category-green);
+  /* <mark> and <ins> use the `category-*` utility names so a host on @atom63/styles
+     resolves them from its own theme; standalone, they read the deck's own tokens. */
+  --color-category-yellow-subtle: var(--theme-slide-mark-bg);
+  --color-category-green: var(--theme-slide-insert-color);
 }
 
 :root {
@@ -101,10 +103,6 @@
   --primary: rgba(44, 127, 255, 1);
   --primary-foreground: rgba(239, 252, 255, 1);
   --destructive: rgba(231, 67, 64, 1);
-  /* Category roles for <mark> and <ins> (values from @atom63/styles semantics.css). */
-  --a63-category-yellow: oklch(0.795 0.184 86.047);
-  --a63-category-yellow-subtle: color-mix(in oklab, var(--a63-category-yellow) 14%, transparent);
-  --a63-category-green: oklch(0.723 0.219 149.579);
 
   /* ── Shared border / shadow effect leaves (from effects.css) ─────────────
      Internal helpers the chrome contract references; not consumed directly by
@@ -134,6 +132,10 @@
   --theme-slide-code-bg: var(--card);
   --theme-slide-code-border: color-mix(in oklch, var(--foreground) 10%, transparent);
   --theme-slide-quote-color: color-mix(in oklch, var(--foreground) 90%, transparent);
+  /* <mark> fill and <ins> underline (same hues as the @atom63/styles yellow and green
+     category roles, kept here so decks never declare --a63-* tokens). */
+  --theme-slide-mark-bg: color-mix(in oklab, oklch(0.795 0.184 86.047) 14%, transparent);
+  --theme-slide-insert-color: oklch(0.723 0.219 149.579);
 
   /* ── Control / overlay / focus contract (from effects.css) ──────────── */
   --theme-control-border-width: var(--theme-border-width);
