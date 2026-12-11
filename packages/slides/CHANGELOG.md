@@ -1,5 +1,11 @@
 # @atom63/slides
 
+## 0.7.3
+
+### Patch Changes
+
+- [#10](https://github.com/atom63/slides/pull/10) [`9f278a2`](https://github.com/atom63/slides/commit/9f278a23db16c4e2e5984c12edb003588eedbac8) Thanks [@atom63](https://github.com/atom63)! - `theme-defaults.css` no longer declares `--a63-category-*` design-system tokens. The `<mark>` fill and `<ins>` underline now read the deck's own `--theme-slide-mark-bg` and `--theme-slide-insert-color`, which a theme can override. Hosts on `@atom63/styles` that skip `theme-defaults` are unchanged.
+
 ## 0.7.2
 
 ### Patch Changes
