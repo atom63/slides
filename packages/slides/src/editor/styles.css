@@ -22,6 +22,8 @@
     Helvetica,
     Arial,
     sans-serif;
+  /* A thumb and no track in the panes, as in the player (slides.css). */
+  scrollbar-color: color-mix(in oklab, currentcolor 35%, transparent) transparent;
 }
 
 @media (max-width: 880px) {

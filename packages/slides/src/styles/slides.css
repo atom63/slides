@@ -9,6 +9,17 @@
   font-synthesis: none;
 }
 
+/* =============================================================================
+   SCROLLBARS
+   A thumb and no track in everything the player scrolls: a browser that gives
+   the bar room of its own (Windows) draws a pale strip under it otherwise.
+   The colour is inherited, so a host that styles its scrollbars itself wins.
+   ============================================================================= */
+
+[data-slide-app] {
+  scrollbar-color: color-mix(in oklab, var(--foreground, currentcolor) 35%, transparent) transparent;
+}
+
 [data-slide-media-skeleton] {
   position: absolute;
   inset: 0;
